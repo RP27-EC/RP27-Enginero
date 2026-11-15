@@ -24,6 +24,7 @@
 #include "dev_vision.hpp"
 #include "dev_referee.hpp"
 #include "dev_board_link.hpp"
+#include "dev_super_cap.hpp"
 
 namespace my_engineer {
     

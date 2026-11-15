@@ -267,6 +267,15 @@ void CSystemCore::ControlFromKeyboard_() {
             //     std::clamp(pchassis_->chassisCmd.speed_Y, -30.0f, 30.0f);
             // }
     }
+    /******************* 超电控制 *******************/
+    if (keyboard.key_Shift)
+    {
+        pchassis_->superCap_on = true;
+    }
+    else
+    {
+        pchassis_->superCap_on = false;
+    }
 
     /******************* 云台手动控制 *******************/
     // (G键)

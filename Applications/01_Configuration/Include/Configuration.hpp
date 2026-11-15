@@ -119,6 +119,7 @@ enum class ESystemID{
     SYS_BOARD_LINK,         ///< 板间通信系统
     SYS_ESP32,              ///< ESP32系统
     SYS_CONTROLLER_LINK, ///< 控制器通信系统
+    SYS_SUPERCAP,              ///< 超级电容系统
 };
 
 /**

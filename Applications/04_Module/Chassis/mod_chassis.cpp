@@ -157,6 +157,18 @@ void CModChassis::AllocDynamicPower(const CComWheelset& wheelset, float targetPo
     //     targetPower[0] = 0.0f;
     //     targetPower[1] = 0.0f;
     // }
+    auto it_supercap = DeviceIDMap.find(EModuleID::DEV_SUPER_CAP);
+    if (it_supercap != DeviceIDMap.end() && it_supercap->second != nullptr) {
+        psupercap = reinterpret_cast<CDevSuperCap *>(it_supercap->second);
+    }
+    
+    if(supercap_on &&
+        psupercap != nullptr &&
+        psupercap->IsSuperCapUsable()) {
+        
+        chassisMax += 13*(psupercap->superCapinfo_pkt.now_cap_V - 5);
+
+    }
 
     // 只有 系统总需求(轮毂+履带) 超限才执行动态压缩
     if (totalDemand > chassisMax + 1e-6f) {

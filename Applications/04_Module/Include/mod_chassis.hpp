@@ -49,7 +49,7 @@
 #define IS_CLIMBING_TORQUE 1.2f  // 履带正在爬升的扭矩判断阈值
 #define IS_CLIMBED_TOR_DIFF 0.32f    // 已经上了台阶的前后轮组扭矩差判断阈值
 
-#define ENABLE_CRAWLER_POWER_LIMIT 1 // 是否开启履带功率限制(1为开启，0为不限制履带功率)
+#define ENABLE_CRAWLER_POWER_LIMIT 0 // 是否开启履带功率限制(1为开启，0为不限制履带功率)
 
 /* public定义用户层方便调试和获取信息，private定义了底层用于直接驱动电机，而不会因为外界的干扰影响了输出的值 */
 
@@ -183,6 +183,9 @@ public:
     // 下台阶时头朝上超过一段时间
     uint8_t is_raise_Timeout = 0;
 
+    // 超电开启标志位
+    EVarStatus superCap_on = false;
+
 private:
 
     uint16_t chassisMaxPower_ = 115; // 底盘总功率限制
@@ -220,6 +223,9 @@ private:
 
         // 父类指针，用于更新底盘速度
         CModChassis *parent = nullptr;
+
+        //超电设备指针
+        CDevSuperCap *psupercap = nullptr;
 
         // 定义底盘PID控制器
         CAlgoPid pidYawCtrl;                    ///<控制底盘角速度（Yaw旋转）
