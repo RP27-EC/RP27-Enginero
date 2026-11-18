@@ -106,13 +106,13 @@
         auto it_referee = SystemIDMap.find(ESystemID::SYS_REFEREE);
         if (it_referee != SystemIDMap.end() && it_referee->second != nullptr) {
             auto *referee = static_cast<CSystemReferee *>(it_referee->second);
-            const auto &refereePower = referee->chassisPowerInfo;
+            const auto &refereeChassis = referee->refereeInfo.chassis;
             const bool refereeOnline = (referee->systemStatus == APP_OK);
 
             superCapControl.chassis_power_buffer = refereeOnline
-                ? static_cast<uint8_t>(std::min<uint16_t>(refereePower.energyBuffer, 255U))
+                ? static_cast<uint8_t>(std::min<uint16_t>(refereeChassis.energyBuffer, 255U))
                 : 0;
-            superCapControl.chassis_power_limit = refereeOnline ? refereePower.maxPower : 40;
+            superCapControl.chassis_power_limit = refereeOnline ? refereeChassis.maxPower : 40;
         } else {
             superCapControl.chassis_power_buffer = 0;
             superCapControl.chassis_power_limit = 0;

@@ -55,6 +55,7 @@ enum class EDeviceID{
     DEV_RP_VISION,          ///< RoboPilots视觉系统设备
     DEV_CONTROLLER_LINK, ///< 控制器通信设备
     DEV_BOARD_LINK,         ///< 板间通信设备
+    DEV_SUPER_CAP,          ///< 超级电容设备
     DEV_RPLINK,           ///< RPLink设备
     DEV_ESP32,              ///< ESP32设备
     DEV_LASER_L,            ///< 激光雷达左

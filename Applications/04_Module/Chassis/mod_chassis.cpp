@@ -144,7 +144,7 @@ void CModChassis::AllocDynamicPower(const CComWheelset& wheelset, float targetPo
 #else
     float crawler_power_alloc = 0.0f; // 不限制履带时，履带不占用轮毂电机的总功率上限
 #endif
-    const float chassisMax = static_cast<float>(chassisMaxPower_);                      // 底盘总功率限制 
+    float chassisMax = static_cast<float>(chassisMaxPower_);                      // 底盘总功率限制 
     const float maxTotalWheels = std::max(chassisMax - crawler_power_alloc, 0.0f);      // 留给轮毂电机的总功率上限，不得低于0
 
     // 初始化targetPower为固定值（单电机默认功率上限）
@@ -157,17 +157,16 @@ void CModChassis::AllocDynamicPower(const CComWheelset& wheelset, float targetPo
     //     targetPower[0] = 0.0f;
     //     targetPower[1] = 0.0f;
     // }
-    auto it_supercap = DeviceIDMap.find(EModuleID::DEV_SUPER_CAP);
+    auto it_supercap = DeviceIDMap.find(EDeviceID::DEV_SUPER_CAP);
     if (it_supercap != DeviceIDMap.end() && it_supercap->second != nullptr) {
         psupercap = reinterpret_cast<CDevSuperCap *>(it_supercap->second);
     }
-    
-    if(supercap_on &&
-        psupercap != nullptr &&
-        psupercap->IsSuperCapUsable()) {
-        
-        chassisMax += 13*(psupercap->superCapinfo_pkt.now_cap_V - 5);
 
+    if (superCap_on &&
+        psupercap != nullptr &&
+        psupercap->IsSuperCapUsable())
+    {
+        chassisMax += 13*(psupercap->superCapinfo_pkt.now_cap_V - 5);
     }
 
     // 只有 系统总需求(轮毂+履带) 超限才执行动态压缩

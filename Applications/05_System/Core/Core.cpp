@@ -62,7 +62,7 @@ EAppStatus CSystemCore::InitSystemCore() {
     SysBoardLink.InitSystem(&boardLinkInitParam);
 
     CSystemSuperCap::SSystemInitParam_SuperCap supercapInitParam;
-    supercapInitParam.systemID = ESystemID::SYS_SUPER_CAP;
+    supercapInitParam.systemID = ESystemID::SYS_SUPERCAP;
     supercapInitParam.superCapDevID = EDeviceID::DEV_SUPER_CAP;
     SysSuperCap.InitSystem(&supercapInitParam);
 

@@ -140,6 +140,9 @@ public:
 
     CModChassis() = default;
 
+    // 超电设备指针
+    CDevSuperCap *psupercap = nullptr;
+
     // 定义带参数的模块构造函数，创建模块时自动调用初始化函数
     explicit CModChassis(SModInitParam_Base &param) { InitModule(param); }
 
@@ -223,9 +226,6 @@ private:
 
         // 父类指针，用于更新底盘速度
         CModChassis *parent = nullptr;
-
-        //超电设备指针
-        CDevSuperCap *psupercap = nullptr;
 
         // 定义底盘PID控制器
         CAlgoPid pidYawCtrl;                    ///<控制底盘角速度（Yaw旋转）
