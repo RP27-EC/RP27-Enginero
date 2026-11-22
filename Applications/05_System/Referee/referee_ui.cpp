@@ -930,15 +930,15 @@ void CSystemReferee::UI_UpdateCurModeTextDrawing_() {
 }
 
 void CSystemReferee::UI_UpdateStateFigureDrawing_() {
-
-  static auto &chassis_info = reinterpret_cast<CModChassis *>(ModuleIDMap.at(EModuleID::MOD_CHASSIS))->chassisInfo;
+  static auto &grapple_ctrlmode = reinterpret_cast<CModChassis *>(ModuleIDMap.at(EModuleID::MOD_CHASSIS))->grapplectrlmode;
   static auto &grip_info = reinterpret_cast<CModArm *>(ModuleIDMap.at(EModuleID::MOD_ARM))->armCmd;
  //static auto &arm_info = reinterpret_cast<CModArm *>(ModuleIDMap.at(EModuleID::MOD_ARM))->armInfo;
 
 	stateFigureMsg.message.figureConfig[0].operate = 2;
-	stateFigureMsg.message.figureConfig[0].color = (chassis_info.crawler_on) ? 3 : 7;
+  stateFigureMsg.message.figureConfig[0].color = (grapple_ctrlmode == CModChassis ::SGrappleCtrlMode::GRAPPLE_FIND_STEP ||
+  grapple_ctrlmode == CModChassis ::SGrappleCtrlMode::GRAPPLE_CLIMBING) ? 3 : 7;
 
-	// 六边形未启用，其余 config 保持 operate=0
+  // 六边形未启用，其余 config 保持 operate=0
 	stateFigureMsg.message.figureConfig[1].operate = 0;
 	stateFigureMsg.message.figureConfig[2].operate = 0;
 	stateFigureMsg.message.figureConfig[3].operate = 0;
@@ -950,7 +950,9 @@ void CSystemReferee::UI_UpdateStateFigureDrawing_() {
 	pInterface_->Transmit(reinterpret_cast<uint8_t *>(&stateFigureMsg), sizeof(stateFigureMsg));
 
   crawlerTextMsg.message.figureConfig.operate = 2;
-  if(chassis_info.crawler_on) {
+  if (grapple_ctrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP ||
+      grapple_ctrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_CLIMBING)
+  {
     crawlerTextMsg.message.figureConfig.color = 2;
   }
   else {

@@ -176,6 +176,32 @@ EAppStatus InitAllDevice(){
     chassisMotor_R_HIP_initparam.encoderResolution = 65536; ///< 不牺牲精度
     chassisMotor_R_HIP.InitDevice(&chassisMotor_R_HIP_initparam); ///< 右髋关节电机
 
+    static CDevMtrDM_MIT chassisMotor_L_GRAPPLE;
+    CDevMtrDM_MIT::SMtrInitParam_DM_MIT chassisMotor_L_GRAPPLE_initparam;
+    chassisMotor_L_GRAPPLE_initparam.deviceID = EDeviceID::DEV_CHAS_GRAPPLE_L;
+    chassisMotor_L_GRAPPLE_initparam.interfaceID = EInterfaceID::INF_CAN3;
+    chassisMotor_L_GRAPPLE_initparam.MasterID = 0x38; ///< 接收节点
+    chassisMotor_L_GRAPPLE_initparam.SlaveID = 0x39;  ///< 发送节点
+    chassisMotor_L_GRAPPLE_initparam.Q_MAX = 3.1416;
+    chassisMotor_L_GRAPPLE_initparam.DQ_MAX = 30.0f;
+    chassisMotor_L_GRAPPLE_initparam.TAU_MAX = 40.0f;
+    chassisMotor_L_GRAPPLE_initparam.useAngleToPosit = true;
+    chassisMotor_L_GRAPPLE_initparam.encoderResolution = 65536;       ///< 不牺牲精度
+    chassisMotor_L_GRAPPLE.InitDevice(&chassisMotor_L_GRAPPLE_initparam); ///< 左勾爪电机
+
+    static CDevMtrDM_MIT chassisMotor_R_GRAPPLE;
+    CDevMtrDM_MIT::SMtrInitParam_DM_MIT chassisMotor_R_GRAPPLE_initparam;
+    chassisMotor_R_GRAPPLE_initparam.deviceID = EDeviceID::DEV_CHAS_GRAPPLE_R;
+    chassisMotor_R_GRAPPLE_initparam.interfaceID = EInterfaceID::INF_CAN3;
+    chassisMotor_R_GRAPPLE_initparam.MasterID = 0x40; ///< 接收节点
+    chassisMotor_R_GRAPPLE_initparam.SlaveID = 0x41;  ///< 发送节点
+    chassisMotor_R_GRAPPLE_initparam.Q_MAX = 3.1416;
+    chassisMotor_R_GRAPPLE_initparam.DQ_MAX = 30.0f;
+    chassisMotor_R_GRAPPLE_initparam.TAU_MAX = 40.0f;
+    chassisMotor_R_GRAPPLE_initparam.useAngleToPosit = true;
+    chassisMotor_R_GRAPPLE_initparam.encoderResolution = 65536;           ///< 不牺牲精度
+    chassisMotor_R_GRAPPLE.InitDevice(&chassisMotor_R_GRAPPLE_initparam); ///< 右勾爪电机
+
     static CDevMtrM3508 chassisMotor_L_CRAWLER;
     CDevMtrM3508::SMtrInitParam_M3508 chassisMotor_L_Crawler_initparam;
     chassisMotor_L_Crawler_initparam.deviceID = EDeviceID::DEV_CHAS_CRAWLER_L;

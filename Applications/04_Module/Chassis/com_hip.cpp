@@ -20,7 +20,7 @@
  float_t debug_accel_filter_alpha = 0.8f;
 
  float_t debug_forward_L = 0.f;
- float_t debug_forward_R = 0.f;
+ float_t debug_forwEDeviceIDard_R = 0.f;
  float_t debug_hip_accel_filtered_torque_L = 0.0f;
  float_t debug_hip_accel_filtered_torque_R = 0.0f;
 

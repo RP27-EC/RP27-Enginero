@@ -32,6 +32,16 @@
 #define CHASSIS_HIP_ECD_MIN_R   -9.4f//-1717.f//        ///< 这几个是极限腿长时候两个电机对应的编码值 即软件限位 待改
 #define ECD_LENGTH_RATIO        -1.0f        ///< 这是腿长range和编码器range的线性对应关系，即传动比 这个保持为1就行
 #define ROLL_DEG_ECD_RATIO     50.f        ///< 这是roll动一度的时候编码器的变化值，待改
+
+#define L_GRAPPLE_DIR 1         ///<勾爪电机数据方向（车右侧顺时针为正）
+#define R_GRAPPLE_DIR 1
+#define CHASSIS_GRAPPLE_INIT_ECD_L 0.0f     //勾爪电机初始化位置
+#define CHASSIS_GRAPPLE_INIT_ECD_R 0.0f
+#define CHASSIS_GRAPPLE_FIND_MAX_L  0.0f     //勾爪电机找台阶最大位置
+#define CHASSIS_GRAPPLE_FIND_MAX_R 0.0f
+#define CHASSIS_GRAPPLE_FIND_SPEED 0.0f
+#define CHASSIS_GRAPPLE_ECD_MAX_L  0.0f     //勾爪电机移动最大位置
+#define CHASSIS_GRAPPLE_ECD_MIN_L  -0.0f
 #define G 9.7803f    ///< 南山区的g值
 
 #define deg2rad(x) ((x) * 0.017453292519943295769236907684886)
@@ -45,9 +55,13 @@
 #define FEEDBACK_TO_AMP_RATIO 20.0f / 16384.0f // 反馈电流值到安培的转换系数
 #define TORQUE_CONSTANT_NM_PER_A 0.3f          // 电机扭矩常数 (N·m/A)
 
+// 定义4340p转换系数
+#define FEEDBACK_TO_NM 10.0f / 256.0f //反馈扭矩编码值转化到扭矩
+
 // 一些阈值
 #define IS_CLIMBING_TORQUE 1.2f  // 履带正在爬升的扭矩判断阈值
 #define IS_CLIMBED_TOR_DIFF 0.32f    // 已经上了台阶的前后轮组扭矩差判断阈值
+#define IS_FIND_STEP_TOR_DIFF 50000.f    // 找到台阶的勾爪判断阈值
 
 #define ENABLE_CRAWLER_POWER_LIMIT 0 // 是否开启履带功率限制(1为开启，0为不限制履带功率)
 
@@ -73,6 +87,8 @@ public:
         EDeviceID hipMotorID_L_R = EDeviceID::DEV_NULL; ///< 后腿电机
         EDeviceID crawlerMotorID_L = EDeviceID::DEV_NULL;
         EDeviceID crawlerMotorID_R = EDeviceID::DEV_NULL;   ///< 履带电机
+        EDeviceID grappleMotorID_L = EDeviceID::DEV_NULL;   ///< 勾爪电机
+        EDeviceID grappleMotorID_R = EDeviceID::DEV_NULL;
         CInfCAN::CCanTxNode *wheelsetMotorTxNode_LF;
         CInfCAN::CCanTxNode *wheelsetMotorTxNode_RF;
         CInfCAN::CCanTxNode *wheelsetMotorTxNode_LB;
@@ -87,6 +103,14 @@ public:
         float_t MIT_R_kp = 0.0f; ///< MIT控制器比例系数
 		float_t MIT_R_kd = 0.0f; ///< MIT控制器微分系数
         float_t MIT_R_tau = 0.0f;   ///< MIT控制器前馈扭矩
+        float_t Grapple_L_kp = 0.0f; ///< 勾爪电机位置控制器比例系数
+        float_t Grapple_L_kd = 0.0f; ///< 勾爪电机位置控制器微分系数
+        float_t Grapple_L_tau = 0.0f;
+        float_t Grapple_L_sp_kd = 0.f;///<速度控制器微分系数L
+        float_t Grapple_R_kp = 0.0f; ///< 勾爪电机位置控制器比例系数
+        float_t Grapple_R_tau = 0.0f;
+        float_t Grapple_R_kd = 0.0f; ///< 勾爪电机位置控制器微分系数
+        float_t Grapple_R_sp_kd = 0.f; ///< 速度控制器微分系数
         std::array<CAlgoPid::SAlgoInitParam_Pid, 4> wheelsetSpdPidParam;
         CAlgoPid::SAlgoInitParam_Pid lineCorrectionPidParam;
         CAlgoPid::SAlgoInitParam_Pid yawCorrectionPidParam;
@@ -95,6 +119,10 @@ public:
         CAlgoPid::SAlgoInitParam_Pid HipPosPidParam_R;
         CAlgoPid::SAlgoInitParam_Pid HipSpdPidParam_L;
         CAlgoPid::SAlgoInitParam_Pid HipSpdPidParam_R;
+        CAlgoPid::SAlgoInitParam_Pid GrapplePosPidParam_L;
+        CAlgoPid::SAlgoInitParam_Pid GrapplePosPidParam_R;
+        CAlgoPid::SAlgoInitParam_Pid GrappleSpdPidParam_L;
+        CAlgoPid::SAlgoInitParam_Pid GrappleSpdPidParam_R;
         CAlgoPid::SAlgoInitParam_Pid CrawlerSpdPidParam;    ///< 履带电机用同一套pid
         CAlgoPowerControl::SAlgoInitParamPower powerParamLF;  // 左前电机功率参数
         CAlgoPowerControl::SAlgoInitParamPower powerParamRF;  // 右前电机功率参数
@@ -110,7 +138,6 @@ public:
         float_t speed_Y = 0.0f; ///< 底盘Y轴速度
         float_t speed_W = 0.0f; ///< 底盘角速度
         float_t L_Length = 0.0f; ///< 后腿腿长
-        EVarStatus crawler_on = false;  ///< 启动履带的标志位
         float_t roll_Measure;   // 整车roll轴角度
         float_t accel_y = 0.f;  ///< 陀螺仪测到的y轴平动加速度
     } chassisInfo;
@@ -137,6 +164,14 @@ public:
         DOWNSTAIR,  ///< 下台阶模式(后腿腾空时收腿)
         CYCLE,      ///< 大陀螺模式
     };
+
+    enum class SGrappleCtrlMode
+    {
+        GRAPPLE_NONE,
+        GRAPPLE_WAIT,      ///< 等待指令发出
+        GRAPPLE_FIND_STEP, ///< 勾爪找台阶模式
+        GRAPPLE_CLIMBING,  ///< 勾爪上台阶模式
+    } grapplectrlmode = SGrappleCtrlMode::GRAPPLE_NONE;
 
     CModChassis() = default;
 
@@ -312,34 +347,75 @@ private:
         // 面向髋关节组件的运动模式标志位
         EmovMode MovMode_ = EmovMode::NORMAL;
     }comHip_;
-
-    // 定义履带组件并实例化
-    class CComCrawler final: public CComponentBase{
-     public:
+    
+    //定义勾爪组件并实例化
+    class CComGrapple final : public CComponentBase
+    {
+    public:
         enum{L = 0, R = 1};
 
-        // 定义底盘履带信息结构体并实例化
-        struct SCrawlerInfo {                                   
-            float_t speed_L = 0.0f;
-            float_t speed_R = 0.0f;
-        } CrawlerInfo;
+        // 定义勾爪信息结构体并实例化
+        struct SGrappleInfo
+        {
+            float_t pos_L = 0.0f; //初始化编码器位置
+            float_t pos_R = 0.0f;  
+            float_t speed_L = 0.0f; ///< 左勾爪速度
+            float_t speed_R = 0.0f; ///< 右勾爪速度
+            float_t torque_L = 0.0f; ///< 左勾爪力矩
+            float_t torque_R = 0.0f; ///< 右勾爪力矩
+            EVarStatus is_arrived = false; ///< 是否到达
+        } GrappleInfo;
 
-        // 定义底盘履带控制命令结构体并实例化
-        struct SCrawlerCommand {
-            float_t speed_crawler = 0.f;    ///< 履带转速       
-        } CrawlerCmd;
+        // MIT位置控制结构体
+        struct SMitCtrl
+        {
+            float_t kp = 0.0f;
+            float_t kd = 0.0f;
+            float_t q = 0.0f;
+            float_t dq = 0.0f;
+            float_t tau = 0.0f;
+        } mitCtrl_p[2];
+
+        //MIT速度控制结构体
+        struct SMitCtrl_SPEED
+        {
+            float_t kp = 0.0f;
+            float_t kd = 0.0f;
+            float_t q = 0.0f;
+            float_t dq = 0.0f;
+            float_t tau = 0.0f;
+        } mitCtrl_sp[2];
+
+        // 定义勾爪控制命令结构体并实例化
+        struct SGrappleCommand
+        {
+            float_t L_Set_Angle = 0.0f; ///< 左勾爪位置（编码器值）
+            float_t R_Set_Angle = 0.0f; ///< 右勾爪位置（编码器值）
+            float_t L_Set_Speed = 0.f;    ///< 左勾爪速度
+            float_t R_Set_Speed = 0.f;    ///< 右勾爪速度
+        } GrappleCmd;
+
+        // 左右勾爪滤波后的目标角
+        float_t next_angle[2] = {0.0f};
 
         // 电机实例指针数组
         CDevMtr *motor[2] = {nullptr};
 
-        // 底盘类父类指针，用于访问启停履带标志位
+        // 底盘类父类指针，用于访问勾爪复位标志位
         CModChassis *parent = nullptr;
 
-        // 定义履带PID控制器
-        CAlgoPid PidCrawlerSpdCtrl;
+        // 定义勾爪PID控制器
+        CAlgoPid GrapplePosPid[2];
+        CAlgoPid GrappleSpdPid[2];
+
+        // 左右勾爪是否扒住台阶
+        EVarStatus left_grapple_is_on = false;
+        EVarStatus right_grapple_is_on = false;
 
         // 电机数据输出缓冲区
-        std::array<int16_t, 2> mtrOutputBuffer = {0};
+        std::array<float_t, 2> mtrOutputBuffer = {0};
+
+        
 
         // 初始化组件
         EAppStatus InitComponent(SModInitParam_Base &param) final;
@@ -347,15 +423,21 @@ private:
         // 重写组件更新函数
         EAppStatus UpdateComponent() final;
 
-        // 声明组件输出更新函数(负责根据控制量进行解算，以及进行PID运算，最后得到输出值)
-        EAppStatus _UpdateOutput(float_t speed);
-    
-        // 电机can发送节点
-        std::array<CInfCAN::CCanTxNode*, 2> mtrCanTxNode;
+        // 更新左右勾爪平滑目标角
+        void _UpdateGrappleAngle(float_t gradual_kp, float_t gradual_min);
 
-        // 面向履带组件的运动模式标志位
+        // 声明组件输出更新函数(负责根据控制量进行解算，以及进行PID运算，最后得到输出值)
+        EAppStatus _UpdateOutput(float_t posit_L, float_t posit_R);
+
+        // 声明上台阶状态机更新函数
+        EAppStatus _UpdateGrappleState();
+
+        // 电机can发送节点
+        std::array<CInfCAN::CCanTxNode *, 2> mtrCanTxNode;
+
+        // 面向勾爪组件的运动模式标志位
         EmovMode MovMode_ = EmovMode::NORMAL;
-    }comCrawler_;
+    } comGrapple_;
 
     // 重写基类函数
     void UpdateHandler_() final;

@@ -244,11 +244,11 @@ EAppStatus InitAllModule() {
     chassisInitParam.HipPosPidParam_L.maxIntegral = 1000.f;
     chassisInitParam.HipPosPidParam_L.maxOutput = 10000.f;
     chassisInitParam.HipPosPidParam_L.MachineModeErrorRange = 65535;
-    chassisInitParam.HipPosPidParam_L.kp = 0.f;
-    chassisInitParam.HipPosPidParam_L.ki = 0.f;
-    chassisInitParam.HipPosPidParam_L.kd = 0.f;
-    chassisInitParam.HipPosPidParam_L.maxIntegral = 1000.f;
-    chassisInitParam.HipPosPidParam_L.maxOutput = 10000.f;
+    chassisInitParam.HipPosPidParam_R.kp = 0.f;
+    chassisInitParam.HipPosPidParam_R.ki = 0.f;
+    chassisInitParam.HipPosPidParam_R.kd = 0.f;
+    chassisInitParam.HipPosPidParam_R.maxIntegral = 1000.f;
+    chassisInitParam.HipPosPidParam_R.maxOutput = 10000.f;
     chassisInitParam.HipSpdPidParam_L.kp = 0.f;
     chassisInitParam.HipSpdPidParam_L.ki = 0.f;
     chassisInitParam.HipSpdPidParam_L.kd = 0.f;
@@ -260,6 +260,39 @@ EAppStatus InitAllModule() {
     chassisInitParam.HipSpdPidParam_R.kd = 0.f;
     chassisInitParam.HipSpdPidParam_R.maxIntegral = 1000.f;
     chassisInitParam.HipSpdPidParam_R.maxOutput = 10000.f;
+
+    //勾爪组件pid
+    chassisInitParam.Grapple_L_kp = 0.f;
+    chassisInitParam.Grapple_L_tau = 0.f;
+    chassisInitParam.Grapple_L_kd = 0.f;
+    chassisInitParam.Grapple_R_sp_kd = 0.f;
+    chassisInitParam.Grapple_R_kp = 0.f;
+    chassisInitParam.Grapple_R_tau = 0.f;
+    chassisInitParam.Grapple_R_kd = 0.f;
+    chassisInitParam.Grapple_R_sp_kd = 0.f;
+
+    chassisInitParam.GrapplePosPidParam_L.kp = 0.f;
+    chassisInitParam.GrapplePosPidParam_L.ki = 0.f;
+    chassisInitParam.GrapplePosPidParam_L.kd = 0.f;
+    chassisInitParam.GrapplePosPidParam_L.maxIntegral = 1000.f;
+    chassisInitParam.GrapplePosPidParam_L.maxOutput = 10000.f;
+    chassisInitParam.GrapplePosPidParam_L.MachineModeErrorRange = 65535;
+    chassisInitParam.GrapplePosPidParam_R.kp = 0.f;
+    chassisInitParam.GrapplePosPidParam_R.ki = 0.f;
+    chassisInitParam.GrapplePosPidParam_R.kd = 0.f;
+    chassisInitParam.GrapplePosPidParam_R.maxIntegral = 1000.f;
+    chassisInitParam.GrapplePosPidParam_R.maxOutput = 10000.f;
+    chassisInitParam.GrappleSpdPidParam_L.kp = 0.f;
+    chassisInitParam.GrappleSpdPidParam_L.ki = 0.f;
+    chassisInitParam.GrappleSpdPidParam_L.kd = 0.f;
+    chassisInitParam.GrappleSpdPidParam_L.maxIntegral = 1000.f;
+    chassisInitParam.GrappleSpdPidParam_L.maxOutput = 10000.f;
+    chassisInitParam.GrapplePosPidParam_R.MachineModeErrorRange = 65535;
+    chassisInitParam.GrappleSpdPidParam_R.kp = 0.f;
+    chassisInitParam.GrappleSpdPidParam_R.ki = 0.f;
+    chassisInitParam.GrappleSpdPidParam_R.kd = 0.f;
+    chassisInitParam.GrappleSpdPidParam_R.maxIntegral = 1000.f;
+    chassisInitParam.GrappleSpdPidParam_R.maxOutput = 10000.f;
 
     chassisInitParam.CrawlerSpdPidParam.kp = 5.5f;
     chassisInitParam.CrawlerSpdPidParam.ki = 1.0f;

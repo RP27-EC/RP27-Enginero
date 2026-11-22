@@ -111,8 +111,15 @@ void CSystemCore::ControlFromRemote_() {
                 pchassis_->reset_hip = !pchassis_->reset_hip;   ///< 要求复位腿
                 }
             if(remote_edge.thumbWheel == CSystemRemote::ERemoteEdge::Rising){
-                pchassis_->chassisInfo.crawler_on = !pchassis_->chassisInfo.crawler_on; ///< 启动履带电机
+                if (pchassis_->grapplectrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT)
+                {
+                    pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP;
                 }
+                else
+                {
+                    pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;
+                }
+              }
             // if(pchassis_->filter->Imu_Ave_Info.imu_ave_pitch >= 23.f){
             //     parm_->armCmd.set_angle_Pitch1 = 4.f;
             //     parm_->armCmd.set_angle_Pitch2 = 11.f;  
@@ -253,7 +260,14 @@ void CSystemCore::ControlFromKeyboard_() {
             }
             if(keyboard_edge.key_F == CSystemRemote::ERemoteEdge::Rising
              &&keyboard_edge.key_G == CSystemRemote::ERemoteEdge::Rising) {
-                pchassis_->chassisInfo.crawler_on = !pchassis_->chassisInfo.crawler_on;
+                if (pchassis_->grapplectrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT)
+                {
+                    pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP;
+                }
+                else
+                {
+                    pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;
+                }
             }
             /*车前进的方向转换为将yaw轴的方向--未测*/
             // if((keyboard_edge.key_F == CSystemRemote::ERemoteEdge::Rising)){
@@ -493,7 +507,14 @@ void CSystemCore::ControlFromController_() {
             }
             if(keyboard_edge.key_F == CSystemRemote::ERemoteEdge::Rising
              &&keyboard_edge.key_G == CSystemRemote::ERemoteEdge::Rising) {
-                pchassis_->chassisInfo.crawler_on = !pchassis_->chassisInfo.crawler_on;
+                if (pchassis_->grapplectrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT)
+                {
+                    pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP;
+                }
+                else
+                {
+                    pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;
+                }
             }
         }
     }

@@ -44,7 +44,7 @@ void CSystemCore::StartClimbingTask(void *arg) {
 	// 对臂的姿态不作限制，操作手根据情况调整
 
 	/*Set Chassis*/
-	core.pchassis_->chassisInfo.crawler_on = true;	// 开履带
+	core.pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP;
 	core.pchassis_->chassisCmd.L_length = CLIMBING_HIP_ANGLE;
 
 	/*Set Gimbal*/
@@ -116,7 +116,7 @@ proc_exit:
 	core.pchassis_->chassisCmd.isAutoCtrl = false;
 	core.pchassis_->is_climbing = false;
 	core.pchassis_->is_climbed = false;
-	core.pchassis_->chassisInfo.crawler_on = false;	// 关履带
+	core.pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;
 	core.pchassis_->should_be_saved = false;	// 清自救标志位
 	core.gimbal_auto_ctrl = false;
 	core.autoCtrlTaskHandle_ = nullptr;
