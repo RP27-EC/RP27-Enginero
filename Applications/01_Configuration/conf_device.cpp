@@ -50,6 +50,13 @@ EAppStatus InitAllDevice(){
     bmi088_initparam.tempPidParam.maxOutput = 100;
     bmi088.InitDevice(&bmi088_initparam);
 
+    //超电
+   static CDevSuperCap superCap;
+   CDevSuperCap::SDevInitParam_SuperCap superCap_initparam;
+   superCap_initparam.deviceID = EDeviceID::DEV_SUPER_CAP;
+   superCap_initparam.interfaceID = EInterfaceID::INF_CAN1; // 或 INF_CAN2
+   superCap.InitDevice(&superCap_initparam);
+    
     // 裁判系统
     static CDevReferee referee;
     CDevReferee::SDevInitParam_Referee referee_initparam;
@@ -156,7 +163,7 @@ EAppStatus InitAllDevice(){
     chassisMotor_L_HIP_initparam.interfaceID = EInterfaceID::INF_CAN1;
     chassisMotor_L_HIP_initparam.MasterID = 0x32; ///< 接收节点
     chassisMotor_L_HIP_initparam.SlaveID = 0x33; ///< 发送节点
-    chassisMotor_L_HIP_initparam.Q_MAX = 3.1416;
+    chassisMotor_L_HIP_initparam.Q_MAX = 12.5;
     chassisMotor_L_HIP_initparam.DQ_MAX = 30.0f;
     chassisMotor_L_HIP_initparam.TAU_MAX = 40.0f;
     chassisMotor_L_HIP_initparam.useAngleToPosit = true;
@@ -169,7 +176,7 @@ EAppStatus InitAllDevice(){
     chassisMotor_R_HIP_initparam.interfaceID = EInterfaceID::INF_CAN1;
     chassisMotor_R_HIP_initparam.MasterID = 0x34; ///< 接收节点
     chassisMotor_R_HIP_initparam.SlaveID = 0x35; ///< 发送节点
-    chassisMotor_R_HIP_initparam.Q_MAX = 3.1416;
+    chassisMotor_R_HIP_initparam.Q_MAX = 12.5;
     chassisMotor_R_HIP_initparam.DQ_MAX = 30.0f;
     chassisMotor_R_HIP_initparam.TAU_MAX = 40.0f;
     chassisMotor_R_HIP_initparam.useAngleToPosit = true;
@@ -179,12 +186,12 @@ EAppStatus InitAllDevice(){
     static CDevMtrDM_MIT chassisMotor_L_GRAPPLE;
     CDevMtrDM_MIT::SMtrInitParam_DM_MIT chassisMotor_L_GRAPPLE_initparam;
     chassisMotor_L_GRAPPLE_initparam.deviceID = EDeviceID::DEV_CHAS_GRAPPLE_L;
-    chassisMotor_L_GRAPPLE_initparam.interfaceID = EInterfaceID::INF_CAN3;
+    chassisMotor_L_GRAPPLE_initparam.interfaceID = EInterfaceID::INF_CAN2;
     chassisMotor_L_GRAPPLE_initparam.MasterID = 0x38; ///< 接收节点
     chassisMotor_L_GRAPPLE_initparam.SlaveID = 0x39;  ///< 发送节点
     chassisMotor_L_GRAPPLE_initparam.Q_MAX = 3.1416;
-    chassisMotor_L_GRAPPLE_initparam.DQ_MAX = 30.0f;
-    chassisMotor_L_GRAPPLE_initparam.TAU_MAX = 40.0f;
+    chassisMotor_L_GRAPPLE_initparam.DQ_MAX = 10.0f;
+    chassisMotor_L_GRAPPLE_initparam.TAU_MAX = 28.0f;
     chassisMotor_L_GRAPPLE_initparam.useAngleToPosit = true;
     chassisMotor_L_GRAPPLE_initparam.encoderResolution = 65536;       ///< 不牺牲精度
     chassisMotor_L_GRAPPLE.InitDevice(&chassisMotor_L_GRAPPLE_initparam); ///< 左勾爪电机
@@ -192,29 +199,15 @@ EAppStatus InitAllDevice(){
     static CDevMtrDM_MIT chassisMotor_R_GRAPPLE;
     CDevMtrDM_MIT::SMtrInitParam_DM_MIT chassisMotor_R_GRAPPLE_initparam;
     chassisMotor_R_GRAPPLE_initparam.deviceID = EDeviceID::DEV_CHAS_GRAPPLE_R;
-    chassisMotor_R_GRAPPLE_initparam.interfaceID = EInterfaceID::INF_CAN3;
-    chassisMotor_R_GRAPPLE_initparam.MasterID = 0x40; ///< 接收节点
-    chassisMotor_R_GRAPPLE_initparam.SlaveID = 0x41;  ///< 发送节点
+    chassisMotor_R_GRAPPLE_initparam.interfaceID = EInterfaceID::INF_CAN2;
+    chassisMotor_R_GRAPPLE_initparam.MasterID = 0x3A; ///< 接收节点
+    chassisMotor_R_GRAPPLE_initparam.SlaveID = 0x3B;  ///< 发送节点
     chassisMotor_R_GRAPPLE_initparam.Q_MAX = 3.1416;
-    chassisMotor_R_GRAPPLE_initparam.DQ_MAX = 30.0f;
-    chassisMotor_R_GRAPPLE_initparam.TAU_MAX = 40.0f;
+    chassisMotor_R_GRAPPLE_initparam.DQ_MAX = 10.0f;
+    chassisMotor_R_GRAPPLE_initparam.TAU_MAX = 28.0f;
     chassisMotor_R_GRAPPLE_initparam.useAngleToPosit = true;
     chassisMotor_R_GRAPPLE_initparam.encoderResolution = 65536;           ///< 不牺牲精度
     chassisMotor_R_GRAPPLE.InitDevice(&chassisMotor_R_GRAPPLE_initparam); ///< 右勾爪电机
-
-    static CDevMtrM3508 chassisMotor_L_CRAWLER;
-    CDevMtrM3508::SMtrInitParam_M3508 chassisMotor_L_Crawler_initparam;
-    chassisMotor_L_Crawler_initparam.deviceID = EDeviceID::DEV_CHAS_CRAWLER_L;
-    chassisMotor_L_Crawler_initparam.interfaceID = EInterfaceID::INF_CAN3;
-    chassisMotor_L_Crawler_initparam.djiMtrID = CDevMtrDJI::EDjiMtrID::ID_1;
-    chassisMotor_L_CRAWLER.InitDevice(&chassisMotor_L_Crawler_initparam);
-
-    static CDevMtrM3508 chassisMotor_R_CRAWLER;
-    CDevMtrM3508::SMtrInitParam_M3508 chassisMotor_R_Crawler_initparam;
-    chassisMotor_R_Crawler_initparam.deviceID = EDeviceID::DEV_CHAS_CRAWLER_R;
-    chassisMotor_R_Crawler_initparam.interfaceID = EInterfaceID::INF_CAN3;
-    chassisMotor_R_Crawler_initparam.djiMtrID = CDevMtrDJI::EDjiMtrID::ID_2;
-    chassisMotor_R_CRAWLER.InitDevice(&chassisMotor_R_Crawler_initparam);
 
     /******************************************
      * 机械臂电机
@@ -222,7 +215,7 @@ EAppStatus InitAllDevice(){
     static CDevMtrM2006 armMotor_End_L;
     CDevMtrM2006::SMtrInitParam_M2006 armMotor_End_L_initparam;
     armMotor_End_L_initparam.deviceID = EDeviceID::DEV_ARM_MTR_END_L;
-    armMotor_End_L_initparam.interfaceID = EInterfaceID::INF_CAN2;
+    armMotor_End_L_initparam.interfaceID = EInterfaceID::INF_CAN3;
     armMotor_End_L_initparam.djiMtrID = CDevMtrDJI::EDjiMtrID::ID_7;
     armMotor_End_L_initparam.useAngleToPosit = true;
     armMotor_End_L_initparam.useStallMonit = true;
@@ -233,7 +226,7 @@ EAppStatus InitAllDevice(){
     static CDevMtrM2006 armMotor_End_R;
     CDevMtrM2006::SMtrInitParam_M2006 armMotor_End_R_initparam;
     armMotor_End_R_initparam.deviceID = EDeviceID::DEV_ARM_MTR_END_R;
-    armMotor_End_R_initparam.interfaceID = EInterfaceID::INF_CAN2;
+    armMotor_End_R_initparam.interfaceID = EInterfaceID::INF_CAN3;
     armMotor_End_R_initparam.djiMtrID = CDevMtrDJI::EDjiMtrID::ID_6;
     armMotor_End_R_initparam.useAngleToPosit = true;
     armMotor_End_R_initparam.useStallMonit = true;
@@ -244,7 +237,7 @@ EAppStatus InitAllDevice(){
     static CDevMtrM2006 armMotor_Grip;
     CDevMtrM2006::SMtrInitParam_M2006 armMotor_Grip_initparam;
     armMotor_Grip_initparam.deviceID = EDeviceID::DEV_ARM_MTR_GRIP;
-    armMotor_Grip_initparam.interfaceID = EInterfaceID::INF_CAN2;
+    armMotor_Grip_initparam.interfaceID = EInterfaceID::INF_CAN3;
     armMotor_Grip_initparam.djiMtrID = CDevMtrDJI::EDjiMtrID::ID_8;
     armMotor_Grip_initparam.useAngleToPosit = true;
     armMotor_Grip_initparam.useStallMonit = true;
@@ -307,7 +300,7 @@ EAppStatus InitAllDevice(){
     static CDevMtrDM_MIT armMotor_Roll;
     CDevMtrDM_MIT::SMtrInitParam_DM_MIT armMotor_Roll_initparam;
     armMotor_Roll_initparam.deviceID = EDeviceID::DEV_ARM_MTR_ROLL;
-    armMotor_Roll_initparam.interfaceID = EInterfaceID::INF_CAN2;
+    armMotor_Roll_initparam.interfaceID = EInterfaceID::INF_CAN3;
     armMotor_Roll_initparam.MasterID = 0x30;
     armMotor_Roll_initparam.SlaveID = 0x31;
     armMotor_Roll_initparam.Q_MAX = 12.5f;
@@ -322,7 +315,7 @@ EAppStatus InitAllDevice(){
     static CDevMtrDM_MIT gimbalMotor_Visualyaw;
     CDevMtrDM_MIT::SMtrInitParam_DM_MIT gimbalMotor_Visualyaw_initparam;
     gimbalMotor_Visualyaw_initparam.deviceID = EDeviceID::DEV_GIMBAL_MTR_VISUAL_YAW;
-    gimbalMotor_Visualyaw_initparam.interfaceID = EInterfaceID::INF_CAN2;
+    gimbalMotor_Visualyaw_initparam.interfaceID = EInterfaceID::INF_CAN3;
     gimbalMotor_Visualyaw_initparam.MasterID = 0x36;
     gimbalMotor_Visualyaw_initparam.SlaveID = 0x37;
     gimbalMotor_Visualyaw_initparam.Q_MAX = 12.5;

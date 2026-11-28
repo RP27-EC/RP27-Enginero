@@ -203,10 +203,14 @@ void CDevMtrDM_MIT::UpdateHandler_() {
 		motorData[DATA_POSIT] = (useAngleToPosit_) ? getPosition_() : 0; // 位置
 		motorPhyAngle = uint_to_float(
 			motorData[DATA_ANGLE], -limit_param_.Q_MAX, limit_param_.Q_MAX, 16); // 物理角度
+		motorPhySpeed = uint_to_float(
+			motorData[DATA_SPEED], -limit_param_.DQ_MAX, limit_param_.DQ_MAX, 12);//物理速度rad/s
+		motorPhyTorque = uint_to_float(
+			motorData[DATA_TORQUE], -limit_param_.TAU_MAX, limit_param_.TAU_MAX, 12); // 物理力矩N/M
 
-        // 更新心跳时间
-        lastHeartbeatTime_ = canRxNode_.timestamp;
-    }
+		// 更新心跳时间
+		lastHeartbeatTime_ = canRxNode_.timestamp;
+	}
 
 }
 
@@ -229,8 +233,8 @@ void CDevMtrDM_MIT::HeartbeatHandler_() {
 		EnableMotor();
 		lastEnableTime_ = HAL_GetTick();
 	}
-	if(motorData[DATA_ERR] != 0x03)
-		ClearError();
+//	if(motorData[DATA_ERR] != 0x03)
+//		ClearError();
 
     // 检查心跳时间
     if (HAL_GetTick() - lastHeartbeatTime_ > (offlineDelay / tickRate)) {

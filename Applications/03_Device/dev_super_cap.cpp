@@ -112,7 +112,7 @@
      if (deviceStatus == APP_RESET)
          return;
 
-     if (HAL_GetTick() - lastHeartbeatTime_ > 1000)
+     if (HAL_GetTick() - lastHeartbeatTime_ > 2000)
      {
          deviceStatus = APP_ERROR;
          superCapStatus = ESuperCapStatus::OFFLINE;

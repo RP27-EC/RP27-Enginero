@@ -18,30 +18,33 @@
 
 #define L_LIFT_MOTOR_DIR -1 //-1                 ///< 左腿编码器与腿长增加方向是否一致 一致为1 否则为-1
 #define R_LIFT_MOTOR_DIR 1 //1                  ///< 右腿编码器与腿长增加方向是否一致 一致为1 否则为-1
-#define L_TAU_MOTOR_DIR 1                       ///< 电机输出正向力的方向与抬腿方向是否一致
-#define R_TAU_MOTOR_DIR -1                      ///< 电机输出正向力的方向与抬腿方向是否一致
+#define L_TAU_MOTOR_DIR -1                       ///< 电机输出正向力的方向与抬腿方向是否一致
+#define R_TAU_MOTOR_DIR 1                      ///< 电机输出正向力的方向与抬腿方向是否一致
 #define ROLL_LIFT_DIR   -1                   ///< roll轴增大方向是否和抬头方向一致 一致为1 否则为-1
 #define CHASSIS_HIP_INIT_LENGTH 0.0f        ///< 初始化腿长 后续待改
 #define CHASSIS_HIP_INIT_ECD_L  -0.1f//15.f//
-#define CHASSIS_HIP_INIT_ECD_R  0.f//-38.f//      ///< 这两个是左右电机在初始化腿长时候的编码器值  这个得和陀螺仪数据0对应
+#define CHASSIS_HIP_INIT_ECD_R  -0.1f//-38.f//      ///< 这两个是左右电机在初始化腿长时候的编码器值  这个得和陀螺仪数据0对应
 #define CHASSIS_HIP_PHY_MAX     100.0f
 #define CHASSIS_HIP_PHY_MIN     0.0f        ///< 这个是最大和最短腿长  这两个目前还用不到
-#define CHASSIS_HIP_ECD_MAX_L   9.2f//1685.f//
-#define CHASSIS_HIP_ECD_MIN_L   0.f//0.0f
-#define CHASSIS_HIP_ECD_MAX_R   0.f//0.0f
-#define CHASSIS_HIP_ECD_MIN_R   -9.4f//-1717.f//        ///< 这几个是极限腿长时候两个电机对应的编码值 即软件限位 待改
-#define ECD_LENGTH_RATIO        -1.0f        ///< 这是腿长range和编码器range的线性对应关系，即传动比 这个保持为1就行
+#define CHASSIS_HIP_ECD_MAX_L   0.0f//1685.f//
+#define CHASSIS_HIP_ECD_MIN_L   -75.f//0.0f
+#define CHASSIS_HIP_ECD_MAX_R   75.f//0.0f  //角度制
+#define CHASSIS_HIP_ECD_MIN_R   0.0f//-1717.f//        ///< 这几个是极限腿长时候两个电机对应的编码值 即软件限位 待改
+#define ECD_LENGTH_RATIO        1.0f        ///< 这是腿长range和编码器range的线性对应关系，即传动比 这个保持为1就行
 #define ROLL_DEG_ECD_RATIO     50.f        ///< 这是roll动一度的时候编码器的变化值，待改
 
 #define L_GRAPPLE_DIR 1         ///<勾爪电机数据方向（车右侧顺时针为正）
-#define R_GRAPPLE_DIR 1
+#define R_GRAPPLE_DIR -1
 #define CHASSIS_GRAPPLE_INIT_ECD_L 0.0f     //勾爪电机初始化位置
 #define CHASSIS_GRAPPLE_INIT_ECD_R 0.0f
-#define CHASSIS_GRAPPLE_FIND_MAX_L  0.0f     //勾爪电机找台阶最大位置
-#define CHASSIS_GRAPPLE_FIND_MAX_R 0.0f
-#define CHASSIS_GRAPPLE_FIND_SPEED 0.0f
-#define CHASSIS_GRAPPLE_ECD_MAX_L  0.0f     //勾爪电机移动最大位置
+#define CHASSIS_GRAPPLE_FIND_MAX_L  127.0f     //勾爪电机找台阶最大位置
+#define CHASSIS_GRAPPLE_FIND_MAX_R -114.0f
+#define CHASSIS_GRAPPLE_FIND_SPEED 2.0f
+#define CHASSIS_GRAPPLE_ECD_MAX_L  165.0f     //勾爪电机移动最大位置
 #define CHASSIS_GRAPPLE_ECD_MIN_L  -0.0f
+#define CHASSIS_GRAPPLE_ECD_MAX_R  0.0f     //勾爪电机移动最大位置
+#define CHASSIS_GRAPPLE_ECD_MIN_R  -164.0f
+#define CHASSIS_GRAPPLE_RESRET_DELAY 2000 //ms,勾爪收起延时
 #define G 9.7803f    ///< 南山区的g值
 
 #define deg2rad(x) ((x) * 0.017453292519943295769236907684886)
@@ -55,13 +58,11 @@
 #define FEEDBACK_TO_AMP_RATIO 20.0f / 16384.0f // 反馈电流值到安培的转换系数
 #define TORQUE_CONSTANT_NM_PER_A 0.3f          // 电机扭矩常数 (N·m/A)
 
-// 定义4340p转换系数
-#define FEEDBACK_TO_NM 10.0f / 256.0f //反馈扭矩编码值转化到扭矩
-
 // 一些阈值
 #define IS_CLIMBING_TORQUE 1.2f  // 履带正在爬升的扭矩判断阈值
 #define IS_CLIMBED_TOR_DIFF 0.32f    // 已经上了台阶的前后轮组扭矩差判断阈值
-#define IS_FIND_STEP_TOR_DIFF 50000.f    // 找到台阶的勾爪判断阈值
+#define IS_FIND_STEP_TOR_DIFF 2.f    // 找到台阶的勾爪判断阈值
+#define GRAPPLE_RESET_TOR_DIFF 1.0f   //勾爪收起复位阈值
 
 #define ENABLE_CRAWLER_POWER_LIMIT 0 // 是否开启履带功率限制(1为开启，0为不限制履带功率)
 
@@ -128,7 +129,7 @@ public:
         CAlgoPowerControl::SAlgoInitParamPower powerParamRF;  // 右前电机功率参数
         CAlgoPowerControl::SAlgoInitParamPower powerParamLB;  // 左后电机功率参数
         CAlgoPowerControl::SAlgoInitParamPower powerParamRB;  // 右后电机功率参数
-        uint16_t chassisMaxPower = 115;                       // 底盘总功率限制
+        uint16_t chassisMaxPower = 50;                       // 底盘总功率限制
     };
 
     // 定义底盘信息结构体并实例化
@@ -226,7 +227,7 @@ public:
 
 private:
 
-    uint16_t chassisMaxPower_ = 115; // 底盘总功率限制
+    uint16_t chassisMaxPower_ = 50; // 底盘总功率限制
     // 底盘电机功率控制实例
     CAlgoPowerControl powerCtrlLF_;  // 左前电机功率控制实例
     CAlgoPowerControl powerCtrlRF_;  // 右前电机功率控制实例

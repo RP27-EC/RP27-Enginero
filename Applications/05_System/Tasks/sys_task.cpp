@@ -83,7 +83,7 @@ void StartUpdateTask(void *argument) {
         // TxNode_Can2_280.Transmit(test_data);
             
         TxNode_Can1_200.Transmit(); ///< 底盘轮毂电机
-        TxNode_Can2_1FF.Transmit(); ///< 末端pitch roll和夹爪收放
+        //TxNode_Can2_1FF.Transmit(); ///< 末端pitch roll和夹爪收放
 
         proc_waitMs(1); // 1000Hz
 

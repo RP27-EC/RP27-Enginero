@@ -71,7 +71,7 @@
         static uint32_t last_forwardarm_send_time = 0;
 
         //50hz通信
-        if (now - last_control_send_time >= 20) {
+        if (now - last_control_send_time >= 10) {
             psupercap_->SendPackage(CDevSuperCap::EPackageID::ID_CONTROL_INFO);
             last_control_send_time = now;
         }

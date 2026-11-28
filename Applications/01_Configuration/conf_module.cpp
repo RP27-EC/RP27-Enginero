@@ -177,6 +177,8 @@ EAppStatus InitAllModule() {
     chassisInitParam.wheelsetMotorID_RB = EDeviceID::DEV_CHAS_MTR_RB;
     chassisInitParam.hipMotorID_L_L = EDeviceID::DEV_CHAS_L_HIP;
     chassisInitParam.hipMotorID_L_R = EDeviceID::DEV_CHAS_R_HIP;
+    chassisInitParam.grappleMotorID_L = EDeviceID::DEV_CHAS_GRAPPLE_L;
+    chassisInitParam.grappleMotorID_R = EDeviceID::DEV_CHAS_GRAPPLE_R;
     chassisInitParam.crawlerMotorID_L = EDeviceID::DEV_CHAS_CRAWLER_L;
     chassisInitParam.crawlerMotorID_R = EDeviceID::DEV_CHAS_CRAWLER_R;
     // 设置can发送节点
@@ -231,11 +233,11 @@ EAppStatus InitAllModule() {
     chassisInitParam.rollCorrectionPidParam.Input_deadband = 1.0f;
     chassisInitParam.rollCorrectionPidParam.maxIntegral = 50.0f;
     chassisInitParam.rollCorrectionPidParam.maxOutput = 1000.0f; ///< roll轴pid待调
-    chassisInitParam.MIT_L_kp = 260.f;//15.0f;
-    chassisInitParam.MIT_L_kd = 2.f;//1.0f; // mit参数待调
+    chassisInitParam.MIT_L_kp = 310.f;//15.0f;
+    chassisInitParam.MIT_L_kd = 4.f;//1.0f; // mit参数待调
     chassisInitParam.MIT_L_tau = 1.f;
     chassisInitParam.MIT_R_kp = 310.f;
-    chassisInitParam.MIT_R_kd = 2.f;
+    chassisInitParam.MIT_R_kd = 4.f;
     chassisInitParam.MIT_R_tau = -1.f;
 
     chassisInitParam.HipPosPidParam_L.kp = 0.f;
@@ -262,14 +264,14 @@ EAppStatus InitAllModule() {
     chassisInitParam.HipSpdPidParam_R.maxOutput = 10000.f;
 
     //勾爪组件pid
-    chassisInitParam.Grapple_L_kp = 0.f;
+    chassisInitParam.Grapple_L_kp = 60.0f;
     chassisInitParam.Grapple_L_tau = 0.f;
-    chassisInitParam.Grapple_L_kd = 0.f;
-    chassisInitParam.Grapple_R_sp_kd = 0.f;
-    chassisInitParam.Grapple_R_kp = 0.f;
-    chassisInitParam.Grapple_R_tau = 0.f;
-    chassisInitParam.Grapple_R_kd = 0.f;
-    chassisInitParam.Grapple_R_sp_kd = 0.f;
+    chassisInitParam.Grapple_L_kd = 2.0f;
+    chassisInitParam.Grapple_R_sp_kd = 4.0f;
+    chassisInitParam.Grapple_R_kp = 60.0f;
+    chassisInitParam.Grapple_R_tau = 0.0f;
+    chassisInitParam.Grapple_R_kd = 2.0f;
+    chassisInitParam.Grapple_R_sp_kd = 4.0f;
 
     chassisInitParam.GrapplePosPidParam_L.kp = 0.f;
     chassisInitParam.GrapplePosPidParam_L.ki = 0.f;

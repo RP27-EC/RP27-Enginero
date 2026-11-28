@@ -34,7 +34,7 @@ namespace my_engineer
 
         // 保存电机和陀螺仪指针
         motor[L] = MotorIDMap.at(chassisParam.grappleMotorID_L);
-        motor[R] = MotorIDMap.at(chassisParam.grappleMotorID_R); ///< 通过对arm类图的索引找到初始注册的电机
+        motor[R] = MotorIDMap.at(chassisParam.grappleMotorID_R); ///< 通过索引找到初始注册的电机
 
         // 初始化PID控制器
         mitCtrl_p[L].kp = chassisParam.Grapple_L_kp;
@@ -61,6 +61,8 @@ namespace my_engineer
         return APP_OK;
     }
 
+	float test_angle_err_1=0;
+	float test_angle_err_2=0;
     /**
      * @brief 更新勾爪组件
      *
@@ -79,10 +81,10 @@ namespace my_engineer
         // 更新组件信息
         GrappleInfo.pos_L = rad2deg(pMtr[L]->motorPhyAngle);
         GrappleInfo.pos_R = rad2deg(pMtr[R]->motorPhyAngle);
-        GrappleInfo.speed_L = motor[L]->motorData[CDevMtr::DATA_SPEED];
-        GrappleInfo.speed_R = motor[R]->motorData[CDevMtr::DATA_SPEED];
-        GrappleInfo.torque_L = motor[L]->motorData[CDevMtr::DATA_TORQUE] * FEEDBACK_TO_NM;
-        GrappleInfo.torque_R = motor[R]->motorData[CDevMtr::DATA_TORQUE] * FEEDBACK_TO_NM;
+        GrappleInfo.speed_L = pMtr[L]->motorPhySpeed; ///<rad/s
+        GrappleInfo.speed_R = pMtr[R]->motorPhySpeed;
+        GrappleInfo.torque_L = pMtr[L]->motorPhyTorque;
+        GrappleInfo.torque_R = pMtr[R]->motorPhyTorque;
 
         GrappleInfo.is_arrived = (fabs(GrappleCmd.L_Set_Angle - GrappleInfo.pos_L) < 0.3f && fabs(GrappleCmd.R_Set_Angle - GrappleInfo.pos_R) < 0.3f);
 
@@ -91,16 +93,16 @@ namespace my_engineer
         {
         case FSM_RESET:
         {
-            pMtr[L]->Control_MIT(0.0f, 0.0f, deg2rad(0.0f) * L_GRAPPLE_DIR, 0.0f, 0.0f);
-            pMtr[R]->Control_MIT(0.0f, 0.0f, deg2rad(0.0f) * R_GRAPPLE_DIR, 0.0f, 0.0f);
+            pMtr[L]->Control_MIT(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            pMtr[R]->Control_MIT(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             GrappleCmd = SGrappleCommand();
             return APP_OK;
         }
 
         case FSM_PREINIT:
         {
-            GrappleCmd.L_Set_Angle = deg2rad(CHASSIS_GRAPPLE_INIT_ECD_L);
-            GrappleCmd.R_Set_Angle = deg2rad(CHASSIS_GRAPPLE_INIT_ECD_R); ///< 初始化勾爪
+            GrappleCmd.L_Set_Angle = CHASSIS_GRAPPLE_INIT_ECD_L;
+            GrappleCmd.R_Set_Angle = CHASSIS_GRAPPLE_INIT_ECD_R; ///< 初始化勾爪
 
             Component_FSMFlag_ = FSM_INIT;
             return APP_OK;
@@ -108,9 +110,11 @@ namespace my_engineer
 
         case FSM_INIT:
         {
+			test_angle_err_1 = fabs(GrappleInfo.pos_L - GrappleCmd.L_Set_Angle);
+			test_angle_err_2= fabs(GrappleInfo.pos_R - GrappleCmd.R_Set_Angle);
             _UpdateGrappleAngle(0.01f, 0.04f);
 
-            if (deg2rad(fabs(GrappleInfo.pos_L - GrappleCmd.L_Set_Angle)) < 0.5 && deg2rad(fabs(GrappleInfo.pos_R - GrappleCmd.R_Set_Angle)) < 0.5)
+            if (deg2rad(fabs(GrappleInfo.pos_L - GrappleCmd.L_Set_Angle)) < 0.05 && deg2rad(fabs(GrappleInfo.pos_R - GrappleCmd.R_Set_Angle)) < 0.05)
             {
                 Component_FSMFlag_ = FSM_CTRL;
                 parent->grapplectrlmode = SGrappleCtrlMode::GRAPPLE_WAIT;
@@ -148,22 +152,24 @@ namespace my_engineer
         {
         case SGrappleCtrlMode::GRAPPLE_WAIT:
         {
+
             //保持在初始位置
-            GrappleCmd.L_Set_Angle = deg2rad(CHASSIS_GRAPPLE_INIT_ECD_L);
-            GrappleCmd.R_Set_Angle = deg2rad(CHASSIS_GRAPPLE_INIT_ECD_R);
+            GrappleCmd.L_Set_Angle = CHASSIS_GRAPPLE_INIT_ECD_L;
+            GrappleCmd.R_Set_Angle = CHASSIS_GRAPPLE_INIT_ECD_R;
             _UpdateGrappleAngle(0.01f, 0.04f);
             pMtr[L]->Control_MIT(mitCtrl_p[L].kp, mitCtrl_p[L].kd, deg2rad(next_angle[L]) * L_GRAPPLE_DIR, 0.0f, 0.0f);
             pMtr[R]->Control_MIT(mitCtrl_p[R].kp, mitCtrl_p[R].kd, deg2rad(next_angle[R]) * R_GRAPPLE_DIR, 0.0f, 0.0f);
+			return APP_OK;
         }
 
             case SGrappleCtrlMode::GRAPPLE_FIND_STEP:
         {
             // 判断是否找到台阶
-            if (GrappleInfo.torque_L > IS_FIND_STEP_TOR_DIFF)
+            if (fabs(GrappleInfo.torque_L) > IS_FIND_STEP_TOR_DIFF)
             {
                 left_grapple_is_on = true;
             }
-            if (GrappleInfo.torque_R > IS_FIND_STEP_TOR_DIFF)
+            if (fabs(GrappleInfo.torque_R) > IS_FIND_STEP_TOR_DIFF)
             {
                 right_grapple_is_on = true;
             }
@@ -176,30 +182,41 @@ namespace my_engineer
             }
 
             // 没抓住台阶,复位
-            else if (GrappleInfo.pos_L >= CHASSIS_GRAPPLE_FIND_MAX_L ||
-                     GrappleInfo.pos_R >= CHASSIS_GRAPPLE_FIND_MAX_R)
+            else if (fabs(GrappleInfo.pos_L) >= fabs(CHASSIS_GRAPPLE_FIND_MAX_L) ||
+                     fabs(GrappleInfo.pos_R) >= fabs(CHASSIS_GRAPPLE_FIND_MAX_R))
             {
-                Component_FSMFlag_ = FSM_INIT;
+                parent->grapplectrlmode = SGrappleCtrlMode::GRAPPLE_WAIT;
             }
 
             // 正常寻找速控
             else
             {
-                pMtr[L]->Control_MIT(0.0f, mitCtrl_sp[L].kd, 0.0f, CHASSIS_GRAPPLE_FIND_SPEED, 0.0f);
-                pMtr[R]->Control_MIT(0.0f, mitCtrl_sp[R].kd, 0.0f, CHASSIS_GRAPPLE_FIND_SPEED, 0.0f);
+                pMtr[L]->Control_MIT(0.0f, mitCtrl_sp[L].kd, 0.0f, L_GRAPPLE_DIR*CHASSIS_GRAPPLE_FIND_SPEED, 0.0f);
+                pMtr[R]->Control_MIT(0.0f, mitCtrl_sp[R].kd, 0.0f, R_GRAPPLE_DIR*CHASSIS_GRAPPLE_FIND_SPEED, 0.0f);
             }
             return APP_OK;
         }
 
         case SGrappleCtrlMode::GRAPPLE_CLIMBING:
         {
-            GrappleCmd.L_Set_Angle = deg2rad(CHASSIS_GRAPPLE_INIT_ECD_L);
-            GrappleCmd.R_Set_Angle = deg2rad(CHASSIS_GRAPPLE_INIT_ECD_R); // 开始上台阶
+
+            GrappleCmd.L_Set_Angle = CHASSIS_GRAPPLE_ECD_MAX_L;
+            GrappleCmd.R_Set_Angle = CHASSIS_GRAPPLE_ECD_MIN_R; // 开始上台阶
 
             _UpdateGrappleAngle(0.01f, 0.04f);
 
             pMtr[L]->Control_MIT(mitCtrl_p[L].kp, mitCtrl_p[L].kd, deg2rad(next_angle[L]), 0.0f, mitCtrl_p[L].tau);
             pMtr[R]->Control_MIT(mitCtrl_p[R].kp, mitCtrl_p[R].kd, deg2rad(next_angle[R]), 0.0f, mitCtrl_p[R].tau);
+
+            if(deg2rad(fabs(GrappleInfo.pos_L - GrappleCmd.L_Set_Angle)) < 0.05 && deg2rad(fabs(GrappleInfo.pos_R - GrappleCmd.R_Set_Angle)) < 0.05)
+            {
+                if (fabs(GrappleInfo.torque_L) < GRAPPLE_RESET_TOR_DIFF
+                && fabs(GrappleInfo.torque_R) < GRAPPLE_RESET_TOR_DIFF)
+                {
+                    parent->grapplectrlmode = SGrappleCtrlMode :: GRAPPLE_WAIT;
+                }
+            }
+            
 
             return APP_OK;
         }

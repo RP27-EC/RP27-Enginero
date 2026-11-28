@@ -61,7 +61,10 @@ EAppStatus CModChassis::InitModule(SModInitParam_Base &param){
     comWheelset_.parent = this;
     comHip_.InitComponent(param);
     comHip_.parent = this;  ///< 初始化父类指针
-    chassisMaxPower_ = chassisParam.chassisMaxPower;            // 保存底盘总功率限制
+    comGrapple_.InitComponent(param);
+    comGrapple_.parent = this;
+
+    chassisMaxPower_ = chassisParam.chassisMaxPower; // 保存底盘总功率限制
 
     // 初始化4个电机的功率限制实例
     powerCtrlLF_.InitPowerControl(&chassisParam.powerParamLF);  // 左前电机功率初始化
@@ -374,10 +377,7 @@ void CModChassis::UpdateHandler_(){
    // 更新髋关节
    if(HalfTickRate){comHip_.UpdateComponent();} ///< 降为500Hz
     // 更新勾爪组件
-    if(--QuarterTickRate == 0){
-        comGrapple_.UpdateComponent();      ///< 降为250Hz
-        QuarterTickRate = 4;
-    }
+    comGrapple_.UpdateComponent();
     
     // ===============================================
 
@@ -528,7 +528,7 @@ EAppStatus CModChassis::RestrictChassisCommand_() {
     //     return APP_OK;
     // }
     // else{
-        chassisCmd.L_length = std::clamp(chassisCmd.L_length, 0.f, 9.4f);
+        chassisCmd.L_length = std::clamp(chassisCmd.L_length, 0.f, 75.0f);
         chassisCmd.L_Tau = std::clamp(chassisCmd.L_Tau, -50.f, 50.f);
     // } 
 

@@ -95,10 +95,10 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 	// 更新组件信息
 	HipInfo.pos_L_L = rad2deg(pMtr[LL]->motorPhyAngle);
 	HipInfo.pos_L_R = rad2deg(pMtr[LR]->motorPhyAngle); 
-	HipInfo.is_arrived = (fabs(HipCmd.L_Set_Angle - HipInfo.pos_L_L) < 0.3f && fabs(HipCmd.R_Set_Angle - HipInfo.pos_L_R) < 0.3f);
+	HipInfo.is_arrived = (fabs(HipCmd.L_Set_Angle - HipInfo.pos_L_L) < 0.02f && fabs(HipCmd.R_Set_Angle - HipInfo.pos_L_R) < 0.02f);
 
 	// 在这里更新模块腿长，归一化到0~100之间
-	parent->chassisInfo.L_Length = ((fabs(HipInfo.pos_L_L) + fabs(HipInfo.pos_L_R)) / 2.f) / 9.3f * 100.f;
+	parent->chassisInfo.L_Length = ((fabs(HipInfo.pos_L_L) + fabs(HipInfo.pos_L_R)) / 2.f) / 75.0f * 100.f;
 
 
 	float_t accel_y;		///< 整车加速度
@@ -147,10 +147,10 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 		}
 
 		case FSM_PREINIT: {
-			HipCmd.L_Set_Angle = deg2rad(CHASSIS_HIP_INIT_ECD_L);
-            HipCmd.R_Set_Angle = deg2rad(CHASSIS_HIP_INIT_ECD_R); ///< 初始化髋关节
-			// HipCmd.L_Set_Angle = CHASSIS_HIP_INIT_ECD_L;
-			// HipCmd.R_Set_Angle = CHASSIS_HIP_INIT_ECD_R;			///< 初始化髋关节
+			//HipCmd.L_Set_Angle = deg2rad(CHASSIS_HIP_INIT_ECD_L);
+            //HipCmd.R_Set_Angle = deg2rad(CHASSIS_HIP_INIT_ECD_R); ///< 初始化髋关节
+			 HipCmd.L_Set_Angle = CHASSIS_HIP_INIT_ECD_L;
+			 HipCmd.R_Set_Angle = CHASSIS_HIP_INIT_ECD_R;			///< 初始化髋关节
             // pidRollCtrl.ResetPidController(); ///< 重置pid控制器
 			Component_FSMFlag_ = FSM_INIT;
 			return APP_OK;
@@ -162,9 +162,9 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 				componentStatus = APP_OK;
 			}
 			// pMtr[LL]->Control_MIT(mitCtrl[LL].kp, mitCtrl[LL].kd, deg2rad(HipCmd.L_Set_Angle), 0.0f, 0.0f);
-            pMtr[LL]->Control_MIT(mitCtrl[LL].kp, mitCtrl[LL].kd, deg2rad(next_angle[LL]), 0.0f, 0.0f);
-			// pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(HipCmd.R_Set_Angle), 0.0f, 0.0f);
-            pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(next_angle[LR]), 0.0f, 0.0f);
+//            pMtr[LL]->Control_MIT(mitCtrl[LL].kp, mitCtrl[LL].kd, deg2rad(next_angle[LL]), 0.0f, 0.0f);
+//			// pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(HipCmd.R_Set_Angle), 0.0f, 0.0f);
+//            pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(next_angle[LR]), 0.0f, 0.0f);
 			// if(fabs(HipInfo.pos_L_L - HipCmd.L_Set_Angle) < 100 && fabs(HipInfo.pos_L_R - HipCmd.R_Set_Angle) < 100){
 			// 	Component_FSMFlag_ = FSM_CTRL;
 			// 	componentStatus = APP_OK;
