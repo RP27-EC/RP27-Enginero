@@ -14,6 +14,16 @@
 
  namespace my_engineer{
 
+     float MapInt16(int16_t value, float rawMin, float rawMax, float mappedMin, float mappedMax)
+     {
+         float raw = static_cast<float>(value);
+         if (raw < rawMin)
+             raw = rawMin;
+         if (raw > rawMax)
+             raw = rawMax;
+         return mappedMin + (raw - rawMin) * (mappedMax - mappedMin) / (rawMax - rawMin);
+     }
+
     /**
      * @brief 初始化超级电容设备 
      * 
@@ -31,13 +41,13 @@
         canInterface_ = reinterpret_cast<CInfCAN *>(InterfaceIDMap.at(superCapParam.interfaceID));
 
         // 初始化CAN接收节点
-        auto canRxID = ID_SUPER_CAP_TX;
+        auto canRxID = ID_SUPER_CAP_RX;
         canRxNode_.InitRxNode(superCapParam.interfaceID, canRxID, 
                                     CInfCAN::ECanFrameType::DATA, 
                                     CInfCAN::ECanFrameDlc::DLC_8);
 
         // 初始化CAN发送节点
-        auto canTxID = ID_SUPER_CAP_RX;
+        auto canTxID = ID_SUPER_CAP_TX;
         canTxNode_.InitTxNode(superCapParam.interfaceID, canTxID, 
                                     CInfCAN::ECanFrameType::DATA, 
                                     CInfCAN::ECanFrameDlc::DLC_8);
@@ -135,25 +145,16 @@
         if (deviceStatus == APP_RESET)
             return APP_ERROR;
 
-        uint8_t pack_id = canRxNode_.dataBuffer[0];
-
         if (canRxNode_.timestamp >= lastHeartbeatTime_)
         {
-            switch (pack_id)
-            {
-            case EPackageID::ID_SUPERCAP_INFO:
-               {
-                SuperCapInfoPack superCapInfo = *reinterpret_cast<SuperCapInfoPack *>(canRxNode_.dataBuffer.data());
-                superCapinfo_pkt.now_chassis_power = canRxNode_.dataBuffer[1] << 8 | canRxNode_.dataBuffer[2];
-                superCapinfo_pkt.now_cap_V = canRxNode_.dataBuffer[3] << 8 | canRxNode_.dataBuffer[4];
-                superCapinfo_pkt.now_cap_I = canRxNode_.dataBuffer[5] << 8 | canRxNode_.dataBuffer[6];
-                superCapinfo_pkt.bit_state.ability = canRxNode_.dataBuffer[7] & 0x01;
-                superCapinfo_pkt.bit_state.is_in_pre_charge_mode = (canRxNode_.dataBuffer[7] >> 1) & 0x01;
-                break;
-               }
-            default:
-                break;
-            }
+            SuperCapInfoPack superCapInfo = *reinterpret_cast<SuperCapInfoPack *>(canRxNode_.dataBuffer.data());
+
+            memcpy(&superCapinfo_pkt, &superCapInfo, sizeof(superCapinfo_pkt));
+            superCapinfo_pkt.now_chassis_power = static_cast<float>(superCapinfo_pkt.now_chassis_power);
+            
+            superCapinfo_pkt.now_cap_V = MapInt16(superCapinfo_pkt.now_cap_V, -32000.0f, 32000.0f, 0.0f, 25.0f);
+            superCapinfo_pkt.now_cap_I = MapInt16(superCapinfo_pkt.now_cap_I, -32000.0f, 32000.0f, -16.0f, 16.0f);
+
             rxTimestamp_ = canRxNode_.timestamp; ///< 更新时间戳
         }
         lastHeartbeatTime_ = canRxNode_.timestamp;

@@ -143,12 +143,12 @@ void CModChassis::AllocDynamicPower(const CComWheelset& wheelset, float targetPo
         psupercap = reinterpret_cast<CDevSuperCap *>(it_supercap->second);
     }
 
-    if (superCap_on &&
-        psupercap != nullptr &&
-        psupercap->IsSuperCapUsable())
-    {
+    // if (superCap_on &&
+    //     psupercap != nullptr &&
+    //     psupercap->IsSuperCapUsable())
+    // {
         chassisMax += 13*(psupercap->superCapinfo_pkt.now_cap_V - 5);
-    }
+    // }
 
     // 只有 系统总需求(轮毂+履带) 超限才执行动态压缩
     if (totalDemand > chassisMax + 1e-6f) {

@@ -75,7 +75,7 @@ public:
         return psupercap_ != nullptr &&
                psupercap_->superCapStatus == CDevSuperCap::ESuperCapStatus::ONLINE;
     }
-
+    
 private:
     CDevSuperCap *psupercap_ = nullptr;
 
@@ -86,6 +86,14 @@ private:
     void UpdateSuperCapRxData_();
 
     void UpdateSuperCapTxPkg_();
+
+    float MapInt16(int16_t value, float rawMin, float rawMax, float mappedMin, float mappedMax)
+{
+    float raw = static_cast<float>(value);
+    if (raw < rawMin) raw = rawMin;
+    if (raw > rawMax) raw = rawMax;
+    return mappedMin + (raw - rawMin) * (mappedMax - mappedMin) / (rawMax - rawMin);
+}
 };
 
 extern CSystemSuperCap SysSuperCap;
