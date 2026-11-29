@@ -70,10 +70,12 @@ enum class EDeviceID{
     DEV_ARM_MTR_YAW,            ///< 机械臂YAW轴电机(KT)
     DEV_ARM_MTR_PITCH1,        ///< 机械臂Pitch1轴电机(KT)
     DEV_ARM_MTR_PITCH2,        ///< 机械臂Pitch2轴电机(KT)
-    DEV_ARM_MTR_PITCH3,        ///< 机械臂Pitch3轴电机(KT)
+    DEV_ARM_MTR_PITCH3,        ///< 已废弃：Pitch3 轴已移除，未注册
     DEV_ARM_MTR_ROLL,          ///< 机械臂Roll轴电机(DM-MIT mode)
-    DEV_ARM_MTR_END_L,   ///< 机械臂末端左轴电机(M2006)
-    DEV_ARM_MTR_END_R,   ///< 机械臂末端右轴电机(M2006)
+    DEV_ARM_MTR_END_L,   ///< 已废弃：差速末端已移除，未注册
+    DEV_ARM_MTR_END_PITCH,   ///< 机械臂末端Pitch轴电机(DM4310)
+    DEV_ARM_MTR_END_ROLL,    ///< 机械臂末端Roll轴电机(DM4310)
+    DEV_ARM_MTR_END_R,   ///< 已废弃：差速末端已移除，未注册
     DEV_CHAS_L_HIP,      ///< 底盘后腿电机左（DM-8009P）
     DEV_CHAS_R_HIP,      ///< 底盘后腿电机右 （DM-8009P）
     DEV_ARM_MTR_GRIP,        ///< 机械臂夹爪电机(M2006)

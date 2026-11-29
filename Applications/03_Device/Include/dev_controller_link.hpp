@@ -26,13 +26,12 @@ namespace my_engineer {
 
 /**
  * @brief 臂部角度结构体（5轴，浮点直传，用于 ControllerDataPkg）
- * 总大小: 5 × 4 = 24 bytes
+ * 总大小: 5 × 4 = 20 bytes
  */
 struct SArmAnglesPkg {
 	float yaw = 0.f;        ///< Yaw角度 (deg)
 	float pitch1 = 0.f;     ///< Pitch1角度 (deg)
 	float pitch2 = 0.f;     ///< Pitch2角度 (deg)
-	float pitch3 = 0.f;	 	///< Pitch3角度 (deg)
 	float roll = 0.f;       ///< Roll角度 (deg)
 	float pitch_end = 0.f;  ///< PitchEnd角度 (deg)
 } __packed;
@@ -40,13 +39,12 @@ struct SArmAnglesPkg {
 /**
  * @brief 压缩角度结构体（5轴，用于 RobotDataPkg）
  * int16存储，精度0.01°，范围±327.67°
- * 总大小: 6 × 2 = 12 bytes
+ * 总大小: 5 × 2 = 10 bytes
  */
 struct SArmAnglesCompressed {
 	int16_t yaw = 0;        ///< Yaw角度 (×100)
 	int16_t pitch1 = 0;     ///< Pitch1角度 (×100)
 	int16_t pitch2 = 0;     ///< Pitch2角度 (×100)
-	int16_t pitch3 = 0;     ///< Pitch3角度 (×100)
 	int16_t roll = 0;       ///< Roll角度 (×100)
 	int16_t pitch_end = 0;  ///< PitchEnd角度 (×100)
 } __packed;
@@ -54,13 +52,12 @@ struct SArmAnglesCompressed {
 /**
  * @brief 力矩/电流反馈结构体（6轴，用于 RobotDataPkg）
  * int16存储，直接使用电机反馈原始值
- * 总大小: 6 × 2 = 12 bytes
+ * 总大小: 5 × 2 = 10 bytes
  */
 struct SArmTorqueCompressed {
 	int16_t yaw = 0;        ///< Yaw电流 (原始值)
 	int16_t pitch1 = 0;     ///< Pitch1力矩 (原始值)
 	int16_t pitch2 = 0;     ///< Pitch2力矩 (原始值)
-	int16_t pitch3 = 0;     ///< Pitch3力矩 (原始值)
 	int16_t roll = 0;       ///< Roll电流 (原始值)
 	int16_t pitch_end = 0;  ///< PitchEnd电流 (原始值)
 } __packed;
@@ -99,9 +96,8 @@ public:
 		uint8_t ask_reset : 1;  ///< bit0 - 要求复位
 		uint8_t control_by_controller : 1; ///< bit1 - 被控制器控制中
 		uint8_t robot_init_ok : 1;    ///< bit2 - 机器人初始化完成
-		uint8_t p3_lock : 1;           ///< bit3 - p3锁定标志
 		uint8_t preset_active : 1;     ///< bit4 - preset 进行中
-		uint8_t reserve : 3;           ///< bit5-7 - 预留
+		uint8_t reserve : 4;           ///< bit5-7 - 预留
 	} __packed robotStatusFlags_pkt = {};
 
 	/**
@@ -142,7 +138,7 @@ public:
 		SRobotStatusFlags status_flags;        ///< 状态标志位           1B
 		SArmAnglesCompressed arm;              ///< 臂部角度 (int16)    12B
 		SArmTorqueCompressed torque;           ///< 臂部力矩/电流       12B
-		int8_t reserved[5] = {0};              ///< 保留字段             5B
+		int8_t reserved[9] = {0};              ///< 保留字段             9B
 		uint16_t CRC16 = 0x0000;               ///< CRC16校验
 	} __packed robotData_info_pkg = { };
 
@@ -156,7 +152,7 @@ public:
 		SControllerStatusFlags status_flags ;           ///< 状态标志位 (bit-packed)      1B
 		SControllerFuncFlags func_flags;           		///< 功能标志位      1B
 		SArmAnglesPkg arm;                  			///< 单臂6轴角度          24B
-		uint8_t reserved[4] = {0};          			///< 保留字段                      4B
+		uint8_t reserved[8] = {0};          			///< 保留字段                      8B
 		uint16_t CRC16 = 0x0000;            			///< CRC16校验
 	} __packed controllerData_info_pkg = {};
 

@@ -22,19 +22,15 @@ EAppStatus InitAllModule() {
     armInitParam.MotorID_Yaw = EDeviceID::DEV_ARM_MTR_YAW;
     armInitParam.MotorID_Pitch1 = EDeviceID::DEV_ARM_MTR_PITCH1;
     armInitParam.MotorID_Pitch2 = EDeviceID::DEV_ARM_MTR_PITCH2;
-    armInitParam.MotorID_Pitch3 = EDeviceID::DEV_ARM_MTR_PITCH3;
     armInitParam.MotorID_Roll = EDeviceID::DEV_ARM_MTR_ROLL;
-    armInitParam.MotorID_End_L = EDeviceID::DEV_ARM_MTR_END_L;
-    armInitParam.MotorID_End_R = EDeviceID::DEV_ARM_MTR_END_R;
+    armInitParam.MotorID_End_Pitch = EDeviceID::DEV_ARM_MTR_END_PITCH;
+    armInitParam.MotorID_End_Roll = EDeviceID::DEV_ARM_MTR_END_ROLL;
     armInitParam.MotorID_Grip = EDeviceID::DEV_ARM_MTR_GRIP;
     // 设置can发送节点
     armInitParam.MotorTxNode_Yaw = &TxNode_Can3_280;
     armInitParam.MotorTxNode_Pitch1 = &TxNode_Can3_280;
     armInitParam.MotorTxNode_Pitch2 = &TxNode_Can3_280;
-    armInitParam.MotorTxNode_Pitch3 = &TxNode_Can3_280;
-    armInitParam.MotorTxNode_End_L = &TxNode_Can2_1FF;
-    armInitParam.MotorTxNode_End_R = &TxNode_Can2_1FF;
-    armInitParam.MotorTxNode_Grip = &TxNode_Can2_1FF;
+    armInitParam.MotorTxNode_Grip = &TxNode_Can3_280;
     // 初始化 YawPosPidParam 的成员
    armInitParam.YawPosPidParam.kp = 2.5f;
    armInitParam.YawPosPidParam.ki = 0.1f;
@@ -71,60 +67,40 @@ EAppStatus InitAllModule() {
    armInitParam.Pitch2SpdPidParam.kd = 0.0f;
    armInitParam.Pitch2SpdPidParam.maxIntegral = 2000.0f;
    armInitParam.Pitch2SpdPidParam.maxOutput = 2000.0f;
-   // 初始化 Pitch3PosPidParam 的成员
-   armInitParam.Pitch3PosPidParam.kp = 6.8f;
-   armInitParam.Pitch3PosPidParam.ki = 0.05f;
-   armInitParam.Pitch3PosPidParam.kd = 0.0f;
-   armInitParam.Pitch3PosPidParam.maxIntegral = 4000.0f;
-   armInitParam.Pitch3PosPidParam.maxOutput = 4000.0f;
-   // 初始化 Pitch3SpdPidParam 的成员
-   armInitParam.Pitch3SpdPidParam.kp = 0.07f;
-   armInitParam.Pitch3SpdPidParam.ki = 0.05f;
-   armInitParam.Pitch3SpdPidParam.kd = 0.0f;
-   armInitParam.Pitch3SpdPidParam.maxIntegral = 2000.0f;
-   armInitParam.Pitch3SpdPidParam.maxOutput = 2000.0f;
    // 初始化 mitCtrl_Roll 的成员
-   armInitParam.MIT_Roll_kp = 25.0f;
-   armInitParam.MIT_Roll_kd = 2.0f;
-//    armInitParam.Pitch1PosPidParam.Grav_Load_Mode = CAlgoPid::EGravLoadMode::END_ROLL_G; ///< 末端roll的重补模式
-   // 初始化 endPosPidParam 的成员
-   armInitParam.endPosPidParam.kp = 0.18f;
-   armInitParam.endPosPidParam.ki = 0.0f;
-   armInitParam.endPosPidParam.kd = 0.0f;
-   armInitParam.endPosPidParam.maxOutput = 4000.0f;
-   // 初始化 endSpdPidParam 的成员
-   armInitParam.endSpdPidParam.kp = 4.0f;
-   armInitParam.endSpdPidParam.ki = 0.8f;
-   armInitParam.endSpdPidParam.kd = 0.0f;
-   armInitParam.endSpdPidParam.maxIntegral = 4000.0f;
-   armInitParam.endSpdPidParam.maxOutput = 4500.0f;
+   armInitParam.MIT_Roll_kp = 45.0f;
+   armInitParam.MIT_Roll_kd = 1.5f;
+   armInitParam.MIT_End_Pitch_kp = 50.0f;
+   armInitParam.MIT_End_Pitch_kd = 1.5f;
+   armInitParam.MIT_End_Roll_kp = 25.0f;
+   armInitParam.MIT_End_Roll_kd = 2.0f;
    // 初始化 GripPosPidParam 的成员
    armInitParam.GripPosPidParam.kp = 5.3f;
     armInitParam.GripPosPidParam.ki = 0.15f;
     armInitParam.GripPosPidParam.kd = 0.0f;
     armInitParam.GripPosPidParam.maxOutput = 3000.0f;
     // 初始化 GripSpdPidParam 的成员
-    armInitParam.GripSpdPidParam.kp = 5.15f;
-    armInitParam.GripSpdPidParam.ki = 2.4f;
+    armInitParam.GripSpdPidParam.kp = 0.08f;
+    armInitParam.GripSpdPidParam.ki = 0.5f;
     armInitParam.GripSpdPidParam.kd = 0.0f;
-    armInitParam.GripSpdPidParam.maxIntegral = 4000.0f;
-    armInitParam.GripSpdPidParam.maxOutput = 4600.0f;
+    armInitParam.GripSpdPidParam.maxIntegral = 2000.0f;
+    armInitParam.GripSpdPidParam.maxOutput = 1000.0f;
     armInitParam.GripInitParam.initSpeedMax_     = 6000.0f;   ///< 初始化最大速度
     armInitParam.GripInitParam.initSpeedMin_     = 1500.0f;   ///< 保底最低速度
     armInitParam.GripInitParam.initTorqueThresh_ = 1200.0f;   ///< 力矩开始减速的阈值
     armInitParam.GripInitParam.initTorqueRange_  = 2000.0f;   ///< 从全速减到最低速的力矩区间
     // 夹取检测参数
-    armInitParam.GripDetectParam.closeTorqueThresh = 1700.0f; ///< 滤波力矩开始减速的阈值
-    armInitParam.GripDetectParam.closeTorqueRange  = 1100.0f; ///< 从全速减到最低速的滤波力矩区间
-    armInitParam.GripDetectParam.closeSpeedMin     = 1000.0f; ///< 闭合时保底最低速度
-    armInitParam.GripDetectParam.detectTorque      = 2800.0f; ///< 滤波力矩超过此值即判定夹取成功
-    armInitParam.GripDetectParam.filterAlpha       = 0.95f;   ///< LowPassFilter滤波系数α（越大越平滑）
+    armInitParam.GripDetectParam.closeTorqueThresh = 80.0f; ///< 滤波电流接触阈值
+    armInitParam.GripDetectParam.closeTorqueRange  = 100.0f; ///< 接触到夹紧的电流区间
+    armInitParam.GripDetectParam.closeSpeedMin     = 1000.0f; ///< 闭合时保底最低速度（KT版未使用）
+    armInitParam.GripDetectParam.detectTorque      = 130.0f; ///< 夹取成功阈值
+    armInitParam.GripDetectParam.filterAlpha       = 0.90f;   ///< LowPassFilter滤波系数α（越大越平滑）
 
     // 重力补偿参数
     armInitParam.gravParam.ramp_alpha = 0.05f;
 
     // Pitch1
-    armInitParam.gravParam.pitch1_zero_deg = -43.0f;          ///< 零点偏移 
+    armInitParam.gravParam.pitch1_zero_deg = 45.0f;           ///< 零点偏移 
     armInitParam.gravParam.pitch1_motor.kt = 1.09f;         ///< 电机力矩系数 (N·m/A)
     armInitParam.gravParam.pitch1_motor.reduction = 36.0f;  ///< 减速比
     armInitParam.gravParam.pitch1_motor.amp_to_raw = 0.0f;  ///< 物理电流转换系数
@@ -137,30 +113,32 @@ EAppStatus InitAllModule() {
     armInitParam.gravParam.pitch2_zero_deg = 0.0f;
     armInitParam.gravParam.pitch2_motor.kt = 0.175f;
     armInitParam.gravParam.pitch2_motor.reduction = 36.0f;
-    armInitParam.gravParam.pitch2_motor.direction = -1.0f;
+    armInitParam.gravParam.pitch2_motor.direction = 1.0f;
     armInitParam.gravParam.pitch2_motor.amp_to_raw = 0.0f;
     armInitParam.gravParam.pitch2_ff_limit = 1000.0f;
     armInitParam.gravParam.ws_pitch2_min = -180.0f;
     armInitParam.gravParam.ws_pitch2_max = 180.0f;
     armInitParam.gravParam.pitch2_motor.type = EMotorType::MG6012_I36V3;
 
-    // Pitch3
-    armInitParam.gravParam.pitch3_zero_deg = 0.0f;
-    armInitParam.gravParam.pitch3_motor.kt = 0.3f;
-    armInitParam.gravParam.pitch3_motor.reduction = 36.0f;
-    armInitParam.gravParam.pitch3_motor.amp_to_raw = 0.0f;
-    armInitParam.gravParam.pitch3_ff_limit = 1000.0f;
-    armInitParam.gravParam.ws_pitch3_min = -180.0f;
-    armInitParam.gravParam.ws_pitch3_max = 180.0f;
-    armInitParam.gravParam.pitch3_motor.type = EMotorType::MG5010_I36V3;
-
     // Roll
     armInitParam.gravParam.roll_tau_limit = 10.f;
     armInitParam.gravParam.ws_roll_min = -180.0f;
-    armInitParam.gravParam.ws_roll_max = 380.0f;
+    armInitParam.gravParam.ws_roll_max = 180.0f;
     armInitParam.gravParam.roll_motor.direction = 1.0f;
     armInitParam.gravParam.roll_motor.reduction = 1.0f;
     armInitParam.gravParam.roll_motor.type = EMotorType::DM_MIT;
+
+    // 末端Roll
+    armInitParam.gravParam.end_roll_zero_deg = 0.0f;
+    armInitParam.gravParam.end_roll_motor.direction = -1.0f;
+    armInitParam.gravParam.end_roll_motor.reduction = 1.0f;
+    armInitParam.gravParam.end_roll_motor.type = EMotorType::DM_MIT;
+
+    // 末端Pitch
+    armInitParam.gravParam.end_pitch_zero_deg = 0.0f;
+    armInitParam.gravParam.end_pitch_motor.direction = 1.0f;
+    armInitParam.gravParam.end_pitch_motor.reduction = 1.0f;
+    armInitParam.gravParam.end_pitch_motor.type = EMotorType::DM_MIT;
 
     // 使用初始化后的参数创建 armModule 实例 
     static auto armModule = CModArm(armInitParam);

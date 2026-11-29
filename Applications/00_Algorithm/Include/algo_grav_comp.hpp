@@ -1,9 +1,9 @@
 /**
- * @file algo_grav_comp.cpp
+ * @file algo_grav_comp.hpp
  * @author ciallo (1002046597@qq.com)
- * @brief 七轴机械臂重力补偿算法实现
+ * @brief 六轴机械臂重力补偿算法
  * @version 1.0
- * @date 2026-06-04
+ * @date 2026-06-09
  *
  * @copyright Copyright (c) 2026
  *
@@ -15,8 +15,8 @@
 #include "Configuration.hpp"
 #include <array>
 
-// 电机的转换常量
 #define GRAV_KT_MOTOR_AMP_PER_RAW  (33.0f / 2048.0f)   ///< raw转安培
+// 电机的转换常量(来自瓴控的数据手册，根据不同的电机具体自己查)
 #define GRAV_KT_MOTOR_RAW_PER_AMP (2048.0f / 33.0f)    ///< 安培转raw
 
 namespace my_engineer {
@@ -52,10 +52,9 @@ struct SMotorConversion {
  * @brief 重力补偿输入
  *
  */
-struct SArmGravityState {
+struct SGravState {
     float_t pitch1_deg = 0.0f;    ///< 大Pitch角度 (deg)
     float_t pitch2_deg = 0.0f;    ///< 小Pitch角度 (deg)
-    float_t pitch3_deg = 0.0f;    ///< Pitch3角度 (deg)
     float_t roll_deg = 0.0f;      ///< Roll角度 (deg)
     float_t end_roll_deg = 0.0f;  ///< 末端Roll角度 (deg)
     float_t end_pitch_deg = 0.0f; ///< 末端Pitch角度 (deg)
@@ -65,39 +64,46 @@ struct SArmGravityState {
  * @brief 重力补偿输出
  *
  */
-struct SArmGravityOutput {
+struct SGravOutput {
     float_t pitch1_current_ff = 0.0f; ///< Pitch1 raw电流前馈指令
     float_t pitch2_current_ff = 0.0f; ///< Pitch2 raw电流前馈指令
-    float_t pitch3_current_ff = 0.0f; ///< Pitch3 raw电流前馈指令
     float_t roll_tau_ff = 0.0f;       ///< Roll力矩前馈
 
     float_t pitch1_tau = 0.0f; ///< Pitch1关节力矩
     float_t pitch2_tau = 0.0f; ///< Pitch2关节力矩
-    float_t pitch3_tau = 0.0f; ///< Pitch3关节力矩
     float_t roll_tau = 0.0f;   ///< Roll关节力矩
+
+    float_t end_roll_tau_ff = 0.0f;   ///< 末端Roll力矩前馈
+    float_t end_pitch_tau_ff = 0.0f;  ///< 末端Pitch力矩前馈
+    float_t end_roll_tau = 0.0f;      ///< 末端Roll关节力矩
+    float_t end_pitch_tau = 0.0f;     ///< 末端Pitch关节力矩
 };
 
 /**
  * @brief 重力补偿参数
  *
  */
-struct SArmGravityParam {
-    // 关节零点偏移 (deg)
-    float_t pitch1_zero_deg = 0.0f; ///< Pitch1零点偏移
-    float_t pitch2_zero_deg = 0.0f; ///< Pitch2零点偏移
-    float_t pitch3_zero_deg = 0.0f; ///< Pitch3零点偏移
+struct SGravParam {
+    // 关节零点偏移 (deg)，物理零点相对重力零点的偏移
+    float_t pitch1_zero_deg = 0.0f;    ///< Pitch1零点偏移
+    float_t pitch2_zero_deg = 0.0f;    ///< Pitch2零点偏移
+    float_t roll_zero_deg = 0.0f;      ///< Roll零点偏移
+    float_t end_roll_zero_deg = 0.0f;  ///< 末端Roll零点偏移
+    float_t end_pitch_zero_deg = 0.0f; ///< 末端Pitch零点偏移
 
     // 电机转换参数
-    SMotorConversion pitch1_motor; ///< Pitch1电机 
-    SMotorConversion pitch2_motor; ///< Pitch2电机 
-    SMotorConversion pitch3_motor; ///< Pitch3电机
-    SMotorConversion roll_motor;   ///< Roll电机
+    SMotorConversion pitch1_motor;    ///< Pitch1电机
+    SMotorConversion pitch2_motor;    ///< Pitch2电机
+    SMotorConversion roll_motor;      ///< Roll电机
+    SMotorConversion end_roll_motor;  ///< 末端Roll电机
+    SMotorConversion end_pitch_motor; ///< 末端Pitch电机
 
     // 安全限幅
-    float_t pitch1_ff_limit = 600.0f; ///< Pitch1前馈限幅
-    float_t pitch2_ff_limit = 600.0f; ///< Pitch2前馈限幅
-    float_t pitch3_ff_limit = 600.0f; ///< Pitch3前馈限幅
-    float_t roll_tau_limit = 10.f;     ///< Roll力矩限幅 (N·m)
+    float_t pitch1_ff_limit = 1000.0f;  ///< Pitch1前馈限幅
+    float_t pitch2_ff_limit = 1000.0f;  ///< Pitch2前馈限幅
+    float_t roll_tau_limit = 10.0f;     ///< Roll力矩限幅 (N·m)
+    float_t end_roll_tau_limit = 5.0f;  ///< 末端Roll力矩限幅 (N·m)
+    float_t end_pitch_tau_limit = 5.0f; ///< 末端Pitch力矩限幅 (N·m)
 
     // 平滑过渡
     float_t ramp_alpha = 0.05f; ///< ramp渐变步长
@@ -105,47 +111,40 @@ struct SArmGravityParam {
     // 安全工作空间
     float_t ws_pitch1_min = 0.0f;  float_t ws_pitch1_max = 0.0f;
     float_t ws_pitch2_min = 0.0f;  float_t ws_pitch2_max = 0.0f;
-    float_t ws_pitch3_min = 0.0f;  float_t ws_pitch3_max = 0.0f;
     float_t ws_roll_min = 0.0f;    float_t ws_roll_max = 0.0f;
 
-    // 独立拟合重力补偿系数
-    // pitch1: [0]bias [1]s2 [2]c2 [3]s23 [4]c23 [5]s234 [6]c234
-    //          [7]s2345 [8]c2345 [9]s23456 [10]c23456 [11]s234567 [12]c234567
-    std::array<float_t, 13> pitch1_tau_coeff{
-        +40.4849251976f, -40.9293076763f, -112.1948276741f,
-        +7.2018328190f, +1.9877549850f,
-        -6.8156598366f, -2.4649341652f,
-        +0.0871209563f, +0.0016252824f,
-        +0.0785253976f, -0.0066250491f,
-        +0.1331025291f, +0.1426351559f
+    // pitch1: 1, s2, c2, s23, c23, s235, c235, s2356, c2356, s23567, c23567
+    std::array<float_t, 11> pitch1_tau_coeff{
+        -7.0393752f, -110.3010323f, 27.9130821f, 9.8493382f, 0.7143019f,
+        -1.6631875f, -3.6380182f, -3.9075982f, -4.2533189f, -2.8495385f, 1.3570302f
     };
 
-    // pitch2: [0]bias [1]s23 [2]c23 [3]s234 [4]c234
-    //          [5]s2345 [6]c2345 [7]s23456 [8]c23456 [9]s234567 [10]c234567
-    std::array<float_t, 11> pitch2_tau_coeff{
-        -10.8185882520f, +1.6010217332f, -2.8517580314f,
-        -3.9041855156f, +0.1984722830f,
-        +0.0508573872f, -0.0990814165f,
-        +0.0559589669f, -0.0959280091f,
-        -0.0020400095f, -0.0465064848f
+    // pitch2: 1, s23, c23
+    std::array<float_t, 3> pitch2_tau_coeff{
+        -6.2971922f, -1.3754504f, -0.0072020f
     };
 
-    // pitch3: [0]bias [1]s234 [2]c234 [3]s2345 [4]c2345
-    //          [5]s23456 [6]c23456 [7]s234567 [8]c234567
-    std::array<float_t, 9> pitch3_tau_coeff{
-        -22.0734511100f, -1.0440942961f, -0.4588638257f,
-        -0.0847867568f, -0.0596231584f,
-        -0.0789105974f, -0.0641781642f,
-        -0.0917139275f, -0.0612910432f
+    // roll: 1, s5, c5,
+    // a7*sr*s5, a7*cr*s5, a7*sr*c5, a7*cr*c5,
+    std::array<float_t, 11> roll_tau_coeff{
+        -0.0103628f,
+         0.0000000f,  0.0000000f,
+        -0.3050435f, -1.1356033f, -0.0006946f,  0.0664156f,
+         0.0000000f,  0.0000000f,  0.0000000f,  0.0000000f
     };
 
-    // roll: [0]bias [1]s5 [2]c5 [3]s56 [4]c56
-    //        [5]s567 [6]c567 [7]s2345 [8]c2345
-    std::array<float_t, 9> roll_tau_coeff{
-        +0.0657524852f, +0.0862109903f, -0.0430637002f,
-        +0.0844546626f, -0.0426298421f,
-        +0.0882353563f, -0.0489346043f,
-        +0.0038879135f, -0.0726710026f
+    // end_roll: 1, s6, c6, s67, c67
+    std::array<float_t, 5> end_roll_tau_coeff{
+        -0.0276435f, 0.0133025f, 0.0009081f, 0.0016892f, -0.0157651f
+    };
+
+    // end_pitch: 1, s7, c7, c5*c7, cr*s7, s5*c7
+    std::array<float_t, 6> end_pitch_tau_coeff{
+        +0.0479348f,
+        -0.3221968f, +0.0118103f,
+        +0.9539213f,
+        +1.1628844f,
+        +0.1584943f
     };
 };
 
@@ -153,58 +152,31 @@ struct SArmGravityParam {
  * @brief 重力补偿算法类
  *
  */
-class CAlgoArmGravityComp {
+class CAlgoGravityComp {
 public:
-    /**
-     * @brief 初始化重力补偿器
-     *
-     * @param param 重力补偿参数
-     * @return EAppStatus
-     */
-    EAppStatus Init(const SArmGravityParam& param);
 
-    /**
-     * @brief 计算重力补偿前馈量
-     *
-     * @param state 当前关节角度
-     * @return SArmGravityOutput 各关节前馈量
-     */
-    SArmGravityOutput Calc(const SArmGravityState& state);
+    enum class CGravityCompMode {
+        NONE = 0,       ///< 关闭 
+        ENABLE,         ///< 正常补偿 (位置环 + 重补 ff)              -正常使用
+        OBSERVE,        ///< 观察模式 (只算力矩不输出 ff)             -调试用
+        GRAVITY_ONLY,   ///< 纯重补 (输出 ff, mod_arm 层关闭位置环)   -调试用
+    };
 
-    /**
-     * @brief 启停重力补偿
-     * @param enable true启用, false禁用
-     */
-    void SetEnable(bool enable);
+    EAppStatus InitComponent(const SGravParam& param);
+    SGravOutput Calc(const SGravState& state);
 
-    /**
-     * @brief 设置观察模式: 只计算力矩不输出电流指令
-     * @param observe true观察模式, false正常输出模式
-     */
-    void SetObserveMode(bool observe);
+    void SetMode(CGravityCompMode mode);
+    CGravityCompMode GetMode() const { return mode_; }
 
-    /**
-     * @brief 重置补偿器状态
-     */
     void Reset();
-
-    const SArmGravityParam& GetParam() const { return param_; }
-    bool IsObserveMode() const { return observe_; }
+    const SGravParam& GetParam() const { return param_; }
 
 private:
+    SGravParam param_{};
+    float_t ramp_ = 0.0f;
+    CGravityCompMode mode_ = CGravityCompMode::NONE;
 
-    SArmGravityParam param_{};    // 补偿参数
-    float_t ramp_ = 0.0f;    // ramp渐变值 (0~1)
-    bool enabled_ = false;  // 启停标志
-    bool observe_ = false;  // debug模式,观察补偿的力矩但是不输出力
-
-    /**
-     * @brief 检查关节角度是否在安全工作空间内
-     *
-     * @param state 当前关节角度
-     * @return true 在安全范围内
-     */
-    bool IsStateValid_(const SArmGravityState& state) const;
+    bool IsStateValid_(const SGravState& state) const;
 };
 
 } // namespace my_engineer

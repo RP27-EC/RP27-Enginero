@@ -129,14 +129,14 @@
 namespace my_engineer {
 
 struct SArmPresetPose{
-     float yaw = 0.f, pitch1 = 0.f, pitch2 = 0.f, pitch3 = 0.f, roll = 0.f, end_pitch = 0.f, end_roll = 0.f;
+     float yaw = 0.f, pitch1 = 0.f, pitch2 = 0.f, roll = 0.f, end_pitch = 0.f, end_roll = 0.f;
 };
 
 // preset 预设位姿
 const SArmPresetPose PresetPose_Level[3] = {
-    {/*LEVEL_1:*/ -2.7f, 20.1f, 17.2f, 0.f, 92.f, -86.f, 0.f},
-    {/*LEVEL_2:*/ -2.7f, 14.9f, 20.4f, 0.f, -1.f, -65.f, 0.f},
-    {/*LEVEL_3:*/ -2.7f, 14.9f, 20.4f, 0.f, -1.f, -65.f, 0.f},
+    {/*LEVEL_1:*/ -2.7f, 20.1f, 17.2f, 92.f, -86.f, 0.f},
+    {/*LEVEL_2:*/ -2.7f, 14.9f, 20.4f, -1.f, -65.f, 0.f},
+    {/*LEVEL_3:*/ -2.7f, 14.9f, 20.4f, -1.f, -65.f, 0.f},
 };
 
 class CStoreOreTaskRunner;

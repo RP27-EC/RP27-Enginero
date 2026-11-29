@@ -25,10 +25,6 @@ namespace my_engineer {
         auto &keyboard = SysRemote.remoteInfo.keyboard;
         auto &arm  = *core.parm_;
 
-        arm.armCmd.resetEndAll = true;
-        while(arm.comEnd_.initState_ !=  CModArm::CComEnd::EEndInitState::DONE){//如果没有初始化完成直接堵死在这里防止后续操作手手速过快
-            proc_waitMs(1);
-        }
         // 选择取矿轨迹（控制器功能按键 / 键盘手动选择）
         ETrajID trajId;
         if (core.exchange_side_ == CSystemCore::EExchangeSide::LEFT) {
@@ -75,7 +71,6 @@ namespace my_engineer {
         arm.armCmd.set_angle_Yaw       = arm.armInfo.angle_Yaw;
         arm.armCmd.set_angle_Pitch1    = arm.armInfo.angle_Pitch1;
         arm.armCmd.set_angle_Pitch2    = arm.armInfo.angle_Pitch2;
-        arm.armCmd.set_angle_Pitch3    = arm.armInfo.angle_Pitch3;
         arm.armCmd.set_angle_Roll      = arm.armInfo.angle_Roll;
         arm.armCmd.set_angle_end_pitch = arm.armInfo.angle_end_pitch;
         arm.armCmd.set_angle_end_roll  = arm.armInfo.angle_end_roll;

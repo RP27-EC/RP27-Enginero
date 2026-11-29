@@ -25,7 +25,7 @@
 namespace my_engineer {
 
 /*-------------------------------------初始化插值器----------------------------------------*/
-void CAlgoQuinticSpline::Build(const float_t traj[][10], int count,
+void CAlgoQuinticSpline::Build(const float_t traj[][9], int count,
                                int segFrom, int segTo,
                                float_t rollOff) {
     segCount_    = 0;

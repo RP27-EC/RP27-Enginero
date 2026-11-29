@@ -19,13 +19,12 @@ class CAlgoQuinticSpline {
 public:
 
     static const int MAX_FRAMES = 20;   ///< 最大关键帧数
-    static const int AXES       = 7;    ///< 关节数 
+    static const int AXES       = 6;    ///< 关节数 
     /// 每个关节的最大速度限幅
     float_t velLimit[AXES] = {
         90.0f,   // yaw
         90.0f,   // p1
         80.0f,   // p2
-        90.0f,   // p3
         120.0f,  // roll
         150.0f,  // endP
         120.0f,   // endR
@@ -36,7 +35,6 @@ public:
         180.0f,  // yaw
         180.0f,  // p1
         160.0f,  // p2
-        180.0f,  // p3
         300.0f,  // roll
         300.0f,  // endP
         300.0f,  // endR
@@ -50,14 +48,14 @@ public:
      * @param segTo    结束帧索引
      * @param rollOff  endRoll 偏移量
      */
-    void Build(const float_t traj[][10], int count,
+    void Build(const float_t traj[][9], int count,
                int segFrom = 0, int segTo = -1,
                float_t rollOff = 0.0f);
 
     /**
-     * @brief 在时刻 t_ms 毫秒处，计算 7 个关节角度
+     * @brief 在时刻 t_ms 毫秒处，计算 6 个关节角度
      * @param t_ms   从轨迹起始算起的毫秒数
-     * @param output 输出 7 个关节角度
+     * @param output 输出 6 个关节角度
      */
     void Evaluate(float_t t_ms, float_t output[AXES]) const;
 

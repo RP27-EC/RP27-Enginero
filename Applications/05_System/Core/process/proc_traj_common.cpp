@@ -16,11 +16,10 @@
      *  @param output 输出数组
      */
 
-    void ReadArmjoint(const CModArm &arm,float_t output[7]){
+    void ReadArmjoint(const CModArm &arm,float_t output[J::COUNT]){
         output[J::J_YAW]  = arm.armInfo.angle_Yaw;
         output[J::J_P1]   = arm.armInfo.angle_Pitch1;
         output[J::J_P2]   = arm.armInfo.angle_Pitch2;
-        output[J::J_P3]   = arm.armInfo.angle_Pitch3;
         output[J::J_ROLL] = arm.armInfo.angle_Roll;
         output[J::J_ENDP] = arm.armInfo.angle_end_pitch;
         output[J::J_ENDR] = arm.armInfo.angle_end_roll;
@@ -30,11 +29,10 @@
      *  @param arm 机械臂对象
      *  @param output 输出数组
      */
-    void WriteArmjoint(CModArm &arm,const float_t output[7]){
+    void WriteArmjoint(CModArm &arm,const float_t output[J::COUNT]){
         arm.armCmd.set_angle_Yaw = output[J::J_YAW];
         arm.armCmd.set_angle_Pitch1 = output[J::J_P1];
         arm.armCmd.set_angle_Pitch2 = output[J::J_P2];
-        arm.armCmd.set_angle_Pitch3 = output[J::J_P3];
         arm.armCmd.set_angle_Roll = output[J::J_ROLL];
         arm.armCmd.set_angle_end_pitch = output[J::J_ENDP];
         arm.armCmd.set_angle_end_roll = output[J::J_ENDR];
@@ -46,8 +44,8 @@
      *  @param output 输出数组
      */
 
-    void Extrarow(const float_t traj[][FC_COUNT], int row, float_t output[7]){
-        for(int i = 0;i < 7;i++){
+    void Extrarow(const float_t traj[][FC_COUNT], int row, float_t output[J::COUNT]){
+        for(int i = 0;i < J::COUNT;i++){
             output[i] = traj[row][i+1];
         }
     }

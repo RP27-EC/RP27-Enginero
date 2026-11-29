@@ -33,7 +33,6 @@ namespace my_engineer {
         runner.arm_.armCmd.set_angle_Yaw       = runner.arm_.armInfo.angle_Yaw;
         runner.arm_.armCmd.set_angle_Pitch1    = runner.arm_.armInfo.angle_Pitch1;
         runner.arm_.armCmd.set_angle_Pitch2    = runner.arm_.armInfo.angle_Pitch2;
-        runner.arm_.armCmd.set_angle_Pitch3    = runner.arm_.armInfo.angle_Pitch3;
         runner.arm_.armCmd.set_angle_Roll      = runner.arm_.armInfo.angle_Roll;
         runner.arm_.armCmd.set_angle_end_pitch = runner.arm_.armInfo.angle_end_pitch;
         runner.arm_.armCmd.set_angle_end_roll  = runner.arm_.armInfo.angle_end_roll;
@@ -70,12 +69,6 @@ namespace my_engineer {
 
         runner.arm_.armCmd.isAutoCtrl = true; ///< 阻止外部ControlFromKeyboard_干扰，手动/自动都需要
 
-        // 重新标定末端
-        runner.arm_.armCmd.resetEndAll = true;
-        while (runner.arm_.comEnd_.initState_ != CModArm::CComEnd::EEndInitState::DONE) {
-            proc_waitMs(1);
-        }
-
         // ---- 主流程 ----
         if (trajId == TRAJ_AUTO) {
             if (!runner.RunAutoOreTask())
@@ -94,7 +87,6 @@ proc_exit:
         runner.arm_.armCmd.set_angle_Yaw       = runner.arm_.armInfo.angle_Yaw;
         runner.arm_.armCmd.set_angle_Pitch1    = runner.arm_.armInfo.angle_Pitch1;
         runner.arm_.armCmd.set_angle_Pitch2    = runner.arm_.armInfo.angle_Pitch2;
-        runner.arm_.armCmd.set_angle_Pitch3    = runner.arm_.armInfo.angle_Pitch3;
         runner.arm_.armCmd.set_angle_Roll      = runner.arm_.armInfo.angle_Roll;
         runner.arm_.armCmd.set_angle_end_pitch = runner.arm_.armInfo.angle_end_pitch;
         runner.arm_.armCmd.set_angle_end_roll  = runner.arm_.armInfo.angle_end_roll;

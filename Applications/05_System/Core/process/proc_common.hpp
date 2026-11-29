@@ -119,13 +119,12 @@ namespace my_engineer{
             FC_YAW   = 1,
             FC_P1    = 2,
             FC_P2    = 3,
-            FC_P3    = 4,
-            FC_ROLL  = 5,
-            FC_ENDP  = 6,
-            FC_ENDR  = 7,
-            FC_GRIP  = 8,
-            FC_SPEED = 9,   
-            FC_COUNT  = 10,   // 总列数
+            FC_ROLL  = 4,
+            FC_ENDP  = 5,
+            FC_ENDR  = 6,
+            FC_GRIP  = 7,
+            FC_SPEED = 8,
+            FC_COUNT  = 9,   // 总列数
         };
 
     struct TrajClip{
@@ -188,18 +187,18 @@ namespace my_engineer{
         float_t endRollOffset_ = STORE_ROLL_DOWN_OFFSET;
     };
     
-    //从 armInfo 读取7个关节角度到 float_t[7] 
-    void ReadArmjoint(const CModArm &arm, float_t output[7]);
+    //从 armInfo 读取 J::COUNT 个关节角度
+    void ReadArmjoint(const CModArm &arm, float_t output[J::COUNT]);
 
     // 检查所有关节是否到达目标角度
     bool CheckAllJointsArrived(const CModArm &arm, const float_t target[J::COUNT],
                                const SArrivalCheckConfig &cfg);
     
-    //将 float_t[7] 写入 armCmd 的7个关节 
-    void WriteArmjoint(CModArm &arm, const float_t output[7]);
+    //将 float_t[J::COUNT] 写入 armCmd 的 J::COUNT 个关节
+    void WriteArmjoint(CModArm &arm, const float_t output[J::COUNT]);
     
-    //从轨迹二维数组提取第 row 行的7个关节数据 
-    void Extrarow(const float_t traj[][FC_COUNT], int row, float_t output[7]);
+    //从轨迹二维数组提取第 row 行的 J::COUNT 个关节数据
+    void Extrarow(const float_t traj[][FC_COUNT], int row, float_t output[J::COUNT]);
     
     //提取第 row 行的夹爪状态：返回true=夹紧，false=松开
     bool ExtractGripClose(const float_t traj[][FC_COUNT], int row);

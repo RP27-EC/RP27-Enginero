@@ -16,7 +16,6 @@ namespace my_engineer{
         {225.0f, 450.0f},   // yaw
         {150.0f, 300.0f},   // pitch1
         {200.0f, 400.0f},   // pitch2
-        {200.0f, 400.0f},   // pitch3
         {300.0f, 750.0f},   // roll
         {300.0f, 750.0f},   // pitch_end
         {300.0f, 700.0f},   // end_roll

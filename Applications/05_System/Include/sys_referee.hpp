@@ -76,7 +76,7 @@ private:
 
 	std::array<CDevReferee::SUiFigureConfig, 13> uiConfig;
 
-	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawTextMsg> hipTextMsg, crawlerTextMsg, gripCloseTextMsg, modeTextMsg, curModeTextMsg, hipInfoTextMsg, p3LockTextMsg;
+	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawTextMsg> hipTextMsg, crawlerTextMsg, gripCloseTextMsg, modeTextMsg, curModeTextMsg, hipInfoTextMsg;
 
 	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawPentaMsg> visionFigureMsg;
 
@@ -90,7 +90,7 @@ private:
 	
 	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawPentaMsg> armAngleFigureMsg, armYawFigureMsg;
 
-	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawSingleMsg> p3LockMsg, gripCloseMsg;
+	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawSingleMsg> gripCloseMsg;
 
 	//CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawTextMsg> armInitFailTextMsg;
 
