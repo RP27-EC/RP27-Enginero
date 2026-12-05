@@ -55,6 +55,7 @@ enum class EDeviceID{
     DEV_RP_VISION,          ///< RoboPilots视觉系统设备
     DEV_CONTROLLER_LINK, ///< 控制器通信设备
     DEV_BOARD_LINK,         ///< 板间通信设备
+    DEV_SUPER_CAP,          ///< 超级电容设备
     DEV_RPLINK,           ///< RPLink设备
     DEV_ESP32,              ///< ESP32设备
     DEV_LASER_L,            ///< 激光雷达左
@@ -75,9 +76,9 @@ enum class EDeviceID{
     DEV_ARM_MTR_END_R,   ///< 机械臂末端右轴电机(M2006)
     DEV_CHAS_L_HIP,      ///< 底盘后腿电机左（DM-8009P）
     DEV_CHAS_R_HIP,      ///< 底盘后腿电机右 （DM-8009P）
+    DEV_CHAS_GRAPPLE_L,  ///< 勾爪电机左(DM-4340p)
+    DEV_CHAS_GRAPPLE_R,  ///< 勾爪电机右(DM-4340p)
     DEV_ARM_MTR_GRIP,        ///< 机械臂夹爪电机(4005)
-    DEV_CHAS_CRAWLER_L,     ///< 履带电机左（M3508）
-    DEV_CHAS_CRAWLER_R,     ///< 履带电机右（M3508）
     DEV_GIMBAL_MTR_VISUAL_YAW,///<云台图传yaw电机 (DM_MIT)
     DEV_GIMBAL_MTR_PITCH,   ///<云台Pitch电机 (DJI M2006, CAN2)
 };
@@ -120,6 +121,7 @@ enum class ESystemID{
     SYS_REFEREE,            ///< RoboMaster裁判系统
     SYS_VISION,             ///< RoboPilots视觉系统
     SYS_BOARD_LINK,         ///< 板间通信系统
+    SYS_SUPERCAP,           ///< 超级电容系统
     SYS_ESP32,              ///< ESP32系统
     SYS_CONTROLLER_LINK, ///< 控制器通信系统
 };

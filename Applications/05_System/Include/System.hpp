@@ -20,6 +20,7 @@
 #include "sys_controller_link.hpp"
 #include "sys_esp32.hpp"
 #include "sys_board_link.hpp"
+#include "sys_super_cap.hpp"
 
 
 namespace my_engineer {

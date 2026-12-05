@@ -28,6 +28,9 @@ CInfCAN::CCanTxNode TxNode_Can2_280;
 CInfCAN::CCanTxNode TxNode_Can3_280;
 CInfCAN::CCanTxNode TxNode_Can2_300;
 
+// 超电信息发送
+CInfCAN::CCanTxNode TxNode_Can2_222;
+
 // 板间通信发送节点
 CInfCAN::CCanTxNode TxNode_Can3_300;
 
@@ -78,7 +81,11 @@ EAppStatus InitAllCanTxNode()
     TxNode_Can3_300.InitTxNode(EInterfaceID::INF_CAN3, 0x300,
                                 CInfCAN::ECanFrameType::DATA, CInfCAN::ECanFrameDlc::DLC_8);
 
-	return APP_OK;
+    // 超电信息发送节点初始化
+    TxNode_Can2_222.InitTxNode(EInterfaceID::INF_CAN2, 0x222,
+                               CInfCAN::ECanFrameType::DATA, CInfCAN::ECanFrameDlc::DLC_8);
+
+    return APP_OK;
 }
 
 } // namespace my_engineer

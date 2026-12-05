@@ -24,11 +24,6 @@ float raw_torque_LR = 0.0f;
 float actual_torque_LL = 0.0f;
 float actual_torque_LR = 0.0f;
 float_t raw_speed_LL = 0.0f;
-float_t crawler_torque_l = 0.f;
-float_t crawler_torque_r = 0.f;
-float crawler_power_l = 0.0f;
-float crawler_power_r = 0.0f;
-float crawler_power_sum = 0.0f;
 bool is_climbing_debug = false;
 bool is_climbed_debug = false;
 bool is_slip = false;   // 打滑标志位
@@ -66,8 +61,8 @@ EAppStatus CModChassis::InitModule(SModInitParam_Base &param){
     comWheelset_.parent = this;
     comHip_.InitComponent(param);
     comHip_.parent = this;  ///< 初始化父类指针
-    comCrawler_.InitComponent(param);
-    comCrawler_.parent = this;
+    comGrapple_.InitComponent(param);
+    comGrapple_.parent = this;  ///< 初始化父类指针
 
     chassisMaxPower_ = chassisParam.chassisMaxPower;            // 保存底盘总功率限制
 
@@ -115,15 +110,6 @@ float CModChassis::CalcTotalDemandPower(const CComWheelset& wheelset){
     totalDemand += (powerCtrlLB_.CalcMotorPower(speed[2], torque[2]) > 0.0f) ? powerCtrlLB_.CalcMotorPower(speed[2], torque[2]) : 0.0f;
     totalDemand += (powerCtrlRB_.CalcMotorPower(speed[3], torque[3]) > 0.0f) ? powerCtrlRB_.CalcMotorPower(speed[3], torque[3]) : 0.0f;
     
-    // 把履带需求加上去：计算当前履带消耗在规定限额内的功率
-    float crawler_max_power = (chassisInfo.crawler_on) ? 60.f : 5.f;
-#if ENABLE_CRAWLER_POWER_LIMIT
-    float crawler_power_alloc = std::clamp(crawler_power_sum, 0.0f, crawler_max_power);
-#else
-    float crawler_power_alloc = 0.0f; // 不限制履带时，履带功率不计入被限制的总功率需求中
-#endif
-    totalDemand += crawler_power_alloc;
-    
     return totalDemand;
 }
 
@@ -137,14 +123,9 @@ void CModChassis::AllocDynamicPower(const CComWheelset& wheelset, float targetPo
     float totalDemand = CalcTotalDemandPower(wheelset);
     totalDemand_debug = totalDemand;
     
-    // =======新增加底盘最大功率和履带功率限制逻辑=======
-    float crawler_max_power = (chassisInfo.crawler_on) ? 60.f : 5.f;
-#if ENABLE_CRAWLER_POWER_LIMIT
-    float crawler_power_alloc = std::clamp(crawler_power_sum, 0.0f, crawler_max_power); // 履带实际要消耗的配额功率
-#else
+    // =======新增加底盘最大功率=======
     float crawler_power_alloc = 0.0f; // 不限制履带时，履带不占用轮毂电机的总功率上限
-#endif
-    const float chassisMax = static_cast<float>(chassisMaxPower_);                      // 底盘总功率限制 
+    float chassisMax = static_cast<float>(chassisMaxPower_);                      // 底盘总功率限制 
     const float maxTotalWheels = std::max(chassisMax - crawler_power_alloc, 0.0f);      // 留给轮毂电机的总功率上限，不得低于0
 
     // 初始化targetPower为固定值（单电机默认功率上限）
@@ -156,6 +137,17 @@ void CModChassis::AllocDynamicPower(const CComWheelset& wheelset, float targetPo
     // if (is_climbing) {
     //     targetPower[0] = 0.0f;
     //     targetPower[1] = 0.0f;
+    // }
+    auto it_supercap = DeviceIDMap.find(EDeviceID::DEV_SUPER_CAP);
+    if (it_supercap != DeviceIDMap.end() && it_supercap->second != nullptr) {
+        psupercap = reinterpret_cast<CDevSuperCap *>(it_supercap->second);
+    }
+
+    // if (superCap_on &&
+    //     psupercap != nullptr &&
+    //     psupercap->IsSuperCapUsable())
+    // {
+        chassisMax += 13*(psupercap->superCapinfo_pkt.now_cap_V - 5);
     // }
 
     // 只有 系统总需求(轮毂+履带) 超限才执行动态压缩
@@ -349,26 +341,12 @@ void CModChassis::UpdateHandler_(){
     //     }
     // }
 
-    crawler_torque_l = (comCrawler_.motor[CComCrawler::L]->motorData[CDevMtr::DATA_CURRENT]) * FEEDBACK_TO_AMP_RATIO * TORQUE_CONSTANT_NM_PER_A;
-    crawler_torque_r = (comCrawler_.motor[CComCrawler::R]->motorData[CDevMtr::DATA_CURRENT]) * FEEDBACK_TO_AMP_RATIO * TORQUE_CONSTANT_NM_PER_A;
-
-    if(chassisInfo.crawler_on){
-        comCrawler_.CrawlerCmd.speed_crawler = 60.f * 30.f;
-    }
-    else{
-        comCrawler_.CrawlerCmd.speed_crawler = 0;
-        comCrawler_.PidCrawlerSpdCtrl.ResetPidController();
-        comCrawler_.mtrOutputBuffer.fill(0);    ///< 卸力
-    }
-
     if(comHip_.MovMode_ == EmovMode::CLIMBING){
-        if(fabs(crawler_torque_l) > IS_CLIMBING_TORQUE || fabs(crawler_torque_r) > IS_CLIMBING_TORQUE){
-            is_climbing_Timeout ++;
-            if(is_climbing_Timeout >= 200){     // 200ms才判断正在上
-                is_climbing = true;     ///< 正在上台阶
+        if (grapplectrlmode == SGrappleCtrlMode::GRAPPLE_CLIMBING)
+        {
+            is_climbing = true; ///< 正在上台阶
                 // 这个标志位在这里只能被置1
                 is_climbing_Timeout = 0;
-            }
         }
     }
 
@@ -393,6 +371,7 @@ void CModChassis::UpdateHandler_(){
             // proc_waitMs(200);
             // if(should_on_time > 150){   // 150ms        // 测试用，看是否能避免踩弹丸乱收腿
                 is_climbed = true;  ///< 已经上了台阶
+                grapplectrlmode = SGrappleCtrlMode::GRAPPLE_WAIT;
             // }
             // reset_hip = true;            // 用于测试
             // is_climbing = false;
@@ -422,44 +401,8 @@ void CModChassis::UpdateHandler_(){
     comWheelset_.UpdateComponent();
    // 更新髋关节
    if(HalfTickRate){comHip_.UpdateComponent();} ///< 降为500Hz
-    // 更新履带组件
-    if(--QuarterTickRate == 0){
-        comCrawler_.UpdateComponent();      ///< 降为250Hz
-        QuarterTickRate = 4;
-    }
-    
-
-    // ===============================================
-    // ==== 履带功率限制：截断履带的扭矩下发超出配额 ====
-    float crawler_max_power = (chassisInfo.crawler_on) ? 60.f : 5.f;
-    float speed_crawler_L = static_cast<float>(comCrawler_.motor[CComCrawler::L]->motorData[CDevMtr::DATA_SPEED]);
-    float speed_crawler_R = static_cast<float>(comCrawler_.motor[CComCrawler::R]->motorData[CDevMtr::DATA_SPEED]);
-    
-    float demand_crawler_L = std::max(powerCtrlLF_.CalcMotorPower(speed_crawler_L, static_cast<float>(comCrawler_.mtrOutputBuffer[CComCrawler::L])), 0.0f);
-    float demand_crawler_R = std::max(powerCtrlRF_.CalcMotorPower(speed_crawler_R, static_cast<float>(comCrawler_.mtrOutputBuffer[CComCrawler::R])), 0.0f);
-    float demand_crawler_sum = demand_crawler_L + demand_crawler_R;
-
-#if ENABLE_CRAWLER_POWER_LIMIT
-    if (demand_crawler_sum > crawler_max_power + 1e-3f) {
-        float ratioL = demand_crawler_L / demand_crawler_sum;
-        float ratioR = demand_crawler_R / demand_crawler_sum;
-        
-        powerCtrlLF_.SetDefaultMaxPower(static_cast<uint16_t>(crawler_max_power * ratioL));
-        comCrawler_.mtrOutputBuffer[CComCrawler::L] = powerCtrlLF_.UpdatePowerLimit(speed_crawler_L, comCrawler_.mtrOutputBuffer[CComCrawler::L]);
-        
-        powerCtrlRF_.SetDefaultMaxPower(static_cast<uint16_t>(crawler_max_power * ratioR));
-        comCrawler_.mtrOutputBuffer[CComCrawler::R] = powerCtrlRF_.UpdatePowerLimit(speed_crawler_R, comCrawler_.mtrOutputBuffer[CComCrawler::R]);
-    }
-#endif
-    
-    // 更新履带真实的终态功耗，用于AllocDynamicPower去扣减对应底盘额度
-    crawler_power_l = fabs(powerCtrlLF_.CalcMotorPower(speed_crawler_L, static_cast<float>(comCrawler_.mtrOutputBuffer[CComCrawler::L])));
-    crawler_power_r = fabs(powerCtrlRF_.CalcMotorPower(speed_crawler_R, static_cast<float>(comCrawler_.mtrOutputBuffer[CComCrawler::R])));
-    crawler_power_sum = crawler_power_l + crawler_power_r;
-    // ===============================================
-
-    // is_climbing_debug = is_climbing;
-    // is_climbed_debug = is_climbed;
+    // 更新勾爪组件
+    comGrapple_.UpdateComponent();
 
     // 功率分配
     float dynamicTargetPower[4] = {0.0f};
@@ -549,23 +492,6 @@ void CModChassis::UpdateHandler_(){
     CDevMtrDJI::FillCanTxBuffer(comWheelset_.motor[CComWheelset::RB],
                                 comWheelset_.mtrCanTxNode[CComWheelset::RB]->dataBuffer,
                                 comWheelset_.mtrOutputBuffer[CComWheelset::RB]);            
-    if(chassisInfo.crawler_on){
-        CDevMtrDJI::FillCanTxBuffer(comCrawler_.motor[CComCrawler::L],
-                                comCrawler_.mtrCanTxNode[CComCrawler::L]->dataBuffer,
-                                comCrawler_.mtrOutputBuffer[CComCrawler::L]);
-        CDevMtrDJI::FillCanTxBuffer(comCrawler_.motor[CComCrawler::R],
-                                comCrawler_.mtrCanTxNode[CComCrawler::R]->dataBuffer,
-                                comCrawler_.mtrOutputBuffer[CComCrawler::R]);
-    }
-    else{
-        CDevMtrDJI::FillCanTxBuffer(comCrawler_.motor[CComCrawler::L],
-                                comCrawler_.mtrCanTxNode[CComCrawler::L]->dataBuffer,
-                                0);
-        CDevMtrDJI::FillCanTxBuffer(comCrawler_.motor[CComCrawler::R],
-                                comCrawler_.mtrCanTxNode[CComCrawler::R]->dataBuffer,
-                                0);
-    }
-
 }
 
 /**
@@ -630,7 +556,7 @@ EAppStatus CModChassis::RestrictChassisCommand_() {
     //     return APP_OK;
     // }
     // else{
-        chassisCmd.L_length = std::clamp(chassisCmd.L_length, 0.f, 9.4f);
+        chassisCmd.L_length = std::clamp(chassisCmd.L_length, 0.f, 75.0f);
         chassisCmd.L_Tau = std::clamp(chassisCmd.L_Tau, -50.f, 50.f);
     // } 
 

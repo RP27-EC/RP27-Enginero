@@ -114,7 +114,8 @@ public:
 		return data_norm * span + xmin;
 	}
 	float_t motorPhyAngle = 0.0f; ///< 电机物理角度
-
+	float_t motorPhySpeed = 0.0f; ///< 电机物理速度
+	float_t motorPhyTorque = 0.0f;///< 电机物理力矩
 	/**
 	 * @brief 修改CAN发送数据
 	 */

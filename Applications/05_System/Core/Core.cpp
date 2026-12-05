@@ -61,6 +61,11 @@ EAppStatus CSystemCore::InitSystemCore() {
     boardLinkInitParam.boardLinkDevID = EDeviceID::DEV_BOARD_LINK;
     SysBoardLink.InitSystem(&boardLinkInitParam);
 
+    CSystemSuperCap::SSystemInitParam_SuperCap supercapInitParam;
+    supercapInitParam.systemID = ESystemID::SYS_SUPERCAP;
+    supercapInitParam.superCapDevID = EDeviceID::DEV_SUPER_CAP;
+    SysSuperCap.InitSystem(&supercapInitParam);
+
     // 获取模块的指针（安全查找，避免异常）
     auto it_chassis = ModuleIDMap.find(EModuleID::MOD_CHASSIS);
     if (it_chassis != ModuleIDMap.end() && it_chassis->second != nullptr) {

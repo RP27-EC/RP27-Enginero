@@ -148,4 +148,20 @@ EAppStatus CSystemReferee::UpdateRadarInfo_() {
 	return APP_OK;
 }
 
+/**
+ * @brief 更新功率信息
+ * 
+ * @return EAppStatus 
+ */
+EAppStatus CSystemReferee::UpdatePowerInfo_() {
+
+	if (!pRefereeDev_) return APP_ERROR;
+	
+	refereeInfo.chassis.chassisPower = pRefereeDev_->robotPerfPkg.chassisPower;
+	refereeInfo.chassis.energyBuffer = pRefereeDev_->robotPerfPkg.energyBuffer;
+	refereeInfo.chassis.maxPower = pRefereeDev_->robotStatusPkg.robotMaxPower;
+
+	return APP_OK;
+}
+
 }	// namespace my_engineer
