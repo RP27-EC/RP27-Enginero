@@ -42,7 +42,7 @@ void CSystemCore::StartClimbingTask(void *arg) {
     core.parm_->armCmd.set_angle_end_roll = CLIMBING_END_ROLL_ANGLE;
 
 	/*Set Chassis*/
-	core.pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP;
+	core.pchassis_->chassisInfo.crawler_on = true;	// 开履带
 	core.pchassis_->chassisCmd.L_length = CLIMBING_HIP_ANGLE;
 
 	/*Set Gimbal*/
@@ -108,7 +108,7 @@ proc_exit:
 	core.pchassis_->chassisCmd.isAutoCtrl = false;
 	core.pchassis_->is_climbing = false;
 	core.pchassis_->is_climbed = false;
-	core.pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;	
+	core.pchassis_->chassisInfo.crawler_on = false;	// 关履带
 	core.pchassis_->should_be_saved = false;	// 清自救标志位
 	core.pgimbal_->gimbalCmd.isAutoCtrl = false;;
 	core.autoCtrlTaskHandle_ = nullptr;

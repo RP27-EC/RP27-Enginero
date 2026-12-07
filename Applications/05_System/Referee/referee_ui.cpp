@@ -850,14 +850,12 @@ void CSystemReferee::UI_UpdateCurModeTextDrawing_() {
 }
 
 void CSystemReferee::UI_UpdateStateFigureDrawing_() {
-  static auto &grapple_ctrlmode = reinterpret_cast<CModChassis *>(ModuleIDMap.at(EModuleID::MOD_CHASSIS))->grapplectrlmode;
+
+  static auto &chassis_info = reinterpret_cast<CModChassis *>(ModuleIDMap.at(EModuleID::MOD_CHASSIS))->chassisInfo;
   static auto &grip_info = reinterpret_cast<CModArm *>(ModuleIDMap.at(EModuleID::MOD_ARM))->armCmd;
 
 	stateFigureMsg.message.figureConfig[0].operate = 2;
-  stateFigureMsg.message.figureConfig[0].color = (grapple_ctrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP ||
-                                                  grapple_ctrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_CLIMBING)
-                                                     ? 3
-                                                     : 7;
+	stateFigureMsg.message.figureConfig[0].color = (chassis_info.crawler_on) ? 3 : 7;
 
   // 自动取矿对位线
   if(SystemCore.currentAutoCtrlProcess_ == CSystemCore::EAutoCtrlProcess::STORE_ORE){
@@ -875,9 +873,7 @@ void CSystemReferee::UI_UpdateStateFigureDrawing_() {
 	pInterface_->Transmit(reinterpret_cast<uint8_t *>(&stateFigureMsg), sizeof(stateFigureMsg));
 
   crawlerTextMsg.message.figureConfig.operate = 2;
-  if (grapple_ctrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_FIND_STEP ||
-      grapple_ctrlmode == CModChassis::SGrappleCtrlMode::GRAPPLE_CLIMBING)
-  {
+  if(chassis_info.crawler_on) {
     crawlerTextMsg.message.figureConfig.color = 2;
   }
   else {

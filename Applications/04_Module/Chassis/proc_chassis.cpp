@@ -36,7 +36,7 @@ void CModChassis::StartChassisModuleTask(void *argument) {
                 chassis.chassisInfo.isModuleAvailable = false;
                 chassis.comWheelset_.StopComponent();
                 chassis.comHip_.StopComponent();
-                chassis.comGrapple_.StopComponent();
+                chassis.comCrawler_.StopComponent();
 
                 proc_waitMs(20);
                 continue; // 跳过下面的代码，直接进入下一次循环
@@ -46,7 +46,7 @@ void CModChassis::StartChassisModuleTask(void *argument) {
 
                 chassis.comWheelset_.StartComponent();
                 chassis.comHip_.StartComponent();
-                chassis.comGrapple_.StartComponent();
+                chassis.comCrawler_.StartComponent();
 
                 chassis.chassisCmd = SChassisCmd();
                 chassis.chassisInfo.isModuleAvailable = true;

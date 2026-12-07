@@ -46,19 +46,11 @@ public:
 		bool if_dart_comming = false; ///< 是否有飞镖来袭
 	};
 
-	struct SChassisInfo
-	{
-		float chassisPower ; ///< 当前底盘功率，W
-		uint16_t energyBuffer ; ///< 底盘缓冲能量，J
-		uint16_t maxPower ;	   ///< 底盘功率上限，W
-	};
-
 	struct SSysRefereeInfo {
 		time_t unixTimestamp;
 		SRaceInfo race;
 		SRobotInfo robot;
 		SRadarInfo radar;
-		SChassisInfo chassis;
 	} refereeInfo;
 
 	// 初始化系统
@@ -105,8 +97,6 @@ private:
 	EAppStatus UpdateRobotInfo_();
 
 	EAppStatus UpdateRadarInfo_();
-
-	EAppStatus UpdatePowerInfo_();
 
 	EAppStatus UpdateControllerInfo_();
 

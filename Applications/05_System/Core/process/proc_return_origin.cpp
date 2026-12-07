@@ -42,7 +42,7 @@ void CSystemCore::StartReturnOriginTask(void *arg) {
 
     /* Set Chassis */
     core.pchassis_->chassisCmd.L_length = CHASSIS_HIP_INIT_LENGTH;
-	core.pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;
+	core.pchassis_->chassisInfo.crawler_on = false;
 
 	/* Set Gimbal  */
 	core.pgimbal_->gimbalCmd.set_visualyaw = GIMBAL_VISUAL_MOTOR_INIT_ANGLE;

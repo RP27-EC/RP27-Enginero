@@ -198,15 +198,12 @@ void CDevMtrDM_MIT::UpdateHandler_() {
         // }
         // motorData[DATA_SPEED] = raw_speed;
 		motorData[DATA_SPEED] = (int16_t)(canRxNode_.dataBuffer[3] << 4 | canRxNode_.dataBuffer[4] >> 4); // 速度
-		motorData[DATA_TORQUE] = (uint16_t)(((canRxNode_.dataBuffer[4] & 0x0F) << 8) | canRxNode_.dataBuffer[5]); // 12位无符号扭矩
+        motorData[DATA_TORQUE] = (uint16_t)(((canRxNode_.dataBuffer[4] & 0x0F) << 8) | canRxNode_.dataBuffer[5]);
+		// motorData[DATA_TORQUE] = (int16_t)(canRxNode_.dataBuffer[4] & 0x0F << 8 | canRxNode_.dataBuffer[5]); // 扭矩
 		motorData[DATA_TEMP] = (int8_t)(canRxNode_.dataBuffer[6]); // 温度
 		motorData[DATA_POSIT] = (useAngleToPosit_) ? getPosition_() : 0; // 位置
 		motorPhyAngle = uint_to_float(
 			motorData[DATA_ANGLE], -limit_param_.Q_MAX, limit_param_.Q_MAX, 16); // 物理角度
-		motorPhySpeed = uint_to_float(
-			motorData[DATA_SPEED], -limit_param_.DQ_MAX, limit_param_.DQ_MAX, 12);//物理速度rad/s
-		motorPhyTorque = uint_to_float(
-			motorData[DATA_TORQUE], -limit_param_.TAU_MAX, limit_param_.TAU_MAX, 12); // 物理力矩N/M
 
         // 更新心跳时间
         lastHeartbeatTime_ = canRxNode_.timestamp;
