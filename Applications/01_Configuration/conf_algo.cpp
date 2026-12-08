@@ -43,7 +43,7 @@ EAppStatus InitAllAlgo(){
     imu_ekf_initparam.measure_noise = 1000000.0f;
     imu_ekf_initparam.lambda = 0.9996f;
 
-    imu_ekf_initparam.use_transform = false;
+    imu_ekf_initparam.use_transform = true;
 
     // 创建ImuEkfFilter实例
     static auto ImuEkfFilter = CAlgo_IMU_EKF(imu_ekf_initparam);

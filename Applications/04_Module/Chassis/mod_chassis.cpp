@@ -277,13 +277,13 @@ void CModChassis::UpdateHandler_(){
 
     comHip_.MovMode_ = MovMode; ///< 更新面向底层髋关节组件的运动模式
 
-    float_t roll_Target = -1.5f; ///< 目标pitch角度
+    float_t pitch_Target = -1.5f; ///< 目标pitch角度
 
-    // 更新Roll角
-    chassisInfo.roll_Measure = filter->Imu_Ekf_Info.pitch;
+    // 更新Pitch角
+    chassisInfo.pitch_Measure = filter->Imu_Ekf_Info.pitch;
 
     // 更新加速度
-    chassisInfo.accel_y = filter->Imu_Ekf_Info.accel_x;
+    chassisInfo.accel_y = filter->Imu_Ekf_Info.accel_y;
 
     if(comHip_.MovMode_ == EmovMode::CLIMBING)
     {   
@@ -316,9 +316,9 @@ void CModChassis::UpdateHandler_(){
             should_be_saved = true;     // 仰角超过18°就自救
         }
 
-        float_t roll_err = roll_Target - chassisInfo.roll_Measure;  ///< 当前仰角与目标差值
-        float_t roll_rate = filter->Imu_Ekf_Info.gyro_y;    // 当前pitch轴角速度
-        chassisCmd.L_Tau = roll_err * 0.5f - roll_rate * 0.05;          ///< pd控制(加入加速度影响)
+        float_t pitch_err = pitch_Target - chassisInfo.pitch_Measure;  ///< 当前仰角与目标差值
+        float_t pitch_rate = filter->Imu_Ekf_Info.gyro_y;    // 当前pitch轴角速度
+        chassisCmd.L_Tau = pitch_err * 0.5f - pitch_rate * 0.05;          ///< pd控制(加入加速度影响)
         ///< 目前只单纯给个力 如果效果好的话后续对连杆建模给精确一些
     }
 

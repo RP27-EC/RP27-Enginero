@@ -136,7 +136,7 @@ public:
         float_t speed_Y = 0.0f; ///< 底盘Y轴速度
         float_t speed_W = 0.0f; ///< 底盘角速度
         float_t L_Length = 0.0f; ///< 后腿腿长
-        float_t roll_Measure;   // 整车roll轴角度
+        float_t pitch_Measure;   // 整车pitch轴角度
         float_t accel_y = 0.f;  ///< 陀螺仪测到的y轴平动加速度
     } chassisInfo;
 
