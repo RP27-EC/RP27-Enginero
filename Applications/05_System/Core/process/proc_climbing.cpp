@@ -48,7 +48,7 @@ void CSystemCore::StartClimbingTask(void *arg) {
 	/*Set Gimbal*/
 	core.pgimbal_->gimbalCmd.set_pitch = CLIMBING_GIMBAL_PITCH_ANGEL;
 
-	proc_waitMs(300);	// 等待履带和髋关节到位
+	proc_waitMs(300);	// 等待勾爪和髋关节到位
 
 	core.movemode_ = EMoveMode::CLIMBING;
 	core.pchassis_->MovMode = CModChassis::EmovMode::CLIMBING;

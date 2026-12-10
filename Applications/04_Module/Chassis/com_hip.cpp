@@ -95,7 +95,7 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 	// 更新组件信息
 	HipInfo.pos_L_L = rad2deg(pMtr[LL]->motorPhyAngle);
 	HipInfo.pos_L_R = rad2deg(pMtr[LR]->motorPhyAngle); 
-	HipInfo.is_arrived = (fabs(HipCmd.L_Set_Angle - HipInfo.pos_L_L) < 0.02f && fabs(HipCmd.R_Set_Angle - HipInfo.pos_L_R) < 0.02f);
+	HipInfo.is_arrived = (fabs(HipCmd.L_Set_Angle - HipInfo.pos_L_L) < 1.0f && fabs(HipCmd.R_Set_Angle - HipInfo.pos_L_R) < 1.0f);
 
 	// 在这里更新模块腿长，归一化到0~100之间
 	parent->chassisInfo.L_Length = ((fabs(HipInfo.pos_L_L) + fabs(HipInfo.pos_L_R)) / 2.f) / 75.0f * 100.f;

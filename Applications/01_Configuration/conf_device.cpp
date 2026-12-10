@@ -54,7 +54,7 @@ EAppStatus InitAllDevice(){
     static CDevSuperCap superCap;
     CDevSuperCap::SDevInitParam_SuperCap superCap_initparam;
     superCap_initparam.deviceID = EDeviceID::DEV_SUPER_CAP;
-    superCap_initparam.interfaceID = EInterfaceID::INF_CAN3;
+    superCap_initparam.interfaceID = EInterfaceID::INF_CAN1;
     superCap.InitDevice(&superCap_initparam);
 
     // 裁判系统
