@@ -31,7 +31,8 @@ uint16_t reset_hip_time = 0;
 float_t totalDemand_debug = 0.f;
 float_t debug_kp = 0.f;
 
-
+bool is_on_debug =false;
+float is_cli_tor_diff = 0.0f;
 namespace my_engineer {
 
 CModChassis *pChassis_test = nullptr;
@@ -293,9 +294,9 @@ void CModChassis::UpdateHandler_(){
             reset_hip = 0;
         }
 
-        if(filter->Imu_Ekf_Info.pitch < -16.f){
-            should_be_saved = true;     // 仰角超过18°就自救
-        }
+       if(filter->Imu_Ekf_Info.pitch < -20.f){
+           should_be_saved = true;     // 仰角超过18°就自救
+       }
 
         // if(should_be_saved){    // 如果需要自救，就立刻抬腿
         //     roll_target_climbing = comHip_.pidRollCtrl.UpdatePidController(roll_Target, chassisInfo.roll_Measure);
@@ -350,7 +351,7 @@ void CModChassis::UpdateHandler_(){
         }
     }
 
-    
+    is_cli_tor_diff = wheel_torque_lf - wheel_torque_lb;
     // if(fabs(fabs(fabs(wheel_torque_lf) + fabs(wheel_torque_rf)) -
     //    fabs(fabs(wheel_torque_lb) - fabs(wheel_torque_rb))) > 0.2){    // 判断有轮子碾到弹丸
     //     is_slip = true;
@@ -364,8 +365,9 @@ void CModChassis::UpdateHandler_(){
         // if(wheel_torque_lf - wheel_torque_lb > 0.4f //1.35f
         // ||(fabs(wheel_torque_rf) - fabs(wheel_torque_rb) > 0.4f))
         // if(fabs(crawler_torque_l) < 0.3f && fabs(crawler_torque_r) < 0.3f)
-        if(left_is_on && right_is_on && chassisCmd.L_length > 7.f)
+        if(left_is_on && right_is_on && chassisCmd.L_length > 14.f)//暂定，根据导轮上台阶高度设置
         {
+			is_on_debug = true;
             // static uint8_t should_on_time = 0;
             // should_on_time ++;
             // proc_waitMs(200);

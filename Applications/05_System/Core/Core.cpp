@@ -480,9 +480,10 @@ EAppStatus CSystemCore::StartAutoCtrlTask_(EAutoCtrlProcess process) {
         parm_->should_limit_yaw = 0;
     }
 
-    if(!parm_->armInfo.isModuleAvailable){
-        return APP_ERROR;
-    }
+	//暂时注释对臂的判定
+//    if(!parm_->armInfo.isModuleAvailable){
+//        return APP_ERROR;
+//    }
 
     switch (process)
     {

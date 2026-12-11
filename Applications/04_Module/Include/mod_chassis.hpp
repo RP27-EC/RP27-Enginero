@@ -27,8 +27,8 @@
 #define CHASSIS_HIP_PHY_MAX     100.0f
 #define CHASSIS_HIP_PHY_MIN     0.0f        ///< 这个是最大和最短腿长  这两个目前还用不到
 #define CHASSIS_HIP_ECD_MAX_L   0.0f//1685.f//
-#define CHASSIS_HIP_ECD_MIN_L   -75.f//0.0f
-#define CHASSIS_HIP_ECD_MAX_R   75.f//0.0f  //角度制
+#define CHASSIS_HIP_ECD_MIN_L   -18.7f//0.0f
+#define CHASSIS_HIP_ECD_MAX_R   18.7f//0.0f  //角度制
 #define CHASSIS_HIP_ECD_MIN_R   0.0f//-1717.f//        ///< 这几个是极限腿长时候两个电机对应的编码值 即软件限位 待改
 #define ECD_LENGTH_RATIO        1.0f        ///< 这是腿长range和编码器range的线性对应关系，即传动比 这个保持为1就行
 #define ROLL_DEG_ECD_RATIO     50.f        ///< 这是roll动一度的时候编码器的变化值，待改
@@ -60,7 +60,7 @@
 
 // 一些阈值
 #define IS_CLIMBING_TORQUE 1.2f  // 履带正在爬升的扭矩判断阈值
-#define IS_CLIMBED_TOR_DIFF 0.32f    // 已经上了台阶的前后轮组扭矩差判断阈值
+#define IS_CLIMBED_TOR_DIFF 0.05f    // 已经上了台阶的前后轮组扭矩差判断阈值
 #define IS_FIND_STEP_TOR_DIFF 2.f    // 找到台阶的勾爪判断阈值
 #define GRAPPLE_RESET_TOR_DIFF 1.0f   //勾爪收起复位阈值
 
