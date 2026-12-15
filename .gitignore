@@ -1,0 +1,60 @@
+# CMake build output and caches
+/build/
+/build-*/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+.ninja_deps
+.ninja_log
+build.ninja
+CMakeUserPresets.json
+
+# Editor and per-user settings
+.vscode/
+.idea/
+.vs/
+*.code-workspace
+*.uvoptx
+*.uvguix.*
+*.uvgui.*
+*.uvmpw.uvgui.*
+*.user
+*.suo
+
+# Keil build output (keep .uvprojx, startup assembly and .sct)
+/Targets/DM-MC02-keil/MDK-ARM/DM-MC02/
+Objects/
+Listings/
+*.build_log.htm
+*.lnp
+*.lst
+*.crf
+*.dep
+
+# Compiler and linker artifacts
+*.o
+*.obj
+*.d
+*.a
+*.lib
+*.elf
+*.axf
+*.hex
+*.bin
+*.map
+*.su
+*.gcda
+*.gcno
+*.log
+
+# Temporary and OS files
+*.bak
+*.tmp
+*~
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+Desktop.ini
