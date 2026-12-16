@@ -5,7 +5,7 @@
 
 namespace my_engineer {
 
-// Physical interfaces only; device bindings belong to the future application.
+// Interface and device IDs; hardware bindings are in conf_device.cpp.
 enum class EInterfaceID {
     INF_NULL = -1,
     INF_UART5 = 0,
@@ -24,7 +24,15 @@ enum class EInterfaceID {
 
 enum class EDeviceID {
     DEV_NULL = -1,
-    // Add unique device IDs when creating application device instances.
+    DEV_FRIC_MTR_L = 0,          ///< 左摩擦轮 M3508
+    DEV_FRIC_MTR_R,              ///< 右摩擦轮 M3508
+    DEV_GIMBAL_MTR_VISUAL_YAW,    ///< 图传 Yaw DM3510
+    DEV_GIMBAL_MTR_VISUAL_PITCH,  ///< 图传 Pitch M2006
+    DEV_GIMBAL_MTR_SHOOTL_YAW,    ///< 发射 Yaw DM4310
+    DEV_GIMBAL_MTR_SHOOTL_PITCH,  ///< 发射 Pitch DM4340P
+    DEV_GRIPPER_MTR_L,           ///< 左夹爪 DM4340P
+    DEV_GRIPPER_MTR_R,           ///< 右夹爪 DM4340P
+    DEV_DIAL_MTR,                ///< 拨盘 M3508
 };
 
 enum class EAlgoID {

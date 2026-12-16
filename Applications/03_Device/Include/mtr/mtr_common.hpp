@@ -48,6 +48,8 @@ public:
         MTR_M3508,      ///< M3508电机
         MTR_RM6020,     ///< RM6020电机
         MTR_KT4010,     ///< KT4010电机
+        MTR_DM3510,     ///< DM3510电机
+        MTR_DM4340P,    ///< DM4340P电机
     }motorType = EMotorType::MTR_UNDEF;
 
     /**

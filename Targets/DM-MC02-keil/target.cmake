@@ -12,7 +12,7 @@ file(GLOB CORE_SRC CONFIGURE_DEPENDS Targets/${TGTDIR}/Core/Src/*.c)
 file(GLOB STARTUP_SRC Targets/${TGTDIR}/Core/Startup/*.s)
 file(GLOB_RECURSE USB_SRC CONFIGURE_DEPENDS
     Targets/${TGTDIR}/USB_DEVICE/*.c
-    Targets/${TGTDIR}/Middlewares/*.c)
+    Targets/${TGTDIR}/Middlewares/ST/*.c)
 target_sources(FIRMWARE.elf PRIVATE ${BSP_SRC} ${CORE_SRC} ${STARTUP_SRC} ${USB_SRC})
 
 set(LINKERSCRIPT Targets/${TGTDIR}/STM32H723VGTX_FLASH.ld)

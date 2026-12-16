@@ -1,4 +1,4 @@
-/** @brief DM-MC02 board startup without robot application logic. */
+/** @brief DM-MC02 board startup and motor registration. */
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
@@ -11,6 +11,9 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "SEGGER_RTT.h"
+#include "conf_interface.hpp"
+#include "conf_device.hpp"
+#include "conf_communication.hpp"
 
 extern "C" {
 void SystemClock_Config(void);
@@ -45,7 +48,14 @@ int main() {
     MX_USB_DEVICE_Init();
     SEGGER_RTT_Init();
 
-    // No device instances, control tasks or periodic command transmission.
+    // Register interfaces and motors, then create communication tasks.
+    if (my_engineer::InitAllInterface() != my_engineer::APP_OK ||
+        my_engineer::InitAllDevice() != my_engineer::APP_OK ||
+        my_engineer::InitCommunication() != my_engineer::APP_OK) {
+        Error_Handler();
+    }
+
+    // USART10 starts in the receive task after the scheduler starts.
     vTaskStartScheduler();
     Error_Handler();
     return -1;

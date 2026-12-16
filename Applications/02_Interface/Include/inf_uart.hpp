@@ -54,6 +54,11 @@ public:
     // 发送数据
     EAppStatus Transmit(const DataBuffer<uint8_t> &buffer);
     EAppStatus Transmit(const uint8_t *buffer, size_t size);
+    /**
+     * @brief 查询接口已启动且DMA发送队列为空，通信模块据此避免排队旧反馈。
+     * @note 仅提供状态快照；Transmit仍会再次检查状态并返回实际提交结果。
+     */
+    bool IsTxIdle() const;
     EAppStatus FormatTransmit(const char *format, ...);
 
     // 接收数据
@@ -66,7 +71,8 @@ public:
 
     // 定义串口的应用层回调函数
     void _UART_HalTxCallback(UART_HandleTypeDef *huart);
-    void _UART_HalRxCallback(UART_HandleTypeDef *huart);
+    // size直接采用HAL事件提供的有效字节数；普通DMA的HT事件不进入这里。
+    void _UART_HalRxCallback(UART_HandleTypeDef *huart, size_t size);
     void _UART_HalErrorCallback(UART_HandleTypeDef *huart);
 
 private:

@@ -77,7 +77,7 @@ EAppStatus CMemsBmi088::StartDevice(){
 
     if(memsStatus == EMemsStatus::RESET || memsStatus == EMemsStatus::ERROR){
         xTaskCreate(StartBmi088InitTask_, "BMI088InitTask", 
-                    256, this, 30 /* BMI088 initialization priority */, nullptr);
+                    256, this, configMAX_PRIORITIES - 3 /* Below communication tasks */, nullptr);
         return APP_OK;
     }
 

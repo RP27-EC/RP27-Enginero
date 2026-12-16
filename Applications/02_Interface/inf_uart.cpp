@@ -39,6 +39,9 @@ EAppStatus CInfUART::InitInterface(const SInfInitParam_Base *pStructInitParam){
 
     // 强制类型转换
     auto &param = *static_cast<const SInfInitParam_Uart*>(pStructInitParam);
+    if (!param.halUartHandle ||
+        (param.useTxDma && (param.txDmaQueueNum < 2 || !param.txDmaBuffSize)) ||
+        (param.useRxDma && (param.rxDmaQueueNum < 2 || !param.rxDmaBuffSize))) return APP_ERROR;
     interfaceID = param.interfaceID;
     halUartHandle_ = param.halUartHandle;
     useTxDma_ = param.useTxDma;
@@ -77,29 +80,23 @@ EAppStatus CInfUART::InitInterface(const SInfInitParam_Base *pStructInitParam){
  * 
  */
 EAppStatus CInfUART::StartTransfer(){
-    // 检查通信接口是否已完成初始化
-    if(interfaceStatus != APP_OK) return APP_ERROR;
-
-    StopTransfer(); // 停止串口数据传输
-
-    if(useRxDma_)
-    {   
-        rxDmaQueueIter_ = rxDmaQueue_.begin();
-        // 启动DMA接收
-        if(HAL_UARTEx_ReceiveToIdle_DMA(halUartHandle_, rxDmaQueueIter_->data(), rxDmaQueueIter_->size()) != HAL_OK)
-        {
-            return APP_ERROR;
-        }
-    }
-    if(useTxDma_)
-    {
-        //将队列头和尾指针指向队列的开始
+    if (interfaceStatus != APP_OK) return APP_ERROR;
+    HAL_UART_Abort(halUartHandle_);
+    if (useTxDma_) {
         txDmaQueuePushIter_ = txDmaQueue_.begin();
         txDmaQueuePopIter_ = txDmaQueue_.begin();
     }
-
     interfaceStatus = APP_BUSY;
-
+    if (useRxDma_) {
+        rxDmaQueueIter_ = rxDmaQueue_.begin();
+        if (HAL_UARTEx_ReceiveToIdle_DMA(halUartHandle_, rxDmaQueueIter_->data(),
+                                        rxDmaBuffSize_) != HAL_OK) {
+            interfaceStatus = APP_ERROR;
+            return APP_ERROR;
+        }
+        // 普通DMA只处理IDLE/TC，HT不能重启尚未完成的接收。
+        __HAL_DMA_DISABLE_IT(halUartHandle_->hdmarx, DMA_IT_HT);
+    }
     return APP_OK;
 }
 
@@ -144,46 +141,46 @@ EAppStatus CInfUART::Transmit(const DataBuffer<uint8_t> &buffer){
  * @param size - 数据大小
  * 
  */
+bool CInfUART::IsTxIdle() const {
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    const bool idle = interfaceStatus == APP_BUSY && (!useTxDma_ ||
+        txDmaQueuePushIter_ == txDmaQueuePopIter_);
+    __set_PRIMASK(mask);
+    return idle;
+}
+
 EAppStatus CInfUART::Transmit(const uint8_t *buffer, size_t size){
-    // 检查通信接口是否已完成初始化
-    if(interfaceStatus == APP_RESET) return APP_ERROR; 
-
-    // 检查是否使用DMA
-    if(useTxDma_)
-    {   
-        // 检查数据长度是否大于单个缓冲区以及队列是否已满
-        if(size > txDmaBuffSize_
-          || std::distance(txDmaQueuePushIter_, txDmaQueuePopIter_) == 1
-          || std::distance(txDmaQueuePopIter_, txDmaQueuePushIter_) == static_cast<int32_t>(txDmaQueueNum_) - 1)
-        {
+    if (!buffer || !size) return APP_ERROR;
+    if (useTxDma_) {
+        // 同步任务与DMA完成中断；缓冲已预分配，不在临界区申请内存。
+        const uint32_t mask = __get_PRIMASK();
+        __disable_irq();
+        if (interfaceStatus != APP_BUSY || size > txDmaBuffSize_) {
+            __set_PRIMASK(mask);
             return APP_ERROR;
         }
-
-        // 将数据分配给队列的当前尾部
+        auto next = txDmaQueuePushIter_;
+        if (++next == txDmaQueue_.end()) next = txDmaQueue_.begin();
+        if (next == txDmaQueuePopIter_) {
+            __set_PRIMASK(mask);
+            return APP_FULL;
+        }
+        const bool wasEmpty = txDmaQueuePushIter_ == txDmaQueuePopIter_;
         txDmaQueuePushIter_->assign(buffer, buffer + size);
-        
-        // 当队列头和队列尾指针相等时，说明当前队列是唯一的未发送队列，启动DMA发送
-        // ps:接收用户层回调函数中会一直进行DMA发送，直到队列为空
-        if(std::distance(txDmaQueuePushIter_, txDmaQueuePopIter_) == 0)
-        {
-            HAL_UART_Transmit_DMA(halUartHandle_, txDmaQueuePopIter_->data(), txDmaQueuePopIter_->size());
-        }
-
-        // 将队列的尾部指针指向下一个位置，并检查是否到达队列的末尾将其重置为队列的开始
-        if(++txDmaQueuePushIter_ == txDmaQueue_.end())
-        {
-            txDmaQueuePushIter_ = txDmaQueue_.begin();
-        }
-    }
-    else
-    {
-        // 启动普通发送
-        if(HAL_UART_Transmit(halUartHandle_, const_cast<uint8_t*>(buffer), size, 1000) != HAL_OK)
-        {
+        if (wasEmpty && HAL_UART_Transmit_DMA(halUartHandle_, txDmaQueuePushIter_->data(),
+                                               size) != HAL_OK) {
+            interfaceStatus = APP_ERROR;
+            __set_PRIMASK(mask);
             return APP_ERROR;
         }
+        txDmaQueuePushIter_ = next;
+        __set_PRIMASK(mask);
+        return APP_OK;
     }
-    return APP_OK;
+    if (interfaceStatus == APP_RESET) return APP_ERROR;
+    return HAL_UART_Transmit(halUartHandle_, const_cast<uint8_t *>(buffer), size, 1000)
+            == HAL_OK ? APP_OK : APP_ERROR;
 }
 
 /**
@@ -272,29 +269,14 @@ EAppStatus CInfUART::ClearCallbackList(){
  * 
  */
 void CInfUART::_UART_HalTxCallback(UART_HandleTypeDef *huart){
-    // 检查通信接口是否已完成初始化以及是否使用DMA
-    if(interfaceStatus == APP_RESET || !useTxDma_) return;
-
-    // 检查是否使用DMA
-    if(useTxDma_)
-    {
-        // 将当前已发送的队列头指向的缓冲区清空
-        // txDmaQueuePopIter_->assign(txDmaBuffSize_, 0);  //这句效率可能没那么高
-        std::fill(txDmaQueuePopIter_->begin(), txDmaQueuePopIter_->end(), 0);
-
-        // 将队列头指针指向下一个位置，并检查是否到达队列的末尾将其重置为队列的开始
-        if(++txDmaQueuePopIter_ == txDmaQueue_.end())
-        {
-            txDmaQueuePopIter_ = txDmaQueue_.begin();
-        }
-
-        // 检查队列是否为空,若不为空则继续发送
-        if(std::distance(txDmaQueuePushIter_, txDmaQueuePopIter_) != 0)
-        {
-            HAL_UART_Transmit_DMA(halUartHandle_, txDmaQueuePopIter_->data(), txDmaQueuePopIter_->size());
-        }
-
-    }
+    UNUSED(huart);
+    if (interfaceStatus != APP_BUSY || !useTxDma_ ||
+        txDmaQueuePopIter_ == txDmaQueuePushIter_) return;
+    if (++txDmaQueuePopIter_ == txDmaQueue_.end()) txDmaQueuePopIter_ = txDmaQueue_.begin();
+    if (txDmaQueuePopIter_ != txDmaQueuePushIter_ &&
+        HAL_UART_Transmit_DMA(halUartHandle_, txDmaQueuePopIter_->data(),
+                              txDmaQueuePopIter_->size()) != HAL_OK)
+        interfaceStatus = APP_ERROR;
 }
 
 /**
@@ -302,36 +284,16 @@ void CInfUART::_UART_HalTxCallback(UART_HandleTypeDef *huart){
  * @param huart - 串口句柄
  * 
  */
-void CInfUART::_UART_HalRxCallback(UART_HandleTypeDef *huart){
-    // 检查通信接口是否已完成初始化以及是否使用DMA
-    if(interfaceStatus == APP_RESET || !useRxDma_) return;
-
-    // 检查是否使用DMA
-    if(useRxDma_)
-    {
-        // 获取接收到的数据大小并将buffer指针指向接收到的数据队列
-        // size_t size = rxDmaBuffSize_ - HAL_DMA_GetDataCounter(huart->hdmarx);  //这句也可以
-        size_t size = huart->RxXferSize - huart->RxXferCount;
-        auto &buffer = *rxDmaQueueIter_;
-
-        // 将队列的迭代器指向下一个位置，并检查是否到达队列的末尾将其重置为队列的开始
-        if(++rxDmaQueueIter_ == rxDmaQueue_.end())
-        {
-            rxDmaQueueIter_ = rxDmaQueue_.begin();
-        }
-
-        // 启动DMA接收
-        HAL_UARTEx_ReceiveToIdle_DMA(halUartHandle_, rxDmaQueueIter_->data(), rxDmaQueueIter_->size());
-
-        // 调用所有回调函数处理接收到的数据
-        for(const auto &callback : rxDataProcessCallbackList_)
-        {
-            callback(buffer, size);
-        }
-
-        // 清空当前的这个缓冲区
-        std::fill(buffer.begin(), buffer.end(), 0);
-    }
+void CInfUART::_UART_HalRxCallback(UART_HandleTypeDef *huart, size_t size){
+    if (interfaceStatus != APP_BUSY || !useRxDma_ || !size || size > rxDmaBuffSize_) return;
+    // 先切换并重新挂载下一个DMA缓存，再通知模块复制刚收完的数据。
+    // 回调必须在返回前复制需要保留的字节，此缓存后续会被DMA队列复用。
+    auto &buffer = *rxDmaQueueIter_;
+    if (++rxDmaQueueIter_ == rxDmaQueue_.end()) rxDmaQueueIter_ = rxDmaQueue_.begin();
+    if (HAL_UARTEx_ReceiveToIdle_DMA(huart, rxDmaQueueIter_->data(), rxDmaBuffSize_) != HAL_OK)
+        interfaceStatus = APP_ERROR;
+    else __HAL_DMA_DISABLE_IT(huart->hdmarx, DMA_IT_HT);
+    for (const auto &callback : rxDataProcessCallbackList_) callback(buffer, size);
 }
 
 /**
@@ -389,23 +351,20 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
     auto item = my_engineer::UartHandleMap.find(huart);
     if(item != my_engineer::UartHandleMap.end())
     {
-        item->second->_UART_HalRxCallback(huart);
+        item->second->_UART_HalRxCallback(huart, huart->RxXferSize);
     }
 }
 
 /**
  * @brief 重写串口接收空闲回调函数
  * @param huart - 串口句柄
- * @param Size - 接收数据的大小，这里用不到，因为要和上一个函数共用一个用户层回调函数
+ * @param Size - HAL报告的本次实际接收字节数
  */
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
-    // 检查串口句柄是否在HandleMap中
+    if (HAL_UARTEx_GetRxEventType(huart) == HAL_UART_RXEVENT_HT) return;
     auto item = my_engineer::UartHandleMap.find(huart);
-    if(item != my_engineer::UartHandleMap.end())
-    {
-        item->second->_UART_HalRxCallback(huart);
-    }
-    UNUSED(Size);
+    if (item != my_engineer::UartHandleMap.end())
+        item->second->_UART_HalRxCallback(huart, Size);
 }
 
 /**
