@@ -70,8 +70,8 @@ public:
 	 * 
 	 */
 	struct SMtrInitParam_DM_MIT : public SMtrInitParam_Base{
-		uint32_t MasterID = 0x00; ///< 控制ID
-		uint32_t SlaveID = 0x00; ///< 反馈ID
+		uint32_t MasterID = 0x00; ///< 电机反馈接收ID
+		uint32_t SlaveID = 0x00; ///< 控制帧发送ID
 		bool useAngleToPosit = false; ///< 是否使用角度作为位置
 		uint32_t encoderResolution = 8192; ///< 编码器分辨率
 		float_t Q_MAX;
@@ -113,7 +113,21 @@ public:
 		float data_norm = static_cast<float>(x_uint) / ((1 << bits) - 1);
 		return data_norm * span + xmin;
 	}
-	float_t motorPhyAngle = 0.0f; ///< 电机物理角度
+    /** @brief 最近一帧已解码物理反馈；不以初始化缓存冒充实际收包。 */
+    struct SFeedback {
+        bool valid = false;      ///< Update解码过至少一帧真实反馈后为true。
+        uint32_t timestampMs = 0;///< HAL毫秒时间戳，比较时使用无符号差值。
+        uint32_t sequence = 0;   ///< CAN接收序号，同毫秒反馈也能区分。
+        float angleRad = 0;     ///< 电机反馈坐标中的角度，rad。
+        float speedRadS = 0;    ///< 电机反馈角速度，rad/s。
+        float torqueNm = 0;     ///< 按当前TAU_MAX解码的物理扭矩，N·m。
+        uint8_t status = 0;     ///< DM反馈byte0高4位；bit3置位表示协议故障码。
+        bool HasFault() const { return (status & 0x08U) != 0; }
+    };
+    SFeedback GetFeedback() const; ///< 任务上下文读取已解码的一致快照。
+    EAppStatus GetLastTransmitStatus() const { return canTxNode_.lastTxStatus; }
+    EInterfaceID GetCanInterfaceID() const { return canRxNode_.canInterfaceId; }
+    float_t motorPhyAngle = 0.0f; ///< 电机物理角度
 
 	/**
 	 * @brief 修改CAN发送数据
@@ -125,6 +139,8 @@ public:
 		return APP_OK;
 	}
 
+private:
+    SFeedback feedback_{}; ///< 由Update更新，不在Heartbeat中伪造在线反馈。
 } ; // CDevMtrDM_MIT
 
 } // namespace my_engineer

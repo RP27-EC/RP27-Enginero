@@ -81,6 +81,8 @@ public:
         EInterfaceID  canInterfaceId = EInterfaceID::INF_NULL; ///< can接口ID
         uint32_t stdId = 0x00000000;
         uint32_t timestamp = 0;
+        uint32_t rxSequence = 0; ///< 每次真正收包递增，供设备任务判断是否有新反馈。
+        bool hasReceived = false; ///< 首帧到达前为false，timestamp=0也可表示真实首帧。
         ECanFrameType frameType = ECanFrameType::DATA;
         ECanFrameDlc dataLength = ECanFrameDlc::DLC_8;
         DataBuffer<uint8_t> dataBuffer;
@@ -110,6 +112,7 @@ public:
          * @brief 发送数据
          * 
          */
+        EAppStatus lastTxStatus = APP_RESET; ///< 最近一次实际提交CAN的结果，未提交时不更新。
         void Transmit();
         void Transmit(const uint8_t *buffer);
         void Transmit(const DataBuffer<uint8_t> &buffer);

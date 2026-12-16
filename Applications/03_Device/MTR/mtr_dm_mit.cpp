@@ -60,6 +60,7 @@ EAppStatus CDevMtrDM_MIT::InitDevice(const SDevInitParam_Base *pStructInitParam)
 
 	deviceStatus = APP_OK;
 	motorStatus = EMotorStatus::OFFLINE;
+    feedback_ = {};
 
 	return APP_OK;
 }
@@ -175,39 +176,46 @@ void CDevMtrDM_MIT::DisableMotor()
  * @brief 更新处理函数
  * 
  */
+CDevMtrDM_MIT::SFeedback CDevMtrDM_MIT::GetFeedback() const {
+    taskENTER_CRITICAL();
+    const auto copy = feedback_;
+    taskEXIT_CRITICAL();
+    return copy;
+}
+
 void CDevMtrDM_MIT::UpdateHandler_() {
-    // 检查设备状态
     if (deviceStatus == APP_RESET) return;
-
-	static auto uint_to_float = [](uint16_t x_uint, float xmin, float xmax, uint8_t bits) -> float {
-		float span = xmax - xmin;
-		float data_norm = static_cast<float>(x_uint) / ((1 << bits) - 1);
-		float x = data_norm * span + xmin;
-		return x;
-	};
-
-    // 读取CAN数据
-    if (canRxNode_.timestamp >= lastHeartbeatTime_) {
-		motorData[DATA_ID] = (uint8_t)(canRxNode_.dataBuffer[0] & 0x0F); // 电机ID
-		motorData[DATA_ERR] = (uint8_t)(canRxNode_.dataBuffer[0] >> 4); // 错误位
-		motorData[DATA_ANGLE] = (int16_t)(canRxNode_.dataBuffer[1] << 8 | canRxNode_.dataBuffer[2]); // 角度
-		// int16_t raw_speed = (canRxNode_.dataBuffer[3] << 4) | (canRxNode_.dataBuffer[4] >> 4);
-        // if (raw_speed & 0x0800) { // 检查12位的最高位（即符号位）
-        //     raw_speed |= 0xF000;  // 如果是负数，将更高位全部置1
-        // }
-        // motorData[DATA_SPEED] = raw_speed;
-		motorData[DATA_SPEED] = (int16_t)(canRxNode_.dataBuffer[3] << 4 | canRxNode_.dataBuffer[4] >> 4); // 速度
-        motorData[DATA_TORQUE] = (uint16_t)(((canRxNode_.dataBuffer[4] & 0x0F) << 8) | canRxNode_.dataBuffer[5]);
-		// motorData[DATA_TORQUE] = (int16_t)(canRxNode_.dataBuffer[4] & 0x0F << 8 | canRxNode_.dataBuffer[5]); // 扭矩
-		motorData[DATA_TEMP] = (int8_t)(canRxNode_.dataBuffer[6]); // 温度
-		motorData[DATA_POSIT] = (useAngleToPosit_) ? getPosition_() : 0; // 位置
-		motorPhyAngle = uint_to_float(
-			motorData[DATA_ANGLE], -limit_param_.Q_MAX, limit_param_.Q_MAX, 16); // 物理角度
-
-        // 更新心跳时间
-        lastHeartbeatTime_ = canRxNode_.timestamp;
+    std::array<uint8_t, 8> data{};
+    SFeedback next{};
+    // CAN中断与任务共享节点，先短暂保护8字节复制，计算放在临界区外。
+    taskENTER_CRITICAL();
+    if (!canRxNode_.hasReceived ||
+        (feedback_.valid && canRxNode_.rxSequence == feedback_.sequence)) {
+        taskEXIT_CRITICAL();
+        return;
     }
+    std::copy(canRxNode_.dataBuffer.begin(), canRxNode_.dataBuffer.end(), data.begin());
+    next.timestampMs = canRxNode_.timestamp;
+    next.sequence = canRxNode_.rxSequence;
+    taskEXIT_CRITICAL();
 
+    motorData[DATA_ID] = data[0] & 0x0F;
+    motorData[DATA_ERR] = data[0] >> 4;
+    motorData[DATA_ANGLE] = uint16_t((uint16_t(data[1]) << 8) | data[2]);
+    motorData[DATA_SPEED] = (uint16_t(data[3]) << 4) | (data[4] >> 4);
+    motorData[DATA_TORQUE] = (uint16_t(data[4] & 0x0F) << 8) | data[5];
+    motorData[DATA_TEMP] = data[6];
+    motorData[DATA_POSIT] = useAngleToPosit_ ? getPosition_() : 0;
+    next.angleRad = uint_to_float(motorData[DATA_ANGLE], -limit_param_.Q_MAX, limit_param_.Q_MAX, 16);
+    next.speedRadS = uint_to_float(motorData[DATA_SPEED], -limit_param_.DQ_MAX, limit_param_.DQ_MAX, 12);
+    next.torqueNm = uint_to_float(motorData[DATA_TORQUE], -limit_param_.TAU_MAX, limit_param_.TAU_MAX, 12);
+    next.status = uint8_t(motorData[DATA_ERR]);
+    next.valid = true;
+    motorPhyAngle = next.angleRad;
+    lastHeartbeatTime_ = next.timestampMs;
+    taskENTER_CRITICAL();
+    feedback_ = next;
+    taskEXIT_CRITICAL();
 }
 
 /**

@@ -13,7 +13,10 @@
 #include "SEGGER_RTT.h"
 #include "conf_interface.hpp"
 #include "conf_device.hpp"
-#include "conf_communication.hpp"
+#include "Communication/conf_communication.hpp"
+#include "Chassis/conf_gripper.hpp"
+#include "System/conf_system.hpp"
+#include "Tasks/conf_process.hpp"
 
 extern "C" {
 void SystemClock_Config(void);
@@ -48,10 +51,13 @@ int main() {
     MX_USB_DEVICE_Init();
     SEGGER_RTT_Init();
 
-    // Register interfaces and motors, then create communication tasks.
+    // Configure interfaces/devices/modules/systems, then create tasks in one place.
     if (my_engineer::InitAllInterface() != my_engineer::APP_OK ||
         my_engineer::InitAllDevice() != my_engineer::APP_OK ||
-        my_engineer::InitCommunication() != my_engineer::APP_OK) {
+        my_engineer::InitCommunication() != my_engineer::APP_OK ||
+        my_engineer::InitGripper() != my_engineer::APP_OK ||
+        my_engineer::InitAllSystem() != my_engineer::APP_OK ||
+        my_engineer::InitProcess() != my_engineer::APP_OK) {
         Error_Handler();
     }
 

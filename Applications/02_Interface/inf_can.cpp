@@ -170,6 +170,8 @@ EAppStatus CInfCAN::Receive(CCanNode &node){
     node.timestamp = HAL_GetTick();
     node.dataBuffer.resize(FrameDlcToByteLength(node.dataLength), 0);
     std::copy(data, data + node.dataBuffer.size(), node.dataBuffer.begin());
+    node.hasReceived = true;
+    ++node.rxSequence;
 
     //清理D-Cache(还不清楚为什么要这样做)
     #ifdef rp_USE_DCACHE
@@ -259,6 +261,7 @@ void CInfCAN::CCanRxNode::InitRxNode(EInterfaceID canInfId,
                             ECanFrameDlc nodeFrameDlc){
     pInterface_ = static_cast<CInfCAN *>(InterfaceIDMap.at(canInfId));
     stdId = nodestdID;
+    timestamp = 0; rxSequence = 0; hasReceived = false;
     frameType = nodeFrameType;
     dataLength = nodeFrameDlc;
     dataBuffer.resize(FrameDlcToByteLength(nodeFrameDlc), 0);
@@ -275,7 +278,7 @@ void CInfCAN::CCanTxNode::Transmit(){
         if(++ txCounter_ < txDivider_)return ;
         txCounter_ = 0;
     }
-    pInterface_->Transmit(*this);
+    lastTxStatus = pInterface_->Transmit(*this);
 }
 
 void CInfCAN::CCanTxNode::Transmit(const uint8_t *buffer){
@@ -368,25 +371,23 @@ void CInfCAN::_CAN_HalTxCallback(FDCAN_HandleTypeDef *hcan){
  * @param hcan - can句柄
  */
 void CInfCAN::_CAN_HalRxCallback(FDCAN_HandleTypeDef *hcan){
-    // 接收数据
-    uint8_t data[64];
-    FDCAN_RxHeaderTypeDef RxHeader;
-    HAL_FDCAN_GetRxMessage(halCanHandle_, FDCAN_RX_FIFO0, &RxHeader, data);
-
-    // 将接收到的数据存入节点
-    for(auto &rxNode : rxNodeList_) ///< 此处完成id的轮询，将data存入各id节点的rxbuffer中
-    {
-        if(rxNode->stdId == RxHeader.Identifier)
-        {
-            rxNode->timestamp = HAL_GetTick(); ///< 更新时间戳
-            std::copy(data, data + rxNode->dataBuffer.size(), rxNode->dataBuffer.begin());
+    UNUSED(hcan);
+    // 一次中断可能已有多帧排队；读完当前FIFO，防止某侧电机反馈留在队列中。
+    while (HAL_FDCAN_GetRxFifoFillLevel(halCanHandle_, FDCAN_RX_FIFO0) > 0) {
+        uint8_t data[64]{};
+        FDCAN_RxHeaderTypeDef header{};
+        if (HAL_FDCAN_GetRxMessage(halCanHandle_, FDCAN_RX_FIFO0, &header, data) != HAL_OK) break;
+        for (auto &node : rxNodeList_) {
+            // 节点注册时已固定缓存大小，拒绝长度不符/远程帧，ISR内不申请内存。
+            if (header.IdType != FDCAN_STANDARD_ID || header.Identifier != node->stdId ||
+                header.RxFrameType != static_cast<uint32_t>(node->frameType) ||
+                header.DataLength != static_cast<uint32_t>(node->dataLength)) continue;
+            std::copy(data, data + node->dataBuffer.size(), node->dataBuffer.begin());
+            node->timestamp = HAL_GetTick();
+            node->hasReceived = true;
+            ++node->rxSequence; // 数据拷贝完成后发布序号；设备任务在临界区读取快照。
         }
     }
-
-    //清理D-Cache(还不清楚为什么要这样做)
-    #ifdef rp_USE_DCACHE
-        SCB_CleanDCache();
-    #endif
 }
 
 /**
@@ -406,7 +407,7 @@ extern "C"{
  * 
  */
 void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hcan, uint32_t RxFifo0ITs){
-    if(RxFifo0ITs == FDCAN_IT_RX_FIFO0_NEW_MESSAGE)
+    if((RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) != 0)
     {
         // 检查can句柄是否在HandleMap中
         auto item = my_engineer::CanHandleMap.find(hcan);

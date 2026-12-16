@@ -7,10 +7,11 @@
 | 原目录 | 当前内容 |
 | --- | --- |
 | `Applications/00_Algorithm` | PID、滤波、IMU 姿态估计、矩阵、运动学、重力补偿、功率控制和轨迹规划算法 |
-| `Applications/01_Configuration` | 公共类型、三路 CAN、USART10 接口与九个电机的逐设备注册配置 |
+| `Applications/01_Configuration` | 接口/设备注册、通信与钩爪参数、系统连接及统一任务创建 |
 | `Applications/02_Interface` | CAN、UART、SPI、USB CDC 接口封装 |
 | `Applications/03_Device` | 电机、BMI088、DR16、舵机、蜂鸣器及原有非 ESP32 通信协议驱动 |
-| `Applications/04_Module`、`05_System`、`Module_LHK` | 文件已清空，原有子目录保留 |
+| `Applications/04_Module` | 串口传输/协议编解码、独立钩爪机构控制 |
+| `Applications/05_System` | 板间通信与钩爪系统协调、三个Tasks任务入口；原有空子目录保留 |
 | `Drivers` | CMSIS/CMSIS-DSP、STM32H7 HAL 和 BMI08x 底层库 |
 | `Middlewares` | FreeRTOS 和 SEGGER RTT |
 | `Targets/DM-MC02-keil` | 当前构建使用的 CubeMX `.ioc`、时钟、GPIO、外设、中断、USB、启动和链接配置 |
@@ -20,9 +21,9 @@ ESP32 驱动、系统链路、打印转发及上位机脚本已移除。旧整�
 
 ## 启动行为
 
-入口是 `Targets/DM-MC02-keil/BSP/startup.cpp`。启动顺序为 Cache、HAL、系统时钟、原工程已启用的外设、RTT，然后注册 CAN1/CAN2/CAN3、USART10 和九个电机，最后启动 FreeRTOS 调度器。业务任务尚未创建，仅运行内核的空闲任务和定时器服务任务。
+入口是 `Targets/DM-MC02-keil/BSP/startup.cpp`。启动顺序为 Cache、HAL、系统时钟、原工程已启用的外设、RTT，然后注册 CAN1/CAN2/CAN3、USART10 和九个电机，初始化通信及钩爪模块，连接System，由`InitProcess()`创建通信接收/发送和钩爪三个任务，最后启动FreeRTOS调度器。任务优先级分别31/30/29，默认周期均1ms。
 
-保留原来的引脚、电平和外设参数。IWDG、CRC、OCTOSPI2、USART2、USART3 的配置文件仍在，沿用原入口的未初始化状态。CAN 接口与设备仅完成注册，未调用 `StartTransfer()`，未使能 DM 电机，也未启动控制、发送或反馈更新任务；PWM 未由业务代码启动。
+保留原来的引脚、电平和外设参数。IWDG、CRC、OCTOSPI2、USART2、USART3 的配置文件仍在，沿用原入口的未初始化状态。CAN1/CAN2保留注册状态；钩爪配置启动两台钩爪绑定的CAN3，USART10由最高优先级接收任务启动DMA。上电钩爪保持禁用，收到有效0x03使能后才等待反馈、归位并执行请求，其余已注册电机不由钩爪模块使能；PWM未由业务代码启动。
 
 设备基类提供 `Update()`、`Heartbeat()`，接口基类提供 `Heartbeat()`，滤波器基类提供 `Update()`。后续接入应用时，由调用方安排周期。BMI088 驱动自己的初始化任务保留，改为直接使用 FreeRTOS API；当前入口不会调用它。
 
@@ -30,7 +31,7 @@ ESP32 驱动、系统链路、打印转发及上位机脚本已移除。旧整�
 
 ## 当前设备配置
 
-三路 CAN 和 USART10 在 `Applications/01_Configuration/conf_interface.cpp` 注册。USART10 绑定 `INF_UART10` / `huart10`，沿用 HAL 的 115200、8N1；DMA 收发队列各 4 个，每个 128 字节，仅初始化缓冲区，未启动传输或绑定设备协议。九个电机在同层的 `conf_device.cpp` 逐个声明和初始化，`Include/conf_device.hpp` 导出实例；设备 ID 位于 `Include/Configuration.hpp`。
+三路 CAN 和 USART10 在 `Applications/01_Configuration/conf_interface.cpp` 注册。USART10 绑定 `INF_UART10` / `huart10`，沿用 HAL 的 115200、8N1；DMA收发队列各4个，每个128字节；通信接收任务启动传输，板间协议由Communication模块编解码，业务有效期和反馈发送策略由System处理。九个电机在同层的 `conf_device.cpp` 逐个声明和初始化，`Include/conf_device.hpp` 导出实例；设备 ID 位于 `Include/Configuration.hpp`。
 
 CAN 和 ID 先按模板配置，当前分配如下，后续按接线修改：
 
@@ -92,3 +93,8 @@ CubeMX 配置文件为 `Targets/DM-MC02-keil/DM-MC02.ioc`。当前 `Core/Src/mai
 Keil 工程已完整编译，0 错误、2 条链接器告警（L6439W、L6776W，涉及旧版工具链的 C++ 异常辅助符号及调试帧）。AXF、HEX、BIN 均已生成。
 
 ARM GCC 14.3.1 的 CMake Debug 构建已编译和链接通过。原算法、驱动的未使用变量等告警及链接器 RWX 段告警仍在。两套固件向量表的初始主栈地址均为 `0x24050000`。未烧录或进行硬件验证。
+## 当前分层与头文件
+
+Configuration负责参数与对象绑定，Module负责协议/机构单周期处理，System负责命令交接与反馈转换，Tasks保存完整任务循环。头文件归入各层`Include`：配置按`Communication/Chassis/System/Tasks`，模块按`Communication/Chassis`，系统按`Board_Link/Core/Tasks`分类，源码使用带子目录前缀的引用。
+
+钩爪调参入口为`Applications/01_Configuration/conf_gripper.cpp`；通信有效期、发送分频及相位在`conf_communication.cpp`；优先级、栈与通信周期在`Include/Tasks/conf_process.hpp`。任务创建只在`conf_process.cpp`进行。

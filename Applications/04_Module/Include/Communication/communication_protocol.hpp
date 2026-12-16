@@ -145,10 +145,5 @@ private:
     size_t used_ = 0;
 };
 
-// cycle以1ms为单位：FC每次产生发送请求，FD/FB偶数次，FE奇数次。
-// 返回bit0~3对应FC/FD/FB/FE；逻辑频率1000/500/500/500Hz。
-// 这是分频请求频率，实际提交和线缆频率受115200带宽及DMA忙状态限制。
-inline uint8_t TxDueMask(uint32_t cycle) { return (cycle & 1U) ? 0x09 : 0x07; }
-
 } } // namespace my_engineer::communication
 #endif
