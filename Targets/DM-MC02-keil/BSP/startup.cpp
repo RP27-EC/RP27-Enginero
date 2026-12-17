@@ -15,6 +15,7 @@
 #include "conf_device.hpp"
 #include "Communication/conf_communication.hpp"
 #include "Chassis/conf_gripper.hpp"
+#include "Shoot/conf_shoot.hpp"
 #include "System/conf_system.hpp"
 #include "Tasks/conf_process.hpp"
 
@@ -56,6 +57,7 @@ int main() {
         my_engineer::InitAllDevice() != my_engineer::APP_OK ||
         my_engineer::InitCommunication() != my_engineer::APP_OK ||
         my_engineer::InitGripper() != my_engineer::APP_OK ||
+        my_engineer::InitShoot() != my_engineer::APP_OK ||
         my_engineer::InitAllSystem() != my_engineer::APP_OK ||
         my_engineer::InitProcess() != my_engineer::APP_OK) {
         Error_Handler();

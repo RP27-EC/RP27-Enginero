@@ -58,3 +58,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local MemRW3 watch file; generator is tracked, addresses are build-specific
+/27_Enginero_Gimbal_观察_MemRW3.json

@@ -5,6 +5,10 @@
 #include "Tasks/conf_process.hpp"
 #include "System/conf_system.hpp"
 namespace my_engineer {
+/**
+ * @brief 运行串口反馈发送调度任务。
+ * @details argument未使用；按1ms周期递增调度序号，由板间系统执行各包分频、忙时合并及DMA提交。函数不返回。
+ */
 void StartCommunicationTxTask(void *argument) {
     (void)argument;
     TickType_t wake = xTaskGetTickCount();

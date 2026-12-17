@@ -5,6 +5,10 @@
 #include "System/conf_system.hpp"
 #include "Chassis/conf_gripper.hpp"
 namespace my_engineer {
+/**
+ * @brief 运行双钩爪的周期控制任务。
+ * @details argument未使用；首次撤销可能残留的输出，周期读取钩爪唯一配置，调用systemGripper.Update并等待下一周期。函数不返回。
+ */
 void StartGripperTask(void *argument) {
     (void)argument;
     TickType_t wake = xTaskGetTickCount();

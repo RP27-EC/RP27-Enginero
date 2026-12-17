@@ -21,9 +21,9 @@ ESP32 驱动、系统链路、打印转发及上位机脚本已移除。旧整�
 
 ## 启动行为
 
-入口是 `Targets/DM-MC02-keil/BSP/startup.cpp`。启动顺序为 Cache、HAL、系统时钟、原工程已启用的外设、RTT，然后注册 CAN1/CAN2/CAN3、USART10 和九个电机，初始化通信及钩爪模块，连接System，由`InitProcess()`创建通信接收/发送和钩爪三个任务，最后启动FreeRTOS调度器。任务优先级分别31/30/29，默认周期均1ms。
+入口是 `Targets/DM-MC02-keil/BSP/startup.cpp`。启动顺序为 Cache、HAL、系统时钟、原工程已启用的外设、RTT，然后注册 CAN1/CAN2/CAN3、USART10 和九个电机，初始化通信、钩爪及发射模块，连接System，由`InitProcess()`创建通信接收/发送、钩爪和发射四个任务，最后启动FreeRTOS调度器。任务优先级分别31/30/29/28，默认周期均1ms。
 
-保留原来的引脚、电平和外设参数。IWDG、CRC、OCTOSPI2、USART2、USART3 的配置文件仍在，沿用原入口的未初始化状态。CAN1/CAN2保留注册状态；钩爪配置启动两台钩爪绑定的CAN3，USART10由最高优先级接收任务启动DMA。上电钩爪保持禁用，收到有效0x03使能后才等待反馈、归位并执行请求，其余已注册电机不由钩爪模块使能；PWM未由业务代码启动。
+保留原来的引脚、电平和外设参数。IWDG、CRC、OCTOSPI2、USART2、USART3 的配置文件仍在，沿用原入口的未初始化状态。发射配置启动CAN1，CAN2保留注册状态；钩爪配置启动两台钩爪绑定的CAN3，USART10由最高优先级接收任务启动DMA。上电钩爪保持禁用，收到有效0x03使能后才等待反馈、归位并执行请求，其余已注册电机不由钩爪模块使能；PWM未由业务代码启动。
 
 设备基类提供 `Update()`、`Heartbeat()`，接口基类提供 `Heartbeat()`，滤波器基类提供 `Update()`。后续接入应用时，由调用方安排周期。BMI088 驱动自己的初始化任务保留，改为直接使用 FreeRTOS API；当前入口不会调用它。
 
@@ -59,7 +59,7 @@ CubeMX 新增的 `Targets/DM-MC02-keil/Middlewares/Third_Party/FreeRTOS` 文件�
 
 工程使用本机已有的 Keil 5.24a、Arm Compiler 6.7 和 `Keil.STM32H7xx_DFP.3.1.1`。C 文件按 C11 编译，C++ 文件使用 `-std=c++1z`，支持现有算法使用的 C++17 特性。Arm Compiler 6.7 不支持本库的 float16 实现，因此 Keil 定义了 `DISABLEFLOAT16`；float32/float64 算法保留，源文件不删。
 
-Keil 使用工程内的 CMSIS、HAL、FreeRTOS 和 BMI08x 源文件，应用侧的驱动、接口、算法及设备配置源文件与 CMake 一致。业务层分组保留为空组。新增源文件后，CMake 会自动收集六层目录中的 `.c/.cpp`；Keil 需要在对应分组中添加文件。
+Keil 使用工程内的 CMSIS、HAL、FreeRTOS 和 BMI08x 源文件，应用侧的驱动、接口、算法及设备配置源文件与 CMake 一致。已接入通信、钩爪和发射业务分组。新增源文件后，CMake 会自动收集六层目录中的 `.c/.cpp`；Keil 需要在对应分组中添加文件。
 
 Keil 启动文件是 `MDK-ARM/startup_stm32h723xx.s`，链接配置是同目录的 `firmware.sct`。两套构建均使用 1 MB Flash、320 KB AXI SRAM，初始主栈地址为 `0x24050000`。主栈预留 `0x400` 字节，C/C++ 堆预留 `0x4000` 字节（16 KiB，用于设备注册表和 CAN 缓冲区）；FreeRTOS 堆配置在 `BSP/FreeRTOSConfig.h`，与 C/C++ 堆分开。
 
@@ -95,6 +95,13 @@ Keil 工程已完整编译，0 错误、2 条链接器告警（L6439W、L6776W�
 ARM GCC 14.3.1 的 CMake Debug 构建已编译和链接通过。原算法、驱动的未使用变量等告警及链接器 RWX 段告警仍在。两套固件向量表的初始主栈地址均为 `0x24050000`。未烧录或进行硬件验证。
 ## 当前分层与头文件
 
-Configuration负责参数与对象绑定，Module负责协议/机构单周期处理，System负责命令交接与反馈转换，Tasks保存完整任务循环。头文件归入各层`Include`：配置按`Communication/Chassis/System/Tasks`，模块按`Communication/Chassis`，系统按`Board_Link/Core/Tasks`分类，源码使用带子目录前缀的引用。
+Configuration负责参数与对象绑定，Module负责协议/机构单周期处理，System负责命令交接与反馈转换，Tasks保存完整任务循环。头文件归入各层`Include`：配置按`Communication/Chassis/Shoot/System/Tasks`，模块按`Communication/Chassis/Shoot`，系统按`Board_Link/Core/Tasks`分类，源码使用带子目录前缀的引用。
 
 钩爪调参入口为`Applications/01_Configuration/conf_gripper.cpp`；通信有效期、发送分频及相位在`conf_communication.cpp`；优先级、栈与通信周期在`Include/Tasks/conf_process.hpp`。任务创建只在`conf_process.cpp`进行。
+
+
+## 发射与观察配置
+
+发射使用 `fricMotor_L`、`fricMotor_R` 和 `dialMotor`，USART10控制及反馈，默认摩擦轮4000 rpm、仅单发、保留S曲线与弹速统计。拨盘堵转立即零电流，下一次有效发射上升沿从当前位置恢复。调参在 `Applications/01_Configuration/Include/Shoot/conf_shoot.hpp`，回退等位置参数直接填输出轴角度°。详细流程见 [发射模块使用说明](Applications/04_Module/Shoot/发射模块使用说明.md)。
+
+本地观察文件为 `27_Enginero_Gimbal_观察_MemRW3.json`，不加入Git。它由Keil构建后的 `Utilities/generate_memrw_watch.py` 从对应AXF重新提取地址、类型及大小，包含发射、钩爪、通信和调参分组。JSON使用SWD 5000 kHz、表格默认2 Hz，构建产物变化后应使用新生成文件。

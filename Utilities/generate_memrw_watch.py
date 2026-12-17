@@ -1,0 +1,261 @@
+"""从指定固件离线提取地址、真实类型与大小，生成本工程MemRW3观察/调参配置；不连接硬件。"""
+from pathlib import Path
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--elf', type=Path, required=True, help='本次烧录所用AXF/ELF，必须显式指定')
+parser.add_argument('--gdb', type=Path, help='arm-none-eabi-gdb.exe路径')
+parser.add_argument('--output', type=Path, default=ROOT / '27_Enginero_Gimbal_观察_MemRW3.json')
+args = parser.parse_args()
+elf = args.elf.resolve()
+if not elf.is_file():
+    raise SystemExit(f'固件不存在：{elf}')
+gdb = str(args.gdb or shutil.which('arm-none-eabi-gdb') or
+          r'C:\ST\STM32CubeCLT_1.21.0\GNU-tools-for-STM32\bin\arm-none-eabi-gdb.exe')
+items = []
+curves = {}
+
+
+def add(group, name, label, curve=False):
+    """登记一个需要观察的标量。group指定中文分组，name为命名空间内字段路径，label为含义及单位；curve为true时同时登记曲线。不在此处猜测地址或类型。"""
+    name = 'my_engineer::' + name
+    items.append((group, name, label))
+    if curve:
+        curves[name] = label
+
+
+def fields(group, root, entries):
+    """批量登记同一对象下的标量字段。将root与entries中的相对字段名拼接后交给add，统一保留该组中文说明；只更新生成清单。"""
+    for field, label in entries:
+        add(group, root + '.' + field, label)
+
+
+fields('发射系统', 'systemShoot.info', [
+    ('commandValid', '0x00命令在有效期内0/1'), ('refereeValid', '0x02裁判包在有效期内0/1'),
+    ('enable', '有效开轮总使能0/1'), ('feedMode', '拨盘模式：停止0/单发1'),
+    ('fireAllowed', '裁判包有效且剩余热量、允许发数均正0/1'), ('ready', '0xFD准备完成0/1'),
+    ('online[0]', '左摩擦轮首帧已到且未超时0/1'), ('online[1]', '右摩擦轮首帧已到且未超时0/1'),
+    ('online[2]', '拨盘首帧已到且未超时0/1'), ('newSpeedSamples', '有效弹速变化事件累计次数'),
+    ('duplicateSpeedPackets', '与上一有效弹速相同的旧包累计次数'), ('invalidSpeedPackets', '无效弹速包累计次数'),
+    ('taskCycles', '发射1ms任务累计周期'), ('lastUpdateMs', '发射任务最近完成时刻ms'),
+    ('txErrors', 'CAN汇总电流帧提交失败累计次数'),
+    ('lastTxStatus', '最近CAN提交状态：复位0/成功1/错误2/忙3等'),
+    ('shot.sequence', '本地弹速变化序号U16，自然回绕'), ('shot.sample_ms', '最近新弹速接收时刻ms，旧值不续期')])
+add('摩擦轮曲线', 'systemShoot.info.wheelRpm[0]', '左摩擦轮归一化转速rpm', True)
+add('摩擦轮曲线', 'systemShoot.info.wheelRpm[1]', '右摩擦轮归一化转速rpm', True)
+add('摩擦轮曲线', 'shootFriction.speed.target_speed_rpm', '双轮当前目标转速幅值rpm', True)
+fields('摩擦轮状态', 'shootFriction', [
+    ('frictionState', '摩擦轮：停0/起转1/正常2/脉冲3/恢复4/故障5'),
+    ('stopReason', '停因：无0/失能1/失联3/离线4/轮堵6/参数9等'), ('ready', '双轮速度稳定且就绪0/1'),
+    ('frictionAttempts', '本次开轮摩擦轮解堵已尝试次数'), ('clearShotHistoryRequest', '写1清弹速统计和差速峰值，自动回0，不改变已学转速')])
+for field, label in [('currentLeft', '左摩擦轮输出电流原始码'), ('currentRight', '右摩擦轮输出电流原始码'),
+                     ('wheelSpeedDifferenceRpm', '归一化左减右即时轮速差rpm'),
+                     ('shotIntervalPeakDifferenceRpm', '相邻新测速间轮速差最大幅值rpm，保留正负号')]:
+    add('摩擦轮曲线', 'shootFriction.' + field, label, True)
+add('摩擦轮状态', 'shootFriction.shotIntervalDifferenceValid', '已形成完整测速间隔差速峰值0/1')
+for field, label in [('actual_m_s', '最近新测速弹速m/s'), ('target_m_s', '自适应目标弹速m/s'),
+                     ('statistics.variance_m2_s2', '最近100新样本弹速总体方差(m/s)²')]:
+    add('弹速统计', 'shootFriction.speed.' + field, label, True)
+fields('弹速统计', 'shootFriction.speed', [
+    ('statistics.count', '统计窗口有效样本数0~100'), ('statistics.mean_m_s', '窗口平均弹速m/s'),
+    ('statistics.range_m_s', '窗口最大减最小弹速m/s'), ('statistics.observed_min_m_s', '窗口实际最小弹速m/s'),
+    ('statistics.observed_max_m_s', '窗口实际最大弹速m/s'), ('statistics.min_m_s', '当前统计过滤下限m/s'),
+    ('statistics.max_m_s', '当前统计过滤上限m/s'), ('learning', '自适应当前允许学习0/1'),
+    ('adjusted_count', '弹速自适应调速累计次数'), ('feedback_valid', '新测速对自适应仍新鲜0/1'),
+    ('config_valid', '自适应参数有效0/1')])
+fields('拨盘状态', 'shootDial', [
+    ('dialState', '拨盘：未校准0/找基准1/回退2/就绪3/单发4/暂停5/堵转卸力6/校准失败7/参数故障8'),
+    ('stopReason', '停因：无0/失能1/失联3/离线4/拨盘堵7/参数9/裁判10'),
+    ('calibrated', '机械基准校准完成0/1'), ('calibrationOutput', '当前校准独立输出许可0/1'),
+    ('holdOutput', '当前采用位置保持0/1；堵转卸力时必须为0'),
+    ('calibrationRequest', '写1请求寻找基准并按输出轴角回退，自动回0；须有新鲜0x00和拨盘反馈'),
+    ('acceptedShots', '已接受单发命令累计次数'), ('completedShots', '拨盘单发到位累计次数，不代表真实出弹数'),
+    ('rejectedShots', '条件不足或忙时丢弃的发射请求周期数'), ('jamCount', '正常拨盘堵转卸力累计次数'),
+    ('trajectoryPhase', 'S曲线：空闲0/制动1/加速2~4/匀速5/减速6~8/完成9'),
+    ('trajectoryComplete', 'S曲线规划已结束0/1，不单独代表机械到位'), ('trajectoryDurationMs', '本次轨迹预计总时长ms')])
+for field, label in [('dialAngleDeg', '拨盘输出轴实际角度°'), ('targetAngleDeg', '拨盘输出轴目标角度°'),
+                     ('plannedAngleDeg', '拨盘输出轴S曲线规划角度°'), ('errorAngleDeg', '拨盘输出轴目标减实际误差°'),
+                     ('plannedSpeedRpm', '拨盘S曲线规划转子速度rpm'), ('measuredSpeedRpm', '拨盘实际转子速度rpm'),
+                     ('currentDial', '拨盘最终电流指令原始码')]:
+    add('拨盘曲线', 'shootDial.' + field, label, True)
+fields('单发延迟统计', 'shootDial', [
+    ('lastShotDelayMs', '单发命令到新弹速值接收的最近延迟ms，包含通信延迟'),
+    ('shotDelaySamples', '已匹配新弹速的单发累计数'), ('shotDelayTimeouts', '等待弹速超时或队列溢出的累计数'),
+    ('shotDelayValid', '已有有效延迟样本0/1'), ('shotDelayWaiting', '尚有等待测速的请求0/1'),
+    ('singleDelayStatistics.count', '最近100个延迟窗口的样本数'), ('singleDelayStatistics.meanMs', '窗口延迟均值ms'),
+    ('singleDelayStatistics.varianceMs2', '窗口延迟总体方差ms²'), ('singleDelayStatistics.minMs', '窗口最短延迟ms'),
+    ('singleDelayStatistics.maxMs', '窗口最长延迟ms'), ('singleDelayStatistics.rangeMs', '窗口延迟极差ms'),
+    ('clearDelayStatisticsRequest', '写1清延迟统计，自动回0，不取消机械动作')])
+
+# 配置字段直接读取源码的丰富注释，保持JSON与唯一配置入口含义一致。
+header = (ROOT / 'Applications/01_Configuration/Include/Shoot/conf_shoot.hpp').read_text(encoding='utf-8')
+for typ, member, group in [('SFrictionParam', 'friction', '摩擦轮调参'), ('SDialParam', 'dial', '拨盘输出轴角度及控制调参')]:
+    body = header.split('struct ' + typ + ' {', 1)[1].split('\n};', 1)[0]
+    for line in body.splitlines():
+        m = re.match(r'\s*(\w+)\s+(\w+)\s*(?:=|\{).*?;\s*///<\s*(.*)', line)
+        if not m:
+            continue
+        kind, field, label = m.groups()
+        if kind == 'SPidParam':
+            for sub, caption in [('kp', 'Kp比例'), ('ki', 'Ki积分'), ('kd', 'Kd微分'),
+                                 ('integralLimit', '误差积分限幅'), ('outputLimit', '控制输出限幅')]:
+                add(group + ' PID', f'shootConfig.{member}.{field}.{sub}', field + ' ' + caption + '；' + label)
+        else:
+            add(group, f'shootConfig.{member}.{field}', label)
+add('发射超时调参', 'shootConfig.motorTimeoutMs', '单台CAN反馈超时ms，未收到首帧始终离线')
+for field, label in [
+    ('enabled', '弹速自适应开关0/1，默认0；关闭仍统计'), ('step_up_rpm', '每新测速升速步长rpm'),
+    ('step_down_rpm', '每新测速降速步长rpm'), ('max_speed_rpm', '自适应目标上限rpm'),
+    ('margin_m_s', '限速预留余量m/s'), ('deadband_m_s', '目标弹速死区m/s'),
+    ('fallback_limit_m_s', '配置弹速上限m/s，当前串口无该字段'), ('feedback_timeout_ms', '新测速实时调速超时ms'),
+    ('settle_time_ms', '允许学习前稳定等待ms'), ('max_sample_age_ms', '测速统计最长样本年龄ms'),
+    ('statistics_min_m_s', '有效弹速下限m/s，零和负值始终排除'), ('statistics_max_m_s', '有效弹速上限m/s')]:
+    add('弹速自适应调参', 'shootConfig.adaptive.' + field, label)
+
+fields('钩爪状态', 'gripperModule.publishedInfo_', [
+    ('state', '钩爪：禁用0/等反馈1/归位2/等待3/寻找4/拉升5/故障6'),
+    ('fault', '钩爪故障：无0/命令超时1/反馈超时2/电机错3/使能超时4/CAN失败5'),
+    ('txErrors', '钩爪CAN提交失败累计次数')])
+for i, side in enumerate(['左', '右']):
+    for field, label in [('online', '反馈在线0/1'), ('hooked', '本轮挂住锁存0/1'), ('angleDeg', '实际电机角度°'),
+                         ('targetDeg', '平滑目标电机角度°'), ('speedRadS', '实际速度rad/s'),
+                         ('torqueNm', '实际扭矩N·m'), ('motorStatus', 'DM原始运行/故障码')]:
+        add('钩爪状态', f'gripperModule.publishedInfo_.{field}[{i}]', side + '钩爪' + label,
+            field in ['angleDeg', 'targetDeg'])
+gripper = (ROOT / 'Applications/01_Configuration/conf_gripper.cpp').read_text(encoding='utf-8')
+for field, label in re.findall(r'\bp\.(\w+(?:\[\d+\])?)\s*=.*?;\s*///<\s*([^\n]+)', gripper):
+    add('钩爪编译期配置（只读）', 'gripperConfig.' + field, label + '；const配置，修改源码重编译生效')
+
+fields('USART10接收命令', 'systemBoardLink.commands_', [
+    ('launcher.launcher_enable', '主板开轮使能0/1'), ('launcher.trigger_cmd', '主板触发电平0/1，上升沿单发'),
+    ('launcher.feed_mode', '主板拨盘模式停止0/单发1'), ('triggerEdges', '有效触发上升沿累计数'),
+    ('referee.remaining_heat', '主板剩余热量原值'), ('referee.cooling_rate', '主板冷却速率原值'),
+    ('referee.allowed_shoot_count', '主板允许发数原值'), ('referee.bullet_speed', '主板当前弹速原值m/s'),
+    ('link', '板间链路：初始0/离线1/在线2')])
+for i in range(4):
+    add('USART10接收命令', f'systemBoardLink.commands_.valid[{i}]', f'0x0{i}包有效0/1')
+    add('USART10接收命令', f'systemBoardLink.commands_.timestamp[{i}]', f'0x0{i}包最近解析时刻tick，当前1tick=1ms')
+for field, label in [('rxFrames', '系统接受帧数'), ('rxIgnored', '系统拒绝帧数'), ('txErrors', '反馈DMA提交错误数'),
+                     ('refereeEventsDropped', '裁判事件队列满时丢弃最旧事件数')]:
+    add('通信统计', 'systemBoardLink.statistics_.' + field, label)
+for field, label in [('rxDroppedBytes', '串口缓存溢出丢字节累计'), ('rxInvalidHeaders', '结构错误帧头累计'),
+                     ('uartRestarts', '串口错误恢复尝试累计'), ('txErrors', '空闲时DMA提交失败累计')]:
+    add('通信统计', 'boardCommunication.statistics_.' + field, label)
+for i, packet in enumerate(['FC云台', 'FD发射', 'FB钩爪', 'FE通用']):
+    for field, label in [('txDue', '逻辑应发送请求数'), ('txSubmitted', '成功提交数'), ('txBusyDropped', '遇忙跳过的旧采样数')]:
+        add('通信发送分频统计', f'systemBoardLink.statistics_.{field}[{i}]', packet + label)
+fields('0xFD实际反馈快照', 'systemBoardLink.feedback_.launcher', [
+    ('launcher_state', '发射反馈状态：锁定0/开启1/异常2，3保留'), ('ready_to_fire', '准备完成0/1'),
+    ('fric1_heartbeat', '左摩擦轮在线0/1'), ('fric2_heartbeat', '右摩擦轮在线0/1'),
+    ('feed_heartbeat', '拨盘在线0/1'), ('fault_code', '故障：正常0/堵转或内部故障1/离线或发送异常2')])
+for root, label in [('fricMotor_L', '左摩擦轮'), ('fricMotor_R', '右摩擦轮'), ('dialMotor', '拨盘'),
+                    ('gripperMotor_L', '左钩爪'), ('gripperMotor_R', '右钩爪'),
+                    ('gimbalMotor_Visualyaw', '图传Yaw（仅注册）'), ('gimbalMotor_Visualpitch', '图传Pitch（仅注册）'),
+                    ('gimbalMotor_Shootlyaw', '发射Yaw（仅注册）'), ('gimbalMotor_Shootlpitch', '发射Pitch（仅注册）')]:
+    add('已注册电机设备', root + '.motorStatus', label + '驱动状态：复位-1/离线0/停1/转2/堵3/错4')
+    add('已注册电机设备', root + '.deviceStatus', label + '设备注册状态：初始0/正常1/错误2等')
+
+# libc++与libstdc++成员布局按本目标选择，并通过GDB实际解析验证，不复制另一版地址。
+if elf.suffix.lower() == '.axf':
+    items = [(g, n.replace('._M_elems[', '.__elems_['), l) for g, n, l in items]
+commands = ['set pagination off', 'set print pretty off', 'set print elements 0',
+            'printf "APP_ENUM_SIGNED|%u\\n", ((my_engineer::EAppStatus)-1) < (my_engineer::EAppStatus)0']
+for i, (_, name, _) in enumerate(items):
+    commands.extend([f'printf "BEGIN|{i}\\n"', f'ptype {name}',
+                     f'printf "WATCH|{i}|%lu|%lu\\n", (unsigned long)&({name}), (unsigned long)sizeof({name})'])
+with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=elf.parent,
+                                 prefix='.memrw-', suffix='.gdb', delete=False) as f:
+    f.write('\n'.join(commands) + '\n')
+    command_file = Path(f.name)
+try:
+    result = subprocess.run([gdb, '-nx', '-batch', elf.name, '-x', command_file.name], cwd=elf.parent,
+                            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+finally:
+    command_file.unlink(missing_ok=True)
+rows = {}
+for index, description, addr, size in re.findall(r'BEGIN\|(\d+)\s+type = (.*?)\s+WATCH\|\d+\|(\d+)\|(\d+)', result.stdout, re.S):
+    rows[int(index)] = (int(addr), int(size), description.strip())
+if result.returncode or len(rows) != len(items):
+    raise SystemExit('固件符号/类型提取失败，不生成猜测地址：\n' + result.stdout + result.stderr)
+app_signed = 'APP_ENUM_SIGNED|1' in result.stdout
+
+
+def extend_type(description, size):
+    """把GDB ptype描述和sizeof映射为MemRW3标量类型。明确区分浮点、bool和枚举的底层有符号性；类型或大小不能确认时抛出异常，禁止生成猜测配置。"""
+    t = re.sub(r'\b(?:const|volatile)\b', '', description).strip()
+    if t.startswith('enum '):
+        base = re.search(r'(?<!:): (unsigned char|signed char|unsigned int|int|unsigned short|short)\s*\{', t)
+        if base:
+            t = base[1]
+        elif 'my_engineer::EAppStatus ' in t:
+            t = 'int' if app_signed else 'unsigned int'
+        else:
+            raise ValueError('未确认枚举底层有符号性：' + t)
+    if t == 'bool':
+        assert size == 1
+        return 'U8'
+    if t in ('float', 'double'):
+        assert size == (4 if t == 'float' else 8)
+        return 'Float' if t == 'float' else 'Double'
+    if re.fullmatch(r'(?:unsigned |signed )?(?:char|short(?: int)?|int|long(?: int)?|long long(?: int)?)', t):
+        return ('U' if t.startswith('unsigned') else 'I') + str(size * 8)
+    raise ValueError('非受支持标量，禁止猜测类型：' + t)
+
+
+old = json.loads(args.output.read_text(encoding='utf-8')) if args.output.exists() else {}
+old_plugins = {p['plugin_id']: p for p in old.get('plugins', [])}
+old_chart = old_plugins.get('chart', {}).get('payload', {})
+old_curves = {c['variable_name']: c for c in old_chart.get('legends', [])}
+old_nodes = {}
+
+
+def collect(nodes):
+    """递归收集已有观察表的标量节点。以source_name建立旧节点索引，便于重新生成时保留用户的中文标签、开关和刷新率；不读取目标板内存。"""
+    for node in nodes:
+        if node.get('variable'):
+            old_nodes[node['source_name']] = node
+        collect(node.get('children', []))
+
+
+collect(old_plugins.get('table', {}).get('payload', {}).get('roots', []))
+variables, groups, legends = [], {}, []
+palette = [(220, 45, 70, 255), (40, 125, 235, 255), (35, 150, 105, 255),
+           (148, 65, 195, 255), (235, 125, 20, 255), (0, 180, 180, 255)]
+for i, (group, name, label) in enumerate(items):
+    address, size, actual_type = rows[i]
+    kind = extend_type(actual_type, size)
+    if not (0x24000000 <= address < 0x24050000 or 0x08000000 <= address < 0x08100000):
+        raise SystemExit(f'地址不在本目标AXI RAM或Flash：{name} {address:#x}')
+    variables.append(dict(name=name, address=address, ext_type=kind, size=size))
+    prior = old_nodes.get(name, {})
+    variable = dict(variable_name=name, variable_address=address, variable_type=kind, variable_size=size,
+                    enabled=prior.get('variable', {}).get('enabled', True),
+                    refresh_hz=prior.get('variable', {}).get('refresh_hz', 2))
+    groups.setdefault(group, []).append(dict(label=prior.get('label', label), source_name=name,
+        source_address=address, expanded=prior.get('expanded', True), variable=variable, children=[]))
+    if name in curves:
+        curve = dict(old_curves.get(name, {}))
+        curve.update(variable_name=name, variable_address=address, variable_type=kind, variable_size=size)
+        curve.setdefault('curve_name', curves[name]); curve.setdefault('color', list(palette[len(legends) % len(palette)]))
+        curve.setdefault('visible', True); curve.setdefault('display_scale', 1.0)
+        legends.append(curve)
+roots = [dict(label=group, source_name='', source_address=0, expanded=True, variable=None, children=children)
+         for group, children in groups.items()]
+chart_payload = dict(old_chart, legends=legends)
+chart_payload.setdefault('show_sparse_points', False); chart_payload.setdefault('sparse_point_threshold', 200)
+table_payload = dict(old_plugins.get('table', {}).get('payload', {}), roots=roots)
+table_payload.setdefault('show_svd', False); table_payload.setdefault('svd_path', None); table_payload.setdefault('svd_registers', [])
+debug = old_plugins.get('debug', dict(plugin_id='debug', payload=dict(breakpoints=[], source_root_override=str(ROOT), start_mode='Attach')))
+config = dict(elf_path=str(elf), probe_chip='STM32H723VGTx', probe_protocol='SWD',
+              probe_speed_khz=old.get('probe_speed_khz', 5000), variables=variables,
+              plugins=[dict(plugin_id='chart', payload=chart_payload), dict(plugin_id='table', payload=table_payload), debug] +
+              [p for p in old.get('plugins', []) if p['plugin_id'] not in ('chart', 'table', 'debug')])
+args.output.write_text(json.dumps(config, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+print(f'MemRW3: {len(items)} scalars verified by AXF/ELF ptype/address/sizeof, {len(legends)} curves, 2Hz default table')
+print(args.output)

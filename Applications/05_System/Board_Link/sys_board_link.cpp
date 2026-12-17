@@ -5,6 +5,11 @@
 #include <cmath>
 namespace my_engineer {
 using namespace communication;
+/**
+ * @brief 绑定通信模块并设置业务有效期和发送策略。
+ * @details 检查超时、分频及相位，注册逐包和传输复位回调；不启动DMA，也不创建任务。
+ * @return 绑定成功返回APP_OK，配置无效、重复初始化或回调绑定失败返回APP_ERROR。
+ */
 EAppStatus CSystemBoardLink::Init(CCommunication &communication, const SSettings &settings) {
     if (communication_ || !settings.controlTimeout || !settings.refereeTimeout ||
         !settings.linkTimeout || !settings.gripperTimeout) return APP_ERROR;
@@ -17,6 +22,11 @@ EAppStatus CSystemBoardLink::Init(CCommunication &communication, const SSettings
     communication_ = &communication;
     return APP_OK;
 }
+/**
+ * @brief 建立接收时基并启动串口传输。
+ * @details 由最高优先级接收任务首次调用，now单位tick，用于启动后尚无有效包时的离线判断。
+ * @return 返回通信模块启动结果；尚未绑定通信对象时返回APP_ERROR。
+ */
 EAppStatus CSystemBoardLink::StartReceive(TickType_t now) {
     startedAt_ = now;
     return communication_ ? communication_->StartReceive() : APP_ERROR;
@@ -27,6 +37,11 @@ CSystemBoardLink::SCommands CSystemBoardLink::GetCommands() const {
     taskEXIT_CRITICAL();
     return copy;
 }
+/**
+ * @brief 取得当前汇总反馈快照。
+ * @details 在临界区内复制各业务反馈，避免发送任务读取到结构更新一半的数据。
+ * @return 当前反馈副本。
+ */
 CCommunication::SFeedback CSystemBoardLink::GetFeedback() const {
     taskENTER_CRITICAL();
     const auto copy = feedback_;
@@ -39,17 +54,48 @@ CSystemBoardLink::SStatistics CSystemBoardLink::GetStatistics() const {
     taskEXIT_CRITICAL();
     return copy;
 }
+/**
+ * @brief 整体替换汇总反馈快照。
+ * @details 在临界区内复制完整反馈对象；调用者应为单一汇总者，多个机构独立发布时使用各自的局部接口。
+ */
 void CSystemBoardLink::SetFeedback(const CCommunication::SFeedback &feedback) {
     taskENTER_CRITICAL();
     feedback_ = feedback;
     taskEXIT_CRITICAL();
 }
+/**
+ * @brief 按接收顺序取出一份待消费裁判包。
+ * @details 在临界区内复制并弹出固定队列头项；仅在返回true时写入event，由发射任务循环调用。
+ * @return 取得事件返回true，队列为空返回false。
+ */
+bool CSystemBoardLink::TakeRefereeEvent(SRefereeEvent &event) {
+    taskENTER_CRITICAL();
+    if (!refereeCount_) { taskEXIT_CRITICAL(); return false; }
+    event = refereeEvents_[refereeHead_];
+    refereeHead_ = (refereeHead_ + 1) % RefereeEventCapacity; --refereeCount_;
+    taskEXIT_CRITICAL(); return true;
+}
+/**
+ * @brief 发布发射机构的0xFD反馈快照。
+ * @details 仅在临界区内替换发射字段，保留云台、钩爪和链路反馈，供发送任务读取。
+ */
+void CSystemBoardLink::SetLauncherFeedback(const SLauncherFeedbackPack &feedback) {
+    taskENTER_CRITICAL(); feedback_.launcher = feedback; taskEXIT_CRITICAL();
+}
+/**
+ * @brief 发布钩爪的0xFB反馈快照。
+ * @details 仅在临界区内替换钩爪字段，不覆盖发射和云台的数据。
+ */
 void CSystemBoardLink::SetGripperFeedback(const SGripperFeedbackPack &feedback) {
     // 控制任务只替换自己的反馈字段，不覆盖云台和发射的快照。
     taskENTER_CRITICAL();
     feedback_.gripper = feedback;
     taskEXIT_CRITICAL();
 }
+/**
+ * @brief 处理通信模块交付的一份解码业务包。
+ * @details 在接收任务上下文更新命令、有效期与序号；逐包累计合法触发上升沿，裁判包另存入固定事件队列。
+ */
 void CSystemBoardLink::OnPacket_(const CCommunication::SReceivedPacket &packet, TickType_t now) {
     const uint8_t id = packet.packetID;
     if (id >= PKT_COUNT) { ++statistics_.rxIgnored; return; }
@@ -75,7 +121,15 @@ void CSystemBoardLink::OnPacket_(const CCommunication::SReceivedPacket &packet, 
         }
         commands_.gimbal = packet.gimbal;
         break;
-    case PKT_REFEREE_INFO: commands_.referee = packet.referee; break;
+    case PKT_REFEREE_INFO:
+        commands_.referee = packet.referee;
+        if (refereeCount_ == RefereeEventCapacity) {
+            refereeHead_ = (refereeHead_ + 1) % RefereeEventCapacity;
+            --refereeCount_; ++statistics_.refereeEventsDropped;
+        }
+        refereeEvents_[(refereeHead_ + refereeCount_) % RefereeEventCapacity] = {packet.referee, HAL_GetTick()};
+        ++refereeCount_;
+        break;
     case PKT_GRIPPER_CTRL: commands_.gripper = packet.gripper; break;
     default: break;
     }
@@ -87,15 +141,24 @@ void CSystemBoardLink::OnPacket_(const CCommunication::SReceivedPacket &packet, 
     taskEXIT_CRITICAL();
     ++statistics_.rxFrames;
 }
+/**
+ * @brief 响应串口错误或接收缓存溢出。
+ * @details 撤销旧命令和触发重臂条件，清空待消费裁判事件；linkOffline为true时同时将链路状态置离线。
+ */
 void CSystemBoardLink::OnTransportReset_(bool linkOffline) {
     // 传输层只报告缓存/串口事件，命令撤销及链路状态由系统决定。
     taskENTER_CRITICAL();
     for (auto &valid : commands_.valid) valid = false;
+    refereeHead_ = refereeCount_ = 0; // 传输复位丢弃尚未消费的旧采样。
     commands_.launcher = {}; commands_.gimbal.gimbal_enable = false;
     commands_.referee = {}; commands_.gripper = {}; triggerArmed_ = false;
     if (linkOffline) commands_.link = ELinkStatus::OFFLINE;
     taskEXIT_CRITICAL();
 }
+/**
+ * @brief 按各类包独立的时限撤销过期命令。
+ * @details now单位tick，采用无符号差值；控制过期时清使能和触发资格，整条链路无有效输入达到时限后标记离线。
+ */
 void CSystemBoardLink::UpdateTimeouts_(TickType_t now) {
     taskENTER_CRITICAL();
     for (size_t i = 0; i < PKT_COUNT; ++i) {
@@ -114,12 +177,20 @@ void CSystemBoardLink::UpdateTimeouts_(TickType_t now) {
     if (!commands_.valid[3]) commands_.gripper = {};
     taskEXIT_CRITICAL();
 }
+/**
+ * @brief 处理一个接收任务周期的缓存数据。
+ * @details 解析前后均更新各包有效期；逐包回调更新命令和事件，避免其它类型包为旧命令续期。
+ */
 void CSystemBoardLink::ReceiveOnce() {
     if (!communication_) return;
     UpdateTimeouts_(xTaskGetTickCount());
     communication_->ReceiveOnce();
     UpdateTimeouts_(xTaskGetTickCount());
 }
+/**
+ * @brief 按调度分频提交最新反馈。
+ * @details cycle为1ms周期序号；发送忙时只合并待发类型，空闲后取最新反馈重新编码，并统计请求、提交和遇忙次数。
+ */
 void CSystemBoardLink::TransmitOnce(uint32_t cycle) {
     if (!communication_) return;
     uint8_t due = 0;
