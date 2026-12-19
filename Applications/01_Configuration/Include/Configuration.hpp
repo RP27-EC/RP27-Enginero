@@ -5,7 +5,7 @@
 
 namespace my_engineer {
 
-// Interface and device IDs; hardware bindings are in conf_device.cpp.
+// Interface and device IDs; hardware binding parameters are in conf_device.hpp.
 enum class EInterfaceID {
     INF_NULL = -1,
     INF_UART5 = 0,
@@ -32,6 +32,7 @@ enum class EDeviceID {
     DEV_GIMBAL_MTR_SHOOTL_PITCH,  ///< 发射 Pitch DM4340P
     DEV_GRIPPER_MTR_L,           ///< 左夹爪 DM4340P
     DEV_GRIPPER_MTR_R,           ///< 右夹爪 DM4340P
+    DEV_ATOM_IMU,                ///< UART7外置ATOM姿态设备
     DEV_DIAL_MTR,                ///< 拨盘 M3508
 };
 

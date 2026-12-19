@@ -39,7 +39,7 @@ def fields(group, root, entries):
 fields('发射系统', 'systemShoot.info', [
     ('commandValid', '0x00命令在有效期内0/1'), ('refereeValid', '0x02裁判包在有效期内0/1'),
     ('enable', '有效开轮总使能0/1'), ('feedMode', '拨盘模式：停止0/单发1'),
-    ('fireAllowed', '裁判包有效且剩余热量、允许发数均正0/1'), ('ready', '0xFD准备完成0/1'),
+    ('fireAllowed', '裁判包有效、主板剩余热量严格大于config门槛且允许发数为正0/1'), ('ready', '0xFD准备完成0/1'),
     ('online[0]', '左摩擦轮首帧已到且未超时0/1'), ('online[1]', '右摩擦轮首帧已到且未超时0/1'),
     ('online[2]', '拨盘首帧已到且未超时0/1'), ('newSpeedSamples', '有效弹速变化事件累计次数'),
     ('duplicateSpeedPackets', '与上一有效弹速相同的旧包累计次数'), ('invalidSpeedPackets', '无效弹速包累计次数'),
@@ -77,11 +77,10 @@ fields('拨盘状态', 'shootDial', [
     ('calibrationRequest', '写1请求寻找基准并按输出轴角回退，自动回0；须有新鲜0x00和拨盘反馈'),
     ('acceptedShots', '已接受单发命令累计次数'), ('completedShots', '拨盘单发到位累计次数，不代表真实出弹数'),
     ('rejectedShots', '条件不足或忙时丢弃的发射请求周期数'), ('jamCount', '正常拨盘堵转卸力累计次数'),
-    ('trajectoryPhase', 'S曲线：空闲0/制动1/加速2~4/匀速5/减速6~8/完成9'),
-    ('trajectoryComplete', 'S曲线规划已结束0/1，不单独代表机械到位'), ('trajectoryDurationMs', '本次轨迹预计总时长ms')])
+])
 for field, label in [('dialAngleDeg', '拨盘输出轴实际角度°'), ('targetAngleDeg', '拨盘输出轴目标角度°'),
-                     ('plannedAngleDeg', '拨盘输出轴S曲线规划角度°'), ('errorAngleDeg', '拨盘输出轴目标减实际误差°'),
-                     ('plannedSpeedRpm', '拨盘S曲线规划转子速度rpm'), ('measuredSpeedRpm', '拨盘实际转子速度rpm'),
+                     ('errorAngleDeg', '拨盘输出轴目标减实际误差°'),
+                     ('dialSpeedTargetRpm', '拨盘直接双环PID转子速度目标rpm'), ('measuredSpeedRpm', '拨盘实际转子速度rpm'),
                      ('currentDial', '拨盘最终电流指令原始码')]:
     add('拨盘曲线', 'shootDial.' + field, label, True)
 fields('单发延迟统计', 'shootDial', [
@@ -92,6 +91,9 @@ fields('单发延迟统计', 'shootDial', [
     ('singleDelayStatistics.varianceMs2', '窗口延迟总体方差ms²'), ('singleDelayStatistics.minMs', '窗口最短延迟ms'),
     ('singleDelayStatistics.maxMs', '窗口最长延迟ms'), ('singleDelayStatistics.rangeMs', '窗口延迟极差ms'),
     ('clearDelayStatisticsRequest', '写1清延迟统计，自动回0，不取消机械动作')])
+
+fields('主板热量许可', 'systemShoot.info', [('remainingHeat','主板报告剩余热量原值'), ('coolingRate','主板冷却速率原值，仅观察，不本地补算'), ('allowedShootCount','主板允许发弹数'), ('heatAllowed','新鲜主板剩余热量严格大于config门槛0/1')])
+add('主板热量许可','shootConfig.heat.minimumRemainingHeat','接纳单发剩余热量门槛，严格大于；默认100，不本地预扣或估算')
 
 # 配置字段直接读取源码的丰富注释，保持JSON与唯一配置入口含义一致。
 header = (ROOT / 'Applications/01_Configuration/Include/Shoot/conf_shoot.hpp').read_text(encoding='utf-8')
@@ -128,7 +130,7 @@ for i, side in enumerate(['左', '右']):
                          ('torqueNm', '实际扭矩N·m'), ('motorStatus', 'DM原始运行/故障码')]:
         add('钩爪状态', f'gripperModule.publishedInfo_.{field}[{i}]', side + '钩爪' + label,
             field in ['angleDeg', 'targetDeg'])
-gripper = (ROOT / 'Applications/01_Configuration/conf_gripper.cpp').read_text(encoding='utf-8')
+gripper = (ROOT / 'Applications/01_Configuration/Include/Chassis/conf_gripper.hpp').read_text(encoding='utf-8')
 for field, label in re.findall(r'\bp\.(\w+(?:\[\d+\])?)\s*=.*?;\s*///<\s*([^\n]+)', gripper):
     add('钩爪编译期配置（只读）', 'gripperConfig.' + field, label + '；const配置，修改源码重编译生效')
 
@@ -156,10 +158,72 @@ fields('0xFD实际反馈快照', 'systemBoardLink.feedback_.launcher', [
     ('feed_heartbeat', '拨盘在线0/1'), ('fault_code', '故障：正常0/堵转或内部故障1/离线或发送异常2')])
 for root, label in [('fricMotor_L', '左摩擦轮'), ('fricMotor_R', '右摩擦轮'), ('dialMotor', '拨盘'),
                     ('gripperMotor_L', '左钩爪'), ('gripperMotor_R', '右钩爪'),
-                    ('gimbalMotor_Visualyaw', '图传Yaw（仅注册）'), ('gimbalMotor_Visualpitch', '图传Pitch（仅注册）'),
-                    ('gimbalMotor_Shootlyaw', '发射Yaw（仅注册）'), ('gimbalMotor_Shootlpitch', '发射Pitch（仅注册）')]:
+                    ('gimbalMotor_Visualyaw', '图传Yaw'), ('gimbalMotor_Visualpitch', '图传Pitch'),
+                    ('gimbalMotor_Shootlyaw', '发射Yaw'), ('gimbalMotor_Shootlpitch', '发射Pitch')]:
     add('已注册电机设备', root + '.motorStatus', label + '驱动状态：复位-1/离线0/停1/转2/堵3/错4')
     add('已注册电机设备', root + '.deviceStatus', label + '设备注册状态：初始0/正常1/错误2等')
+
+
+# 双云台及UART7观察：设备实测、估算和控制目标使用不同标签。
+fields('ATOM UART7', 'systemGimbal.info', [
+    ('commandValid','0x01云台控制包有效0/1'),('imuFresh','IMU最新不同源时间戳仍新鲜0/1'),
+    ('imuReady','IMU连续有效确认且启动静止结束0/1'),('imuAgeMs','IMU最近新采样本地年龄ms'),
+    ('sourceGeneration','IMU源时钟重启次数'),('cycles','双云台1ms累计周期'),('txErrors','云台CAN提交失败累计'),
+    ('modeEdges','0x01逐包检测模式边沿累计'),('enableEdges','0x01逐包检测使能边沿累计'),
+    ('lastPitchTx','2006 CAN提交结果：初始0/成功1/错误2/忙3等'),
+    ('canFault[0]','发射云台CAN输出故障锁存0/1，总使能新上升沿清除'),('canFault[1]','图传CAN输出故障锁存0/1，总使能新上升沿清除')])
+for i, label in enumerate(('发射Yaw','发射Pitch','图传Yaw')):
+    add('DM使能确认',f'systemGimbal.info.dmReady[{i}]',label+'已收到本轮使能后的新反馈确认0/1')
+    add('DM使能确认',f'systemGimbal.info.enableExpired[{i}]',label+'本轮使能确认超时0/1')
+fields('ATOM UART7', 'atomImu.feedback_', [
+    ('valid','已收到CRC与数值有效的新采样0/1'),('sourceUs','40位源采样时刻us'),('syncUs','40位同步时刻us'),
+    ('receivedMs','最近新采样本地接收时刻ms'),('sequence','不同源时间戳采样累计序号'),('generation','源时钟重启计数')])
+for f,label in [('frames','结构与数值有效帧累计'),('crcErrors','CRC8错误累计'),('invalidValues','无效浮点/四元数累计'),('duplicates','重复源时间戳累计'),('droppedBytes','缓存不足丢字节累计'),('uartRestarts','UART7恢复尝试累计')]:
+    add('ATOM接收统计','atomImu.statistics.'+f,label)
+for i in range(4):add('ATOM原始数据',f'atomImu.feedback_.quaternion[{i}]',f'原始单位四元数 {"wxyz"[i]}')
+for i,axis in enumerate('XYZ'):
+    add('ATOM原始数据',f'atomImu.feedback_.gyroRadS[{i}]',axis+'轴原始角速度rad/s')
+fields('双云台状态','gimbalModule.info',[
+    ('home','2006归位：未归位0/正向寻找1/回退2/就绪3/故障4'),('homed','2006位置基准有效0/1'),
+    ('visualSource','图传目标来源：主板机械目标0/IMU实际方向跟随1'),
+    ('shootActive','发射云台实际运行许可0/1'),('visualActive','图传云台实际运行许可0/1'),
+    ('shootGyroMode','发射实际生效模式：机械0/陀螺仪1'),('imuReady','机构收到IMU有效许可0/1'),
+    ('shootReason','发射停因：无0/失能1/命令2/离线3/驱动4/IMU5/归位6/参数7/静止等待8/CAN9'),
+    ('visualReason','图传停因：无0/失能1/命令2/离线3/驱动4/IMU5/归位6/参数7/静止等待8/CAN9'),
+    ('syncFault','IMU跟随误差持续超过阈值0/1；观察标志不联锁另一组'),
+    ('pitchZeroCounts','2006输出轴0°对应的转子累计计数，顶限位减73728'),
+    ('transitions','使能/模式/几何变化发生重新接管的周期数'),('sourceTransitions','图传目标来源切换累计'),
+    ('homeStarts','2006开始归位累计'),('homeFailures','2006归位故障累计')])
+add('双云台操作','gimbalModule.homeRequest','写1请求2006重新归位，须有效总使能；处理后回0')
+for i,label in enumerate(('发射Yaw','发射Pitch','图传Yaw','图传Pitch')):
+    add('四轴状态',f'gimbalModule.info.online[{i}]',label+'真实CAN反馈在线0/1')
+    add('四轴状态',f'gimbalModule.info.targetClamped[{i}]',label+'目标/向外速度被机械限位约束0/1')
+    for field,caption in [('angleDeg','实测机械输出轴角度°'),('speedDegS','实测机械输出轴速度°/s'),('targetDeg','控制目标角度°'),('plannedDeg','平滑内部目标角度°'),('plannedSpeedDegS','平滑内部目标速度°/s'),('output','电机轴扭矩N·m' if i<3 else '电流原始码')]:
+        add('云台曲线',f'gimbalModule.info.{field}[{i}]',label+caption,field in ('angleDeg','targetDeg','output'))
+    for field,caption in [('direction','反馈/输出方向±1'),('gearRatio','减速比：直驱1，RM2006为36'),('zeroMotorDeg','DM反馈轴机械零位°，2006使用归位零点'),('minDeg','机械输出轴下限°'),('maxDeg','机械输出轴上限°'),('maxSpeedDegS','输出轴速度限幅°/s'),('maxAccelerationDegSS','输出轴目标加速度限幅°/s²'),('outputLimit','扭矩限幅N·m' if i<3 else '电流原始码限幅'),('outputSlewPerS','输出变化率，失能直接0')]:
+        add('云台四轴调参',f'gimbalConfig.axis[{i}].{field}',label+caption)
+    for loop in ('positionPid','speedPid'):
+        for field,caption in [('kp','Kp'),('ki','Ki'),('kd','Kd'),('integralLimit','误差积分限幅'),('outputLimit','环输出限幅')]:
+            add('云台PID调参',f'gimbalConfig.axis[{i}].{loop}.{field}',label+' '+loop+' '+caption)
+for i,label in enumerate(('Yaw','Pitch')):
+    add('IMU与图传同步',f'gimbalModule.info.imuAngleDeg[{i}]','发射IMU修正后'+label+'姿态°',True)
+    add('IMU与图传同步',f'gimbalModule.info.imuRateDegS[{i}]','发射IMU光轴'+label+'变化率°/s')
+    add('IMU与图传同步',f'gimbalModule.info.visualEstimatedDeg[{i}]','图传'+label+'估算姿态°，非独立IMU实测',True)
+    add('IMU与图传同步',f'gimbalModule.info.syncErrorDeg[{i}]','发射减图传估算'+label+'方向误差°',True)
+for i,axis in enumerate(('X','Y','Z')):
+    add('云台安装与零位',f'gimbalConfig.imuAxisMap[{i}]',f'IMU安装基准{axis}取原始轴：±1=X/±2=Y/±3=Z，须为右手系')
+for field,caption in [('imuMountDeg','IMU相对发射机构安装'),('imuZeroDeg','用户姿态零位'),('visualBaseDeg','图传相对公共基座安装')]:
+    for i,axis in enumerate(('Yaw','Pitch','Roll')):add('云台安装与零位',f'gimbalConfig.{field}[{i}]',caption+axis+'°')
+gimbal_header=(ROOT/'Applications/01_Configuration/Include/Gimbal/conf_gimbal.hpp').read_text(encoding='utf-8')
+body=gimbal_header.split('    float imuMountDeg',1)[1]
+for line in body.splitlines():
+    m=re.match(r'\s*(?:float|uint32_t)\s+(\w+)\s*=.*?;\s*///<\s*(.*)',line)
+    if m:add('云台归位与时效调参','gimbalConfig.'+m[1],m[2])
+fields('0xFC实际反馈','systemBoardLink.feedback_.gimbal',[
+    ('yaw_online','发射Yaw在线0/1'),('pitch_online','发射Pitch在线0/1'),('gimbal_motor_online','图传两电机均在线0/1'),
+    ('gimbal_enable_status','至少一套云台实际运行0/1'),('ctrl_mode_status','发射实际生效模式：机械0/陀螺仪1'),
+    ('yaw_rad','发射实际Yaw rad，须结合在线/模式/使能判断有效'),('pitch_rad','发射实际Pitch rad，须结合在线/模式/使能判断有效')])
+
 
 # libc++与libstdc++成员布局按本目标选择，并通过GDB实际解析验证，不复制另一版地址。
 if elf.suffix.lower() == '.axf':
@@ -237,7 +301,12 @@ for i, (group, name, label) in enumerate(items):
     variable = dict(variable_name=name, variable_address=address, variable_type=kind, variable_size=size,
                     enabled=prior.get('variable', {}).get('enabled', True),
                     refresh_hz=prior.get('variable', {}).get('refresh_hz', 2))
-    groups.setdefault(group, []).append(dict(label=prior.get('label', label), source_name=name,
+    selected_label = prior.get('label', label)
+    if name == 'my_engineer::systemShoot.info.fireAllowed' and selected_label == '裁判包有效且剩余热量、允许发数均正0/1':
+        selected_label = label
+    if ('（仅注册）' in selected_label and name.startswith('my_engineer::gimbalMotor_')) or '参考' in selected_label or name == 'my_engineer::shootConfig.friction.maxAttempts' or re.fullmatch(r'my_engineer::gimbalConfig\.axis\[[0-3]\]\.gearRatio', name):
+        selected_label = label
+    groups.setdefault(group, []).append(dict(label=selected_label, source_name=name,
         source_address=address, expanded=prior.get('expanded', True), variable=variable, children=[]))
     if name in curves:
         curve = dict(old_curves.get(name, {}))

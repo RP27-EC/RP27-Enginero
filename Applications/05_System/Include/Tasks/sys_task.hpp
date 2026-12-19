@@ -25,6 +25,8 @@ void StartGripperTask(void *argument);
  * @details argument未使用；先建立零输出和触发基准，再调用systemShoot.Update，使用绝对周期等待，超期时重建时基。函数不返回。
  */
 void StartShootTask(void *argument);
+/** @brief UART7 IMU解析与双云台1ms任务，优先级29；单次启动DMA，循环不返回。 */
+void StartGimbalTask(void *argument);
 /**
  * @brief 等待任务的下一个绝对周期。
  * @details wake为上次唤醒基准，period单位tick；若已错过本周期则额外等待一个周期并重建基准，避免高优先级任务连续补跑。

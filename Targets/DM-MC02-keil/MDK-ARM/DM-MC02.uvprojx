@@ -1,7 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" noNamespaceSchemaLocation="project_projx.xsd">
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="project_projx.xsd">
+
   <SchemaVersion>2.1</SchemaVersion>
+
   <Header>### uVision Project, (C) Keil Software</Header>
+
   <Targets>
     <Target>
       <TargetName>DM-MC02</TargetName>
@@ -16,28 +19,28 @@
           <PackID>Keil.STM32H7xx_DFP.3.1.1</PackID>
           <PackURL>https://www.keil.com/pack/</PackURL>
           <Cpu>IRAM(0x24000000-0x2404FFFF) IRAM2(0x20000000-0x2001FFFF) IROM(0x08000000-0x080FFFFF) CLOCK(550000000) FPU3(DFPU) CPUTYPE("Cortex-M7") ELITTLE</Cpu>
-          <FlashUtilSpec />
-          <StartupFile />
-          <FlashDriverDll />
+          <FlashUtilSpec></FlashUtilSpec>
+          <StartupFile></StartupFile>
+          <FlashDriverDll></FlashDriverDll>
           <DeviceId>0</DeviceId>
-          <RegisterFile />
-          <MemoryEnv />
-          <Cmp />
-          <Asm />
-          <Linker />
-          <OHString />
-          <InfinionOptionDll />
-          <SLE66CMisc />
-          <SLE66AMisc />
-          <SLE66LinkerMisc />
+          <RegisterFile></RegisterFile>
+          <MemoryEnv></MemoryEnv>
+          <Cmp></Cmp>
+          <Asm></Asm>
+          <Linker></Linker>
+          <OHString></OHString>
+          <InfinionOptionDll></InfinionOptionDll>
+          <SLE66CMisc></SLE66CMisc>
+          <SLE66AMisc></SLE66AMisc>
+          <SLE66LinkerMisc></SLE66LinkerMisc>
           <SFDFile>..\..\..\Utilities\SVD\STM32H723.svd</SFDFile>
           <bCustSvd>1</bCustSvd>
           <UseEnv>0</UseEnv>
-          <BinPath />
-          <IncludePath />
-          <LibPath />
-          <RegisterFilePath />
-          <DBRegisterFilePath />
+          <BinPath></BinPath>
+          <IncludePath></IncludePath>
+          <LibPath></LibPath>
+          <RegisterFilePath></RegisterFilePath>
+          <DBRegisterFilePath></DBRegisterFilePath>
           <TargetStatus>
             <Error>0</Error>
             <ExitCodeStop>0</ExitCodeStop>
@@ -59,8 +62,8 @@
           <BeforeCompile>
             <RunUserProg1>0</RunUserProg1>
             <RunUserProg2>0</RunUserProg2>
-            <UserProg1Name />
-            <UserProg2Name />
+            <UserProg1Name></UserProg1Name>
+            <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
             <UserProg2Dos16Mode>0</UserProg2Dos16Mode>
             <nStopU1X>0</nStopU1X>
@@ -69,8 +72,8 @@
           <BeforeMake>
             <RunUserProg1>0</RunUserProg1>
             <RunUserProg2>0</RunUserProg2>
-            <UserProg1Name />
-            <UserProg2Name />
+            <UserProg1Name></UserProg1Name>
+            <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
             <UserProg2Dos16Mode>0</UserProg2Dos16Mode>
             <nStopB1X>0</nStopB1X>
@@ -87,7 +90,7 @@
             <nStopA2X>0</nStopA2X>
           </AfterMake>
           <SelectedForBatchBuild>1</SelectedForBatchBuild>
-          <SVCSIdString />
+          <SVCSIdString></SVCSIdString>
         </TargetCommonOption>
         <CommonProperty>
           <UseCPPCompiler>0</UseCPPCompiler>
@@ -101,8 +104,8 @@
           <AssembleAssemblyFile>0</AssembleAssemblyFile>
           <PublicsOnly>0</PublicsOnly>
           <StopOnExitCode>3</StopOnExitCode>
-          <CustomArgument />
-          <IncludeLibraryModules />
+          <CustomArgument></CustomArgument>
+          <IncludeLibraryModules></IncludeLibraryModules>
           <ComprImg>0</ComprImg>
         </CommonProperty>
         <DllOption>
@@ -136,10 +139,10 @@
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
           <Flash3>"" ()</Flash3>
-          <Flash4 />
-          <pFcarmOut />
-          <pFcarmGrp />
-          <pFcArmRoot />
+          <Flash4></Flash4>
+          <pFcarmOut></pFcarmOut>
+          <pFcarmGrp></pFcarmGrp>
+          <pFcArmRoot></pFcArmRoot>
           <FcArmLst>0</FcArmLst>
         </Utilities>
         <TargetArmAds>
@@ -172,7 +175,7 @@
             <RvctClst>0</RvctClst>
             <GenPPlst>0</GenPPlst>
             <AdsCpuType>"Cortex-M7"</AdsCpuType>
-            <RvctDeviceName />
+            <RvctDeviceName></RvctDeviceName>
             <mOS>0</mOS>
             <uocRom>0</uocRom>
             <uocRam>0</uocRam>
@@ -304,7 +307,7 @@
                 <Size>0x20000</Size>
               </OCR_RVCT10>
             </OnChipMemories>
-            <RvctStartVector />
+            <RvctStartVector></RvctStartVector>
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
@@ -332,7 +335,7 @@
             <VariousControls>
               <MiscControls>-std=c11 -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
               <Define>USE_HAL_DRIVER,STM32H723xx,DISABLEFLOAT16,USE_PWR_LDO_SUPPLY</Define>
-              <Undefine />
+              <Undefine></Undefine>
               <IncludePath>..\BSP;../Core/Inc;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc;../../../Applications/00_Algorithm/Include;../../../Applications/01_Configuration/Include;../../../Applications/02_Interface/Include;../../../Applications/03_Device/Include;../../../Applications/04_Module/Include;../../../Applications/05_System/Include;../../../Drivers/CMSIS/Include;../../../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../../../Drivers/CMSIS/DSP/Include;../../../Drivers/CMSIS/DSP/PrivateInclude;../../../Drivers/stm32h7xx-hal-driver/Inc;../../../Drivers/stm32h7xx-hal-driver/Inc/Legacy;../../../Drivers/BMI08x_SensorAPI;../../../Middlewares/FreeRTOS-Kernel/include;../../../Middlewares/FreeRTOS-Kernel/portable/GCC/ARM_CM7/r0p1;../../../Middlewares/SEGGER_RTT</IncludePath>
             </VariousControls>
           </Cads>
@@ -348,9 +351,9 @@
             <useXO>0</useXO>
             <uClangAs>0</uClangAs>
             <VariousControls>
-              <MiscControls />
-              <Define />
-              <Undefine />
+              <MiscControls></MiscControls>
+              <Define></Define>
+              <Undefine></Undefine>
               <IncludePath>../Drivers/CMSIS/Include</IncludePath>
             </VariousControls>
           </Aads>
@@ -361,15 +364,15 @@
             <noStLib>0</noStLib>
             <RepFail>1</RepFail>
             <useFile>1</useFile>
-            <TextAddressRange />
-            <DataAddressRange />
-            <pXoBase />
+            <TextAddressRange></TextAddressRange>
+            <DataAddressRange></DataAddressRange>
+            <pXoBase></pXoBase>
             <ScatterFile>.\firmware.sct</ScatterFile>
-            <IncludeLibs />
-            <IncludeLibsPath />
+            <IncludeLibs></IncludeLibs>
+            <IncludeLibsPath></IncludeLibsPath>
             <Misc>--map --symbols --info=sizes</Misc>
-            <LinkerInputFile />
-            <DisabledWarnings />
+            <LinkerInputFile></LinkerInputFile>
+            <DisabledWarnings></DisabledWarnings>
           </LDads>
         </TargetArmAds>
       </TargetOption>
@@ -404,8 +407,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -434,9 +437,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -459,8 +462,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -489,9 +492,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -507,7 +510,6 @@
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\01_Configuration\Include\conf_device.hpp</FilePath>
             </File>
-
             <File>
               <FileName>conf_communication.cpp</FileName>
               <FileType>8</FileType>
@@ -525,8 +527,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -555,22 +557,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>conf_communication.hpp</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\01_Configuration\Include\Communication\conf_communication.hpp</FilePath>
-
             </File>
-
             <File>
               <FileName>conf_gripper.cpp</FileName>
               <FileType>8</FileType>
@@ -588,8 +587,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -618,21 +617,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>conf_gripper.hpp</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\01_Configuration\Include\Chassis\conf_gripper.hpp</FilePath>
             </File>
-
             <File>
               <FileName>conf_system.cpp</FileName>
               <FileType>8</FileType>
@@ -650,8 +647,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -680,21 +677,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>conf_system.hpp</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\01_Configuration\Include\System\conf_system.hpp</FilePath>
             </File>
-
             <File>
               <FileName>conf_process.cpp</FileName>
               <FileType>8</FileType>
@@ -712,8 +707,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -742,15 +737,14 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>conf_process.hpp</FileName>
               <FileType>5</FileType>
@@ -778,8 +772,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -808,21 +802,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>sys_board_link.hpp</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\05_System\Include\Board_Link\sys_board_link.hpp</FilePath>
             </File>
-
             <File>
               <FileName>sys_gripper.cpp</FileName>
               <FileType>8</FileType>
@@ -840,8 +832,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -870,15 +862,14 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>sys_gripper.hpp</FileName>
               <FileType>5</FileType>
@@ -909,8 +900,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -939,27 +930,23 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>mod_communication.hpp</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\04_Module\Include\Communication\mod_communication.hpp</FilePath>
-
             </File>
-
             <File>
               <FileName>communication_protocol.hpp</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\Applications\04_Module\Include\Communication\communication_protocol.hpp</FilePath>
-
             </File>
           </Files>
         </Group>
@@ -986,8 +973,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1016,15 +1003,14 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>mod_gripper.hpp</FileName>
               <FileType>5</FileType>
@@ -1058,8 +1044,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1088,9 +1074,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1113,8 +1099,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1143,9 +1129,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1168,8 +1154,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1198,9 +1184,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1223,8 +1209,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1253,9 +1239,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1278,8 +1264,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1308,9 +1294,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1333,8 +1319,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1363,9 +1349,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1388,8 +1374,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1418,9 +1404,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1443,8 +1429,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1473,9 +1459,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1498,8 +1484,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1528,9 +1514,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1553,8 +1539,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1583,9 +1569,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1608,8 +1594,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1638,9 +1624,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1663,8 +1649,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1693,9 +1679,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1728,8 +1714,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1758,9 +1744,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1783,8 +1769,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1813,9 +1799,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1838,8 +1824,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1868,9 +1854,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1898,8 +1884,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1928,9 +1914,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -1953,8 +1939,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -1983,9 +1969,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2008,8 +1994,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2038,9 +2024,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2063,8 +2049,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2093,9 +2079,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2118,8 +2104,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2148,9 +2134,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2173,8 +2159,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2203,9 +2189,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2228,8 +2214,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2258,9 +2244,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2283,8 +2269,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2313,9 +2299,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2338,8 +2324,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2368,9 +2354,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2393,8 +2379,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2423,9 +2409,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2448,8 +2434,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2478,9 +2464,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2503,8 +2489,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2533,9 +2519,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2558,8 +2544,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2588,9 +2574,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2613,8 +2599,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2643,9 +2629,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2668,8 +2654,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2698,9 +2684,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2723,8 +2709,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2753,9 +2739,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2778,8 +2764,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2808,9 +2794,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2838,8 +2824,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2868,9 +2854,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2893,8 +2879,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2923,9 +2909,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -2948,8 +2934,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -2978,9 +2964,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3003,8 +2989,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3033,9 +3019,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3058,8 +3044,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3088,9 +3074,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3258,8 +3244,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3288,9 +3274,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3313,8 +3299,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3343,9 +3329,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3368,8 +3354,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3398,9 +3384,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3423,8 +3409,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3453,9 +3439,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3478,8 +3464,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3508,9 +3494,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3533,8 +3519,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3563,9 +3549,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3588,8 +3574,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3618,9 +3604,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3643,8 +3629,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3673,9 +3659,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3698,8 +3684,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3728,9 +3714,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3753,8 +3739,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3783,9 +3769,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3808,8 +3794,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3838,9 +3824,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3863,8 +3849,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3893,9 +3879,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3918,8 +3904,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -3948,9 +3934,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -3973,8 +3959,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4003,9 +3989,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4028,8 +4014,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4058,9 +4044,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4083,8 +4069,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4113,9 +4099,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4138,8 +4124,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4168,9 +4154,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4193,8 +4179,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4223,9 +4209,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4248,8 +4234,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4278,9 +4264,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4303,8 +4289,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4333,9 +4319,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4358,8 +4344,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4388,9 +4374,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4413,8 +4399,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4443,9 +4429,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4468,8 +4454,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4498,9 +4484,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4523,8 +4509,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4553,9 +4539,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4578,8 +4564,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4608,9 +4594,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4633,8 +4619,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4663,9 +4649,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4688,8 +4674,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4718,9 +4704,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4743,8 +4729,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4773,9 +4759,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4798,8 +4784,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4828,9 +4814,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c11 -DARM_MATH_LOOPUNROLL -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -4863,8 +4849,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -4893,9 +4879,9 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
@@ -5543,6 +5529,8 @@
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
                   <PublicsOnly>2</PublicsOnly>
                   <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -5561,7 +5549,6 @@
                     <uThumb>2</uThumb>
                     <uSurpInc>2</uSurpInc>
                     <uC99>2</uC99>
-                    <uGnu>2</uGnu>
                     <useXO>2</useXO>
                     <v6Lang>0</v6Lang>
                     <v6LangP>0</v6LangP>
@@ -5570,19 +5557,13 @@
                     <v6Lto>2</v6Lto>
                     <v6WtE>2</v6WtE>
                     <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
                   </Cads>
-                  <Aads>
-                    <interw>2</interw>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <thumb>2</thumb>
-                    <SplitLS>2</SplitLS>
-                    <SwStkChk>2</SwStkChk>
-                    <NoWarn>2</NoWarn>
-                    <uSurpInc>2</uSurpInc>
-                    <useXO>2</useXO>
-                    <ClangAsOpt>1</ClangAsOpt>
-                  </Aads>
                 </FileArmAds>
               </FileOption>
             </File>
@@ -5603,6 +5584,8 @@
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
                   <PublicsOnly>2</PublicsOnly>
                   <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -5621,7 +5604,6 @@
                     <uThumb>2</uThumb>
                     <uSurpInc>2</uSurpInc>
                     <uC99>2</uC99>
-                    <uGnu>2</uGnu>
                     <useXO>2</useXO>
                     <v6Lang>0</v6Lang>
                     <v6LangP>0</v6LangP>
@@ -5630,19 +5612,13 @@
                     <v6Lto>2</v6Lto>
                     <v6WtE>2</v6WtE>
                     <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
                   </Cads>
-                  <Aads>
-                    <interw>2</interw>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <thumb>2</thumb>
-                    <SplitLS>2</SplitLS>
-                    <SwStkChk>2</SwStkChk>
-                    <NoWarn>2</NoWarn>
-                    <uSurpInc>2</uSurpInc>
-                    <useXO>2</useXO>
-                    <ClangAsOpt>1</ClangAsOpt>
-                  </Aads>
                 </FileArmAds>
               </FileOption>
             </File>
@@ -5663,6 +5639,8 @@
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
                   <PublicsOnly>2</PublicsOnly>
                   <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -5681,7 +5659,6 @@
                     <uThumb>2</uThumb>
                     <uSurpInc>2</uSurpInc>
                     <uC99>2</uC99>
-                    <uGnu>2</uGnu>
                     <useXO>2</useXO>
                     <v6Lang>0</v6Lang>
                     <v6LangP>0</v6LangP>
@@ -5690,19 +5667,13 @@
                     <v6Lto>2</v6Lto>
                     <v6WtE>2</v6WtE>
                     <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
                   </Cads>
-                  <Aads>
-                    <interw>2</interw>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <thumb>2</thumb>
-                    <SplitLS>2</SplitLS>
-                    <SwStkChk>2</SwStkChk>
-                    <NoWarn>2</NoWarn>
-                    <uSurpInc>2</uSurpInc>
-                    <useXO>2</useXO>
-                    <ClangAsOpt>1</ClangAsOpt>
-                  </Aads>
                 </FileArmAds>
               </FileOption>
             </File>
@@ -5773,6 +5744,8 @@
               <AssembleAssemblyFile>2</AssembleAssemblyFile>
               <PublicsOnly>2</PublicsOnly>
               <StopOnExitCode>11</StopOnExitCode>
+              <CustomArgument></CustomArgument>
+              <IncludeLibraryModules></IncludeLibraryModules>
               <ComprImg>1</ComprImg>
             </CommonProperty>
             <GroupArmAds>
@@ -5791,7 +5764,6 @@
                 <uThumb>2</uThumb>
                 <uSurpInc>2</uSurpInc>
                 <uC99>2</uC99>
-                <uGnu>2</uGnu>
                 <useXO>2</useXO>
                 <v6Lang>0</v6Lang>
                 <v6LangP>0</v6LangP>
@@ -5800,6 +5772,12 @@
                 <v6Lto>2</v6Lto>
                 <v6WtE>2</v6WtE>
                 <v6Rtti>2</v6Rtti>
+                <VariousControls>
+                  <MiscControls></MiscControls>
+                  <Define></Define>
+                  <Undefine></Undefine>
+                  <IncludePath></IncludePath>
+                </VariousControls>
               </Cads>
               <Aads>
                 <interw>2</interw>
@@ -5811,69 +5789,16 @@
                 <NoWarn>2</NoWarn>
                 <uSurpInc>2</uSurpInc>
                 <useXO>2</useXO>
-                <ClangAsOpt>1</ClangAsOpt>
+                <uClangAs>2</uClangAs>
+                <VariousControls>
+                  <MiscControls></MiscControls>
+                  <Define></Define>
+                  <Undefine></Undefine>
+                  <IncludePath></IncludePath>
+                </VariousControls>
               </Aads>
             </GroupArmAds>
           </GroupOption>
-          <Files>
-            <File>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <uGnu>2</uGnu>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                  </Cads>
-                  <Aads>
-                    <interw>2</interw>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <thumb>2</thumb>
-                    <SplitLS>2</SplitLS>
-                    <SwStkChk>2</SwStkChk>
-                    <NoWarn>2</NoWarn>
-                    <uSurpInc>2</uSurpInc>
-                    <useXO>2</useXO>
-                    <ClangAsOpt>1</ClangAsOpt>
-                  </Aads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-          </Files>
         </Group>
         <Group>
           <GroupName>Application/System/Tasks</GroupName>
@@ -5895,8 +5820,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -5925,15 +5850,14 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>task_communication_tx.cpp</FileName>
               <FileType>8</FileType>
@@ -5951,8 +5875,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -5981,15 +5905,14 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>task_gripper.cpp</FileName>
               <FileType>8</FileType>
@@ -6007,8 +5930,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6037,15 +5960,14 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
-
             <File>
               <FileName>sys_task.hpp</FileName>
               <FileType>5</FileType>
@@ -6354,12 +6276,265 @@
                 </FileArmAds>
               </FileOption>
             </File><File><FileName>algo_shoot_speed.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_shoot_speed.hpp</FilePath></File></Files></Group>
+      <Group><GroupName>Application/Gimbal</GroupName><Files><File><FileName>conf_gimbal.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\01_Configuration\Include\Gimbal\conf_gimbal.hpp</FilePath></File><File><FileName>dev_atom_imu.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\03_Device\Include\imu\dev_atom_imu.hpp</FilePath></File><File><FileName>dev_atom_imu.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\03_Device\IMU\dev_atom_imu.cpp</FilePath><FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument />
+                  <IncludeLibraryModules />
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
+                      <Define />
+                      <Undefine />
+                      <IncludePath />
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File><File><FileName>mod_gimbal.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\04_Module\Include\Gimbal\mod_gimbal.hpp</FilePath></File><File><FileName>mod_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\04_Module\Gimbal\mod_gimbal.cpp</FilePath><FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument />
+                  <IncludeLibraryModules />
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
+                      <Define />
+                      <Undefine />
+                      <IncludePath />
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File><File><FileName>conf_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\01_Configuration\conf_gimbal.cpp</FilePath><FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument />
+                  <IncludeLibraryModules />
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
+                      <Define />
+                      <Undefine />
+                      <IncludePath />
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File><File><FileName>sys_gimbal.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\05_System\Include\Core\sys_gimbal.hpp</FilePath></File><File><FileName>sys_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\05_System\Core\sys_gimbal.cpp</FilePath><FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument />
+                  <IncludeLibraryModules />
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
+                      <Define />
+                      <Undefine />
+                      <IncludePath />
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File><File><FileName>task_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\05_System\Tasks\task_gimbal.cpp</FilePath><FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument />
+                  <IncludeLibraryModules />
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
+                      <Define />
+                      <Undefine />
+                      <IncludePath />
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File></Files></Group>
       </Groups>
     </Target>
   </Targets>
+
   <RTE>
-    <apis />
-    <components />
-    <files />
+    <apis/>
+    <components/>
+    <files/>
   </RTE>
+
 </Project>

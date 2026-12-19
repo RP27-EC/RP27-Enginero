@@ -1,6 +1,6 @@
 /**
  * @file mod_shoot.cpp
- * @brief 摩擦轮PID、差速、弹速自适应统计和拨盘S曲线计算。
+ * @brief 摩擦轮PID、差速、弹速自适应统计和拨盘直接双环PID位控。
  * @details 协议解析在Communication，命令/反馈协调在System，本文件只计算机构状态与电流。
  */
 #include "Shoot/mod_shoot.hpp"
@@ -95,13 +95,14 @@ void CModFriction::Process(bool enabled, bool feedbackOnline, float leftRpm, flo
     UpdateShotDifference(shot, enabled && feedbackOnline && frictionState != EFrictionState::FAULT);
     ready = false;
     if (!enabled) { Stop(); stopReason = EShootStopReason::DISABLED; return; }
-    if (!ValidShootParam(param_)) {
+    if (!ValidFrictionParam(param_)) {
         Stop(); frictionState = EFrictionState::FAULT;
         stopReason = EShootStopReason::PARAMETER_ERROR;
         return;
     }
     if (!feedbackOnline) {
-        Stop(); frictionState = EFrictionState::FAULT;
+        // 总使能仍保留为上层命令；掉线只撤销本周期输出，不锁死下一次在线恢复。
+        Stop();
         stopReason = EShootStopReason::MOTOR_OFFLINE;
         return;
     }
@@ -115,8 +116,11 @@ void CModFriction::Process(bool enabled, bool feedbackOnline, float leftRpm, flo
         differenceFiltered_ = 0;
         break;
     case EFrictionState::FAULT:
-        currentLeft = currentRight = 0;
-        return;
+        // 配置或反馈恢复后，只要有效开轮命令仍在，重新起转，无需关闭再开启总使能。
+        frictionState = EFrictionState::SPINUP;
+        frictionStart_ = stateMs_ = now;
+        ResetFrictionPid();
+        break;
     default: break;
     }
     const bool learn = frictionState == EFrictionState::NORMAL && stable_; // 仅摩擦轮正常且已开始就绪稳定计时时允许弹速自适应学习。
@@ -146,7 +150,7 @@ void CModFriction::ResetFrictionPid() {
 
 /**
  * @brief 检测双摩擦轮是否持续低速且大电流。
- * @details left/right为方向归一化rpm，电流采用反馈原始码；任一侧连续达到门槛就启动解堵脉冲，次数耗尽则进入FAULT。
+ * @details left/right为方向归一化rpm，电流采用反馈原始码；任一侧连续达到门槛就启动解堵脉冲，脉冲次数耗尽后继续限流速度闭环。
  * @param now 本周期单调时刻，HAL毫秒节拍，允许uint32回绕。
  * @param left 按左轮方向修正后的供弹方向转子转速，rpm。
  * @param right 按右轮方向修正后的供弹方向转子转速，rpm。
@@ -163,7 +167,8 @@ void CModFriction::CheckFrictionBlock(uint32_t now, float left, float right, int
 
     leftBlocking_ = rightBlocking_ = stable_ = false;
     if (frictionAttempts >= param.maxAttempts) {
-        frictionState = EFrictionState::FAULT;
+        // 脉冲次数耗尽后继续限流速度闭环；保持开轮请求，不以未就绪或拨盘故障锁停摩擦轮。
+        frictionState = EFrictionState::NORMAL;
         return;
     }
     ++frictionAttempts;
@@ -297,117 +302,63 @@ void CModDial::ResetDialPid() {
 }
 
 /**
- * @brief 取消拨盘轨迹并清理规划执行状态。
- * @details 清规划速度、加速度、阶段和到位计时；不直接修改机械校准零点，也不直接发送电流。
+ * @brief 清除拨盘转速目标及连续到位计时。
+ * @details 在动作切换、暂停或卸力时调用；不改目标位置、PID增益和机械校准零点。
  */
-void CModDial::ResetMotion() {
-    trajectory_.Cancel();
-    motion_ = EMotion::NONE;
-    trajectoryComplete = true;
-    trajectoryPhase = EScurvePhase::IDLE;
-    plannedSpeedRpm = plannedAccelerationRpmPerS = dialSpeedTargetRpm = 0;
+void CModDial::ResetMoveState() {
+    dialSpeedTargetRpm = 0;
     arrivedTiming_ = false;
 }
 
 /**
- * @brief 按当前实际位置和速度建立拨盘轨迹。
- * @details kind选择位置或速度规划，位置单位为转子计数、速度单位rpm；动作开始时快照运动限制与到位参数，失败时进入FAULT并零电流。
- * @return 轨迹建立成功返回true，规划参数无效返回false。
+ * @brief 校准寻基准时直接执行速度闭环。
+ * @param targetRpm 转子目标转速rpm，正负沿电机反馈方向。
+ * @param rpm 电机实际反馈转速rpm。
+ * @return 经速度PID限幅后的电流原始码；最终还受拨盘总电流限制。
  */
-bool CModDial::BeginMotion(EMotion kind, double target, int64_t position, float rpm, uint32_t now) {
-    constexpr double CountsPerRpmSecond = 8192.0 / 60.0;
-    trajectoryParam_ = param_.dial;
-    trajectoryMaxRpm_ = kind == EMotion::POSITION ?
-        std::min(trajectoryParam_.speedLimitRpm, trajectoryParam_.positionPid.outputLimit) : trajectoryParam_.speedLimitRpm;
-    const CScurve::SLimits limit {trajectoryMaxRpm_ * CountsPerRpmSecond,
-        trajectoryParam_.accelerationRpmPerS * CountsPerRpmSecond,
-        trajectoryParam_.decelerationRpmPerS * CountsPerRpmSecond, trajectoryParam_.jerkRampTimeMs * 0.001};
-    const bool valid = kind == EMotion::POSITION ?
-        trajectory_.Position(static_cast<double>(position), rpm * CountsPerRpmSecond, target, limit) :
-        trajectory_.Velocity(static_cast<double>(position), rpm * CountsPerRpmSecond,
-            std::clamp(target, -static_cast<double>(trajectoryMaxRpm_), static_cast<double>(trajectoryMaxRpm_)) * CountsPerRpmSecond, limit);
-    if (!valid) {
-        ResetMotion();
-        currentDial = 0;
-        dialState = EDialState::FAULT;
-        return false;
-    }
-    motion_ = kind;
-    trajectoryTarget_ = target;
-    trajectoryMs_ = now;
-    arrivedTiming_ = false;
-    trajectoryDurationMs = static_cast<float>(trajectory_.Duration() * 1000.0);
-    // 首帧采用t=0；新动作不会凭空消耗一个周期的轨迹时间。
-    UpdateMotion(now);
-    return true;
-}
-
-/**
- * @brief 按实际毫秒间隔推进拨盘轨迹。
- * @details 根据now与上次更新时间计算dt，更新规划计数、转子rpm、加速度、阶段及完成标志；不会自行发送电流。
- */
-void CModDial::UpdateMotion(uint32_t now) {
-    trajectory_.Step(ElapsedMsSince(now, trajectoryMs_) * 0.001);
-    trajectoryMs_ = now;
-    const auto &state = trajectory_.State();
-    plannedPositionCounts = state.position;
-    plannedSpeedRpm = static_cast<float>(state.velocity * 60.0 / 8192.0);
-    plannedAccelerationRpmPerS = static_cast<float>(state.acceleration * 60.0 / 8192.0);
-    trajectoryPhase = state.phase;
-    trajectoryComplete = state.complete;
-}
-
-/**
- * @brief 生成平滑速度目标并计算拨盘电流。
- * @details targetRpm和rpm均为转子rpm，position为累计转子计数；需要时建立速度S曲线，将规划速度送入速度PID。
- * @return 拨盘电流原始码；轨迹建立失败时返回0。
- */
-int16_t CModDial::SpeedControl(float targetRpm, float rpm, int64_t position, uint32_t now) {
-    if (motion_ != EMotion::VELOCITY && !BeginMotion(EMotion::VELOCITY, targetRpm, position, rpm, now)) return 0;
-    UpdateMotion(now);
-    dialSpeedTargetRpm = plannedSpeedRpm;
+int16_t CModDial::SpeedControl(float targetRpm, float rpm) {
+    dialSpeedTargetRpm = Limit(targetRpm, param_.dial.speedLimitRpm);
     return static_cast<int16_t>(PID_Calc(&dialSpeedPid, dialSpeedTargetRpm, rpm));
 }
 
 /**
- * @brief 执行拨盘位置轨迹跟踪与串级PID控制。
- * @details target为累计转子计数；将规划位置误差换算为转子°送位置环，并叠加轨迹rpm前馈，再由速度环计算电流。
- * @return 拨盘电流原始码；轨迹建立失败时返回0。
+ * @brief 直接以最终目标位置执行位置外环与速度内环，不生成中间轨迹或速度前馈。
+ * @param target 最终目标累计转子编码器计数，保留double避免大累计计数丢失小角度误差。
+ * @param position 电机实际累计转子编码器计数。
+ * @param rpm 实际转子转速rpm。
+ * @return 电流原始码；位置环输出和总速度限幅共同限制速度目标，速度环及总限流限制电流。
  */
-int16_t CModDial::PositionControl(double target, int64_t position, float rpm, uint32_t now) {
-    if ((motion_ != EMotion::POSITION || target != trajectoryTarget_) &&
-        !BeginMotion(EMotion::POSITION, target, position, rpm, now)) return 0;
-    UpdateMotion(now);
-    const float errorDeg = static_cast<float>(plannedPositionCounts - static_cast<double>(position)) * 360.0f / 8192.0f;
-    const float correctionRpm = PID_Calc(&dialPositionPid, errorDeg, 0);
-    dialSpeedTargetRpm = Limit(trajectoryParam_.speedFeedforward * plannedSpeedRpm + correctionRpm, trajectoryMaxRpm_);
+int16_t CModDial::PositionControl(double target, int64_t position, float rpm) {
+    const float errorDeg = static_cast<float>(target - static_cast<double>(position)) * 360.0f / 8192.0f;
+    dialSpeedTargetRpm = Limit(PID_Calc(&dialPositionPid, errorDeg, 0), param_.dial.speedLimitRpm);
     return static_cast<int16_t>(PID_Calc(&dialSpeedPid, dialSpeedTargetRpm, rpm));
 }
 
 /**
- * @brief 保持指定拨盘位置。
- * @details 取消正在运行的轨迹，按target与实际累计计数的位置误差运行位置环和速度环；调用者负责限制保持许可与检测堵转。
- * @return 保持位置所需的电流原始码。
+ * @brief 用同一组双环PID保持指定位置，保留速度环和位置环的有效积分。
+ * @param target 需要保持的累计转子编码器计数。
+ * @param position 实际累计转子编码器计数。
+ * @param rpm 实际转子转速rpm。
+ * @return 保持电流原始码；调用方负责运行许可及保持堵转检测。
  */
 int16_t CModDial::HoldControl(double target, int64_t position, float rpm) {
-    // 联锁中断立即接管为当前位置保持，不继续执行未完成的拨弹轨迹。
-    ResetMotion();
-    motion_ = EMotion::HOLD;
-    plannedPositionCounts = target;
-    const float errorDeg = static_cast<float>(target - static_cast<double>(position)) * 360.0f / 8192.0f;
-    dialSpeedTargetRpm = PID_Calc(&dialPositionPid, errorDeg, 0);
-    return static_cast<int16_t>(PID_Calc(&dialSpeedPid, dialSpeedTargetRpm, rpm));
+    ResetMoveState();
+    return PositionControl(target, position, rpm);
 }
 
 /**
- * @brief 联合检查拨盘轨迹和机械反馈是否已稳定到位。
- * @details tolerance为累计转子计数容差；同时要求轨迹完成、位置误差和实际rpm达标，并连续满足快照中的稳定时长。
- * @return 完整到位条件稳定成立后返回true。
+ * @brief 判断实际机械位置与速度是否已连续稳定到位，不依赖任何轨迹完成标志。
+ * @param position 实际累计转子编码器计数。
+ * @param rpm 实际转子转速rpm。
+ * @param now HAL毫秒时刻，允许uint32自然回绕。
+ * @param tolerance 目标位置允许误差，单位为转子计数，由配置的输出轴角度换算。
+ * @return 位置误差和速度同时满足配置门槛并持续arrivedStableMs时返回true。
  */
 bool CModDial::MoveArrived(int64_t position, float rpm, uint32_t now, double tolerance) {
-    const bool arrived = trajectoryComplete && std::fabs(dialTarget - static_cast<double>(position)) <= tolerance &&
-        std::fabs(rpm) <= trajectoryParam_.arrivedSpeedRpm;
-    return Confirmed(arrived, arrivedTiming_, arrivedMs_, now, trajectoryParam_.arrivedStableMs);
+    const auto &p = param_.dial;
+    const bool arrived = std::fabs(dialTarget - static_cast<double>(position)) <= tolerance &&
+        std::fabs(rpm) <= p.arrivedSpeedRpm;
+    return Confirmed(arrived, arrivedTiming_, arrivedMs_, now, p.arrivedStableMs);
 }
 
 /**
@@ -508,21 +459,21 @@ void CModDial::ObserveShot(const ShootSpeedFeedback &shot, uint32_t now) {
 }
 /**
  * @brief 停止当前拨盘动作并以实际位置更新目标。
- * @details position为累计转子计数；清轨迹和PID、零电流，撤销校准/保持输出许可，并清堵转连续计时。
+ * @details position为累计转子计数；清控制状态和PID、零电流，撤销校准/保持输出许可，并清堵转连续计时。
  */
 void CModDial::StopAt(int64_t position) {
-    ResetMotion(); ResetDialPid();
-    currentDial = 0; dialTarget = plannedPositionCounts = position;
+    ResetMoveState(); ResetDialPid();
+    currentDial = 0; dialTarget = position;
     holdOutput = calibrationOutput = false;
     dialBlocking_ = holdBlocking_ = false;
 }
 /**
  * @brief 进入拨盘堵转锁存并立即卸力。
- * @details 清轨迹、PID和待测速队列，将电流置0并取消保持许可，累计堵转次数；等待新的有效发射上升沿恢复，不自动反转。
+ * @details 清控制状态、PID和待测速队列，将电流置0并取消保持许可，累计堵转次数；等待新的有效发射上升沿恢复，不自动反转。
  */
 void CModDial::ReleaseJam() {
     // 任何进入堵转的分支都集中在此卸力，禁止后续HoldControl覆盖零电流。
-    ResetMotion(); ResetDialPid(); currentDial = 0;
+    ResetMoveState(); ResetDialPid(); currentDial = 0;
     holdOutput = calibrationOutput = false;
     dialBlocking_ = holdBlocking_ = false;
     dialState = EDialState::JAM_RELEASED;
@@ -533,12 +484,12 @@ void CModDial::ReleaseJam() {
 }
 /**
  * @brief 执行一个拨盘校准、单发或保护周期。
- * @details 综合当前使能、命令有效性、CAN在线、摩擦轮就绪和裁判许可，消费新上升沿，推进S曲线及校准；堵转恢复从实际位置重新规划，统一限制最终电流。
+ * @details 综合当前使能、命令有效性、CAN在线、摩擦轮就绪和裁判许可，消费新上升沿，执行直接双环位控及校准；堵转恢复从实际位置建立新目标，统一限制最终电流。
  * @param enabled 主板当前有效总使能；false时普通发射零电流，显式校准使用独立许可。
  * @param commandValid 0x00控制包是否仍在有效期内；false时停止动作并撤销输出。
  * @param feedbackOnline 拨盘是否已收到首帧且反馈未超时。
  * @param frictionReady 双摩擦轮已稳定就绪；普通运动中失去就绪会暂停并保持位置。
- * @param fireAllowed 裁判包有效且主板剩余热量、允许发数均为正的发射许可。
+ * @param fireAllowed 裁判包有效、主板剩余热量严格大于config门槛且允许发数为正；只约束新单发，本地不估算或预扣热量。
  * @param feedMode false停止供弹并保持停止位置，true允许单发。
  * @param sequence 有效发射上升沿的累计计数；变化时产生本周期新请求，重复值不重发。
  * @param position 拨盘电机实际累计转子编码器计数，不是输出轴角度。
@@ -558,7 +509,7 @@ void CModDial::Process(bool enabled, bool commandValid, bool feedbackOnline, boo
     if (clearDelayStatisticsRequest == 1) { ClearDelayStatistics(); clearDelayStatisticsRequest = 0; }
     const bool calibrate = calibrationRequest == 1;
     calibrationRequest = 0;
-    if (!ValidShootParam(param_)) {
+    if (!ValidDialParam(param_)) {
         StopAt(position); dialState = EDialState::FAULT;
         stopReason = EShootStopReason::PARAMETER_ERROR; return;
     }
@@ -585,20 +536,20 @@ void CModDial::Process(bool enabled, bool commandValid, bool feedbackOnline, boo
     if (calibrating) {
         calibrationOutput = true;
         if (dialState == EDialState::CALIBRATION_SEEK) {
-            currentDial = SpeedControl(p.direction * p.calibrationSpeedRpm, rpm, position, now);
+            currentDial = SpeedControl(p.direction * p.calibrationSpeedRpm, rpm);
             const bool tight = std::abs(current) >= p.calibrationStallCurrent && std::fabs(rpm) <= p.calibrationStallSpeedRpm;
             if (Confirmed(tight, dialBlocking_, dialBlockMs_, now, p.calibrationStallConfirmMs)) {
                 dialTarget = static_cast<double>(position) - p.direction * DialDegToCounts(p.calibrationBackoffDeg);
-                ResetMotion(); ResetDialPid(); currentDial = 0;
+                ResetMoveState(); ResetDialPid(); currentDial = 0;
                 dialBlocking_ = false; dialState = EDialState::CALIBRATION_BACKOFF; stateMs_ = now;
             } else if (uint32_t(now - stateMs_) >= p.calibrationSeekTimeoutMs) {
                 StopAt(position); dialState = EDialState::CALIBRATION_FAILED;
             }
         } else {
-            currentDial = PositionControl(dialTarget, position, rpm, now);
-            if (MoveArrived(position, rpm, now, DialDegToCounts(trajectoryParam_.calibrationArrivedDeg))) {
+            currentDial = PositionControl(dialTarget, position, rpm);
+            if (MoveArrived(position, rpm, now, DialDegToCounts(p.calibrationArrivedDeg))) {
                 dialOrigin = position; StopAt(position); calibrated = true; dialState = EDialState::READY;
-            } else if (uint32_t(now - stateMs_) >= trajectoryDurationMs + p.calibrationBackoffTimeoutMs) {
+            } else if (uint32_t(now - stateMs_) >= p.calibrationBackoffTimeoutMs) {
                 StopAt(position); dialState = EDialState::CALIBRATION_FAILED;
             }
         }
@@ -626,7 +577,7 @@ void CModDial::Process(bool enabled, bool commandValid, bool feedbackOnline, boo
         if (dialState == EDialState::UNCALIBRATED) { StopAt(position); dialState = EDialState::READY; }
         if (request && dialState == EDialState::READY && frictionReady && fireAllowed) {
             dialTarget = static_cast<double>(position) + p.direction * DialDegToCounts(p.singleAdvanceDeg);
-            ResetMotion(); ResetDialPid(); dialState = EDialState::SHOT_FORWARD;
+            ResetMoveState(); ResetDialPid(); dialState = EDialState::SHOT_FORWARD;
             stateMs_ = progressMs_ = now; progressPosition_ = position; dialBlocking_ = false;
             ++acceptedShots; QueueLatency(now);
         } else if (request) ++rejectedShots;
@@ -634,14 +585,14 @@ void CModDial::Process(bool enabled, bool commandValid, bool feedbackOnline, boo
             savedTarget_ = dialTarget; StopAt(position); dialState = EDialState::PAUSED;
         }
         if (dialState == EDialState::PAUSED && frictionReady) {
-            dialTarget = savedTarget_; ResetMotion(); ResetDialPid();
+            dialTarget = savedTarget_; ResetMoveState(); ResetDialPid();
             progressPosition_ = position; progressMs_ = now; dialState = EDialState::SHOT_FORWARD;
         }
         switch (dialState) {
         case EDialState::SHOT_FORWARD:
-            currentDial = PositionControl(dialTarget, position, rpm, now);
+            currentDial = PositionControl(dialTarget, position, rpm);
             if (dialState == EDialState::FAULT) break;
-            if (MoveArrived(position, rpm, now, DialDegToCounts(trajectoryParam_.arrivedDeg))) {
+            if (MoveArrived(position, rpm, now, DialDegToCounts(p.arrivedDeg))) {
                 ++completedShots; dialState = EDialState::READY; ResetDialPid(); currentDial = 0;
             } else if (MoveBlocked(now, position, rpm, current)) ReleaseJam();
             break;
@@ -662,7 +613,6 @@ void CModDial::Process(bool enabled, bool commandValid, bool feedbackOnline, boo
     } else if (enabled) stopReason = fireAllowed ? EShootStopReason::NONE : EShootStopReason::REFEREE_DISABLED;
     dialAngleDeg = DialCountsToDeg(static_cast<double>(position - dialOrigin));
     targetAngleDeg = DialCountsToDeg(dialTarget - dialOrigin);
-    plannedAngleDeg = DialCountsToDeg(plannedPositionCounts - dialOrigin);
     errorAngleDeg = DialCountsToDeg(dialTarget - position);
 }
 } // namespace my_engineer

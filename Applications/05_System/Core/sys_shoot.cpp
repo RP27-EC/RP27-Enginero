@@ -36,7 +36,7 @@ void CSystemShoot::Start() {
 }
 /**
  * @brief 完成一次主板命令与发射机构之间的协调。
- * @details 取得命令及电机快照后重新读取时钟，检查有效期，逐包识别新弹速，调用机构控制并汇总电流及0xFD反馈；由发射任务每1ms调用。
+ * @details 取得命令及电机快照后重新读取时钟，检查有效期及主板剩余热量门槛，逐包识别新弹速，调用机构控制并汇总电流及0xFD反馈；由发射任务每1ms调用。
  * @param nowMs 调用时的HAL毫秒时刻；取得反馈快照后内部重新读取，用于处理任务抢占。
  * @param nowTick 调用时的FreeRTOS节拍；取得快照后内部刷新，用于控制包和裁判包有效期判断。
  */
@@ -58,8 +58,13 @@ void CSystemShoot::Update(uint32_t nowMs, TickType_t nowTick) {
         TickType_t(nowTick - commands.timestamp[PKT_REFEREE_INFO]) < settings.refereeTimeout;
     info.enable = info.commandValid && commands.launcher.launcher_enable;
     info.feedMode = commands.launcher.feed_mode;
-    // 现有协议没有单发热耗参数；只采用主板给出的正剩余热量和允许发数许可。
-    info.fireAllowed = info.refereeValid && commands.referee.remaining_heat > 0 && commands.referee.allowed_shoot_count > 0;
+    // 主板是剩余热量的唯一来源：重复包不扣热、不加热，也不使用cooling_rate推算新额度。
+    info.remainingHeat = commands.referee.remaining_heat;
+    info.coolingRate = commands.referee.cooling_rate;
+    info.allowedShootCount = commands.referee.allowed_shoot_count;
+    info.heatAllowed = info.refereeValid && p.heat.minimumRemainingHeat > 0 &&
+        info.remainingHeat > p.heat.minimumRemainingHeat;
+    info.fireAllowed = info.heatAllowed && info.allowedShootCount > 0;
     for (size_t i = 0; i < 3; ++i)
         info.online[i] = m[i].hasReceived && uint32_t(nowMs - m[i].timestamp) < p.motorTimeoutMs;
     info.wheelRpm[0] = m[0].speedRpm * p.friction.leftDirection;

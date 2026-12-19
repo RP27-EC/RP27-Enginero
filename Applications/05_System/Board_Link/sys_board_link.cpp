@@ -75,6 +75,10 @@ bool CSystemBoardLink::TakeRefereeEvent(SRefereeEvent &event) {
     refereeHead_ = (refereeHead_ + 1) % RefereeEventCapacity; --refereeCount_;
     taskEXIT_CRITICAL(); return true;
 }
+/** @brief 原子替换云台反馈字段；两套机构内部许可分别判断，协议总使能反馈为至少一套实际运行。 */
+void CSystemBoardLink::SetGimbalFeedback(const SGimbalDualFeedbackPack &feedback) {
+    taskENTER_CRITICAL();feedback_.gimbal=feedback;taskEXIT_CRITICAL();
+}
 /**
  * @brief 发布发射机构的0xFD反馈快照。
  * @details 仅在临界区内替换发射字段，保留云台、钩爪和链路反馈，供发送任务读取。
@@ -119,6 +123,10 @@ void CSystemBoardLink::OnPacket_(const CCommunication::SReceivedPacket &packet, 
             ++statistics_.rxIgnored;
             return;
         }
+        if(commands_.gimbal.gimbal_enable!=packet.gimbal.gimbal_enable)++commands_.gimbalEnableEdges;
+        if(commands_.gimbal.ctrl_mode!=packet.gimbal.ctrl_mode)++commands_.gimbalModeEdges;
+        if(!commands_.valid[id] || commands_.gimbal.gimbal_enable!=packet.gimbal.gimbal_enable || commands_.gimbal.ctrl_mode!=packet.gimbal.ctrl_mode)
+            ++commands_.gimbalEpoch;
         commands_.gimbal = packet.gimbal;
         break;
     case PKT_REFEREE_INFO:

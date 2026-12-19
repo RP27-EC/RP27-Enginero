@@ -2,7 +2,7 @@
  * @file sys_board_link.hpp
  * @brief 板间通信系统：业务包有效期、命令交接、反馈汇总和发送策略。
  * @details 接收任务逐包更新命令，控制任务消费快照并发布反馈，发送任务按分频提交。
- *          本类不创建任务，所有可调时间/分频由conf_communication.cpp统一赋值。
+ *          本类不创建任务，所有可调时间/分频由conf_communication.hpp统一赋值。
  */
 #ifndef SYS_BOARD_LINK_HPP
 #define SYS_BOARD_LINK_HPP
@@ -27,6 +27,8 @@ public:
         bool valid[4]{};           ///< 包已收到且未超时，按0x00~0x03索引，不代表动作ACK。
         TickType_t timestamp[4]{}; ///< 包最近解析时刻，tick，可自然回绕。
         uint32_t revision[4]{};    ///< 每收到对应有效包递增，供消费侧识别更新。
+        uint32_t gimbalModeEdges = 0, gimbalEnableEdges = 0; ///< 逐包累计模式/使能跳变，重复值不增加。
+        uint32_t gimbalEpoch = 0; ///< 每个云台使能/模式变化逐包累计，供低优先级任务识别同批中间跳变。
         uint32_t triggerEdges = 0; ///< 有效发射上升沿累计数，保留同批数据中的中间沿。
         communication::ELinkStatus link = communication::ELinkStatus::RESET;
     };
@@ -72,6 +74,8 @@ public:
      * @details 仅在临界区内替换发射字段，保留云台、钩爪和链路反馈，供发送任务读取。
      */
     void SetLauncherFeedback(const communication::SLauncherFeedbackPack &feedback);
+    /** @brief 仅发布0xFC云台字段；临界区保护，保留发射、钩爪与链路快照。 */
+    void SetGimbalFeedback(const communication::SGimbalDualFeedbackPack &feedback);
     /**
      * @brief 取得板间业务的初始化配置。
      * @details 返回超时、发送分频和相位的副本；该配置在初始化后保持不变，不启动任何收发动作。

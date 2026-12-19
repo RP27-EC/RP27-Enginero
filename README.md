@@ -21,9 +21,9 @@ ESP32 驱动、系统链路、打印转发及上位机脚本已移除。旧整�
 
 ## 启动行为
 
-入口是 `Targets/DM-MC02-keil/BSP/startup.cpp`。启动顺序为 Cache、HAL、系统时钟、原工程已启用的外设、RTT，然后注册 CAN1/CAN2/CAN3、USART10 和九个电机，初始化通信、钩爪及发射模块，连接System，由`InitProcess()`创建通信接收/发送、钩爪和发射四个任务，最后启动FreeRTOS调度器。任务优先级分别31/30/29/28，默认周期均1ms。
+入口是 `Targets/DM-MC02-keil/BSP/startup.cpp`。启动顺序为 Cache、HAL、系统时钟、原工程已启用的外设、RTT，然后注册 CAN1/CAN2/CAN3、USART10、UART7、九个电机和ATOM设备，初始化通信、钩爪、发射及双云台模块，连接System，由`InitProcess()`创建通信接收/发送、钩爪、发射和云台五个任务，最后启动FreeRTOS调度器。任务优先级分别31/30/29/28/29，默认周期均1ms。
 
-保留原来的引脚、电平和外设参数。IWDG、CRC、OCTOSPI2、USART2、USART3 的配置文件仍在，沿用原入口的未初始化状态。发射配置启动CAN1，CAN2保留注册状态；钩爪配置启动两台钩爪绑定的CAN3，USART10由最高优先级接收任务启动DMA。上电钩爪保持禁用，收到有效0x03使能后才等待反馈、归位并执行请求，其余已注册电机不由钩爪模块使能；PWM未由业务代码启动。
+保留原来的引脚、电平和外设参数。IWDG、CRC、OCTOSPI2、USART2、USART3 的配置文件仍在，沿用原入口的未初始化状态。发射配置启动CAN1，双云台配置启动CAN2；钩爪配置启动两台钩爪绑定的CAN3，USART10由最高优先级接收任务启动DMA。上电钩爪保持禁用，收到有效0x03使能后才等待反馈、归位并执行请求，其余已注册电机不由钩爪模块使能；PWM未由业务代码启动。
 
 设备基类提供 `Update()`、`Heartbeat()`，接口基类提供 `Heartbeat()`，滤波器基类提供 `Update()`。后续接入应用时，由调用方安排周期。BMI088 驱动自己的初始化任务保留，改为直接使用 FreeRTOS API；当前入口不会调用它。
 
@@ -31,7 +31,7 @@ ESP32 驱动、系统链路、打印转发及上位机脚本已移除。旧整�
 
 ## 当前设备配置
 
-三路 CAN 和 USART10 在 `Applications/01_Configuration/conf_interface.cpp` 注册。USART10 绑定 `INF_UART10` / `huart10`，沿用 HAL 的 115200、8N1；DMA收发队列各4个，每个128字节；通信接收任务启动传输，板间协议由Communication模块编解码，业务有效期和反馈发送策略由System处理。九个电机在同层的 `conf_device.cpp` 逐个声明和初始化，`Include/conf_device.hpp` 导出实例；设备 ID 位于 `Include/Configuration.hpp`。
+三路 CAN 和 USART10 在 `Applications/01_Configuration/conf_interface.cpp` 注册。USART10 绑定 `INF_UART10` / `huart10`，沿用 HAL 的 115200、8N1；DMA收发队列各4个，每个128字节；通信接收任务启动传输，板间协议由Communication模块编解码，业务有效期和反馈发送策略由System处理。九个电机在同层的 `conf_device.cpp` 逐个声明和初始化，`Include/conf_device.hpp` 集中配置CAN、ID和MIT量程并导出实例；设备 ID 位于 `Include/Configuration.hpp`。
 
 CAN 和 ID 先按模板配置，当前分配如下，后续按接线修改：
 
@@ -97,11 +97,15 @@ ARM GCC 14.3.1 的 CMake Debug 构建已编译和链接通过。原算法、驱�
 
 Configuration负责参数与对象绑定，Module负责协议/机构单周期处理，System负责命令交接与反馈转换，Tasks保存完整任务循环。头文件归入各层`Include`：配置按`Communication/Chassis/Shoot/System/Tasks`，模块按`Communication/Chassis/Shoot`，系统按`Board_Link/Core/Tasks`分类，源码使用带子目录前缀的引用。
 
-钩爪调参入口为`Applications/01_Configuration/conf_gripper.cpp`；通信有效期、发送分频及相位在`conf_communication.cpp`；优先级、栈与通信周期在`Include/Tasks/conf_process.hpp`。任务创建只在`conf_process.cpp`进行。
+钩爪调参入口为`Applications/01_Configuration/Include/Chassis/conf_gripper.hpp`；通信有效期、发送分频及相位在`conf_communication.hpp`；优先级、栈与通信周期在`Include/Tasks/conf_process.hpp`。电机CAN/ID和MIT量程在`Include/conf_device.hpp`，接口绑定和DMA缓存参数在`Include/conf_interface.hpp`。所有调参默认值统一写在对应配置头文件，`.cpp`仅保留参数实例、校验和初始化；任务创建只在`conf_process.cpp`进行。
 
 
 ## 发射与观察配置
 
-发射使用 `fricMotor_L`、`fricMotor_R` 和 `dialMotor`，USART10控制及反馈，默认摩擦轮4000 rpm、仅单发、保留S曲线与弹速统计。拨盘堵转立即零电流，下一次有效发射上升沿从当前位置恢复。调参在 `Applications/01_Configuration/Include/Shoot/conf_shoot.hpp`，回退等位置参数直接填输出轴角度°。详细流程见 [发射模块使用说明](Applications/04_Module/Shoot/发射模块使用说明.md)。
+发射使用 `fricMotor_L`、`fricMotor_R` 和 `dialMotor`，USART10控制及反馈，默认摩擦轮4000 rpm、仅单发、拨盘直接双环PID位控并保留弹速统计。拨盘堵转立即零电流，下一次有效发射上升沿从当前位置恢复。新单发要求主板剩余热量严格大于config门槛（默认100），本板不补算冷却或预扣热量。调参在 `Applications/01_Configuration/Include/Shoot/conf_shoot.hpp`，回退等位置参数直接填输出轴角度°。详细流程见 [发射模块使用说明](Applications/04_Module/Shoot/发射模块使用说明.md)。
 
 本地观察文件为 `27_Enginero_Gimbal_观察_MemRW3.json`，不加入Git。它由Keil构建后的 `Utilities/generate_memrw_watch.py` 从对应AXF重新提取地址、类型及大小，包含发射、钩爪、通信和调参分组。JSON使用SWD 5000 kHz、表格默认2 Hz，构建产物变化后应使用新生成文件。
+
+## 双云台与外部姿态
+
+UART7接ATOM标准64B数据流，PE7接收、PE8发送，2M/8N1；USART10板间通信保持115200。图传2006减速比36:1，正向顶限位后回退90°建立零位。两套云台共用目标，各自控制，图传在IMU有效且陀螺仪模式时跟随实际朝向，必要姿态/机械反馈失效后平滑降级到主板机械目标。参数和函数说明见 [双云台使用说明](Applications/04_Module/Gimbal/双云台使用说明.md)。

@@ -4,7 +4,7 @@
  * @details 位置/距离统一为拨盘最终输出轴角度°，速度与加速度仍为电机转子侧。
  *          位置误差为转子°，速度误差为转子rpm；不要直接套输出轴增益。
  *          例如calibrationBackoffDeg直接填10.0f就是拨盘输出轴回退10°，无需填写计数或转子角。
- *          修改运动参数后，下一个动作才采用新的轨迹限制；总限流与使能每周期生效。
+ *          位置/速度PID、转速限幅与电流限幅每周期读取；单发角度只在接纳新命令时使用。
  */
 #pragma once
 #include "Configuration.hpp"
@@ -60,7 +60,7 @@ struct SFrictionParam {
     uint32_t blockConfirmMs = 200; ///< 低速大电流连续确认ms；任一条件消失即清零计时。
     uint32_t boostMs = 800; ///< 一次摩擦轮解堵脉冲持续ms；此期间摩擦轮不就绪，拨盘暂停。
     uint32_t recoveryMs = 500; ///< 摩擦轮解堵后闭环恢复等待ms；结束后重新检查就绪。
-    uint32_t maxAttempts = 3; ///< 每次开轮允许的摩擦轮解堵次数；耗尽停轮，关闭再开恢复；
+    uint32_t maxAttempts = 3; ///< 每次开轮允许的摩擦轮解堵脉冲次数；耗尽后继续限流速度闭环，不撤销开轮请求；
 };
 struct SDialParam {
     float direction = 1.0f; ///< 供弹方向，相对转子原始反馈坐标，只能+1/-1；角度距离全部填正值。
@@ -69,13 +69,13 @@ struct SDialParam {
     SPidParam positionPid {9, 2, 0, 300, 3000}; ///< 位置外环：转子角误差°→转子rpm
     SPidParam speedPid {15, 2, 0, 4000, 16000}; ///< 速度内环：转子rpm→电流原始码
     float singleAdvanceDeg = 360.0f / SHOOT_DIAL_BULLETS_PER_REV; ///< 一次单发最终拨盘前进角°，默认72；以本次实际位置为起点。
-    float calibrationSpeedRpm = 700.0f; ///< 校准寻基准转子速度幅值rpm，沿direction运行，使用S曲线加速。
+    float calibrationSpeedRpm = 700.0f; ///< 校准寻基准转子速度幅值rpm，沿direction运行，直接由速度PID闭环，不使用轨迹规划。
     float calibrationStallCurrent = 3000.0f; ///< 校准顶紧的反馈电流幅值门槛，原始码；该顶紧属于正常校准事件。
     float calibrationStallSpeedRpm = 20.0f; ///< 校准顶紧低速门槛，转子rpm；与大电流同时满足才计时。
     uint32_t calibrationStallConfirmMs = 2000; ///< 校准顶紧连续确认ms抖动时重新计时。
     uint32_t calibrationSeekTimeoutMs = 800000; ///< 校准寻找机械基准最长ms
     float calibrationBackoffDeg = 0.04933294f; ///< 顶紧后最终拨盘反向回退角°
-    uint32_t calibrationBackoffTimeoutMs = 1500; ///< 校准回退的额外到位宽限ms，加在本次S曲线预计时长之后。
+    uint32_t calibrationBackoffTimeoutMs = 1500; ///< 校准回退实际耗时上限ms；从进入回退状态计时，不叠加预计轨迹时长。
     float calibrationArrivedDeg = 0.02466647f; ///< 回退到位输出轴容差°
     float progressMinDeg = 0.6166617f; ///< 更新运动进展时钟的最小输出轴位移°，约0.61666；取绝对位移。
     float progressFraction = 0.01f; ///< 最小进展占本次单发角度的比例，无单位；与progressMinDeg取较大值。
@@ -83,21 +83,22 @@ struct SDialParam {
     float blockSpeedRpm = 20.0f; ///< 正常发射堵转低速门槛，转子rpm；不用于校准顶紧识别。
     uint32_t blockConfirmMs = 3000; ///< 正常发射低速大电流确认ms；确认后立即零电流并锁存堵转。
     uint32_t moveTimeoutMs = 800; ///< 没有达到最小有效进展的最长ms；到期同样堵转卸力，不自动反退。
-    float accelerationRpmPerS = 20000.0f; ///< S曲线最大转子加速度rpm/s；越大加速越快，动作开始时快照。
-    float decelerationRpmPerS = 20000.0f; ///< S曲线最大转子减速度rpm/s；与加速度独立，用于停机及定位规划。
-    float jerkRampTimeMs = 20.0f; ///< 加速度由0爬升至上限的时间ms，决定jerk；必须大于0。
-    float speedFeedforward = 1.0f; ///< 轨迹转子速度前馈比例，无单位；叠加位置PID纠偏后送速度环。
     float arrivedSpeedRpm = 30.0f; ///< 实际转子速度低于此幅值才允许判定到位，rpm。
-    uint32_t arrivedStableMs = 20; ///< 轨迹完成、位置和速度同时满足后的连续到位确认ms。
+    uint32_t arrivedStableMs = 20; ///< 实际位置和速度同时满足后的连续到位确认ms；不依赖规划状态。
     float arrivedDeg = 0.42097438f; ///< 单发到位输出轴角容差°
     float holdBlockDeg = 0.84194875f; ///< 保持位置偏差门槛，输出轴°
     float holdBlockCurrent = 1500.0f; ///< 保持位置堵转的反馈电流幅值门槛，原始码；与发射堵转门槛分开。
     uint32_t holdBlockMs = 500; ///< 保持偏差且大电流连续确认ms，确认后同样立即卸力并等待新发射命令。
     uint32_t shotFeedbackTimeoutMs = 1000; ///< 接受单发后等待新弹速值的最长ms；超时只记延迟失败，不自动补发。
 };
+/** @brief 发射热量门槛；只使用主板当前剩余热量，不进行本地冷却估算或发射预扣。 */
+struct SHeatParam {
+    uint16_t minimumRemainingHeat = 100; ///< 允许接纳单发的剩余热量门槛，单位沿用裁判热量；严格大于才允许，等于100拒绝，必须大于0。
+};
 struct SShootParam {
     SFrictionParam friction; ///< 左右摩擦轮固定转速、差速和解堵参数。
-    SDialParam dial; ///< 拨盘校准、单发S曲线、到位与堵转参数；位置全部输出轴°。
+    SDialParam dial; ///< 拨盘直接双环位控、校准、到位与堵转参数；位置全部输出轴°。
+    SHeatParam heat; ///< 新单发的主板热量许可；摩擦轮开轮和已接纳单发不受此门槛中途撤销。
     ShootSpeedConfig adaptive {
         false, ///< enabled：默认关闭弹速自适应；统计仍工作，改true后按新弹速值逐次学习。
         20, ///< step_up_rpm：低于目标死区时每个新测速升速rpm，不会因重复串口包重复调节。
@@ -131,6 +132,10 @@ EAppStatus InitShoot(); ///< 绑定现有设备并启动CAN1，不使能任何�
  * @return 整组配置可用于当前控制计算时返回true。
  */
 bool ValidShootParam(const SShootParam &p);
+/** @brief 验证摩擦轮自身PID/限流和弹速参数，拨盘调参不参与；有效返回true。 */
+bool ValidFrictionParam(const SShootParam &p);
+/** @brief 验证拨盘自身运动与校准参数，摩擦轮调参不参与；有效返回true。 */
+bool ValidDialParam(const SShootParam &p);
 /**
  * @brief 将调参结构同步到一个PID实例。
  * @details 采用机构允许上限与配置输出上限的较小值，采样周期使用ShootControlDt；参数未变化时PID内部状态保持。

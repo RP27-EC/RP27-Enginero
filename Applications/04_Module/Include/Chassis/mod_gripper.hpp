@@ -2,7 +2,7 @@
  * @file mod_gripper.hpp
  * @brief 独立双钩爪机构模块，复用已注册DM4340P设备，不依赖通信包结构。
  * @details 只管理钩爪，不依赖原工程的轮组、髋关节、IMU或自动爬台阶任务。
- *          所有可调数值集中在conf_gripper.cpp，此处仅定义参数与状态的含义。
+ *          所有可调数值集中在conf_gripper.hpp，此处仅定义参数与状态的含义。
  */
 #ifndef MOD_GRIPPER_HPP
 #define MOD_GRIPPER_HPP
@@ -12,7 +12,7 @@
 namespace my_engineer {
 
 /**
- * @brief 钩爪配置定义；唯一实际参数表位于01_Configuration/conf_gripper.cpp。
+ * @brief 钩爪配置定义；唯一实际参数表位于01_Configuration/Include/Chassis/conf_gripper.hpp。
  * @details 数组索引0为左、1为右。角度均为电机反馈坐标的带符号角度，单位deg；
  *          MIT下发时统一转换为rad，不在不同状态中重复乘左右方向。
  */
