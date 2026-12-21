@@ -13,7 +13,7 @@
 #include <type_traits>
 
 #define SHOOT_DIAL_GEAR_RATIO 71.26324462 ///< 电机转子圈数/拨盘输出轴圈数；含整个传动链，修改后重编译。
-#define SHOOT_DIAL_BULLETS_PER_REV 5U ///< 拨盘输出轴一圈弹位数；决定默认单发角度360/5=72°，修改后重编译。
+#define SHOOT_DIAL_BULLETS_PER_REV 5U ///< CAD拨盘转子有5组等距拨叶；输出轴一圈5弹位，单发360/5=72°，修改后重编译。
 namespace my_engineer {
 constexpr uint32_t SHOOT_CONTROL_PERIOD_MS = 1; ///< 发射任务周期ms；与PID的1ms采样一致，不独立改变。
 constexpr float ShootControlDt = SHOOT_CONTROL_PERIOD_MS * 0.001f; ///< PID采样时间s，积分乘dt、微分除dt。
@@ -63,6 +63,11 @@ struct SFrictionParam {
     uint32_t maxAttempts = 3; ///< 每次开轮允许的摩擦轮解堵脉冲次数；耗尽后继续限流速度闭环，不撤销开轮请求；
 };
 struct SDialParam {
+    float jamReverseMotorRpm = 500.0f; ///< 堵转反转速度幅值，电机转子rpm；目标方向与正常供弹相反。
+    uint32_t jamReverseDurationMs = 400; ///< 从首次下发反转目标起连续运行ms，不因未达到目标速度延长。
+    uint32_t jamReleasedMs = 500; ///< 最终失败或保持堵转后的零电流异常时长ms；结束不自动发弹。
+    uint32_t retryFrictionWaitMs = 1000; ///< 反转结束后等待摩擦轮重新就绪的最长ms，到期卸力。
+    uint32_t retryForwardTimeoutMs = 1500; ///< 唯一一次原目标重试的总时长上限ms，包含重试中轮速暂停。
     float direction = 1.0f; ///< 供弹方向，相对转子原始反馈坐标，只能+1/-1；角度距离全部填正值。
     float speedLimitRpm = 5000.0f; ///< 拨盘转子速度绝对上限rpm；位置动作还受位置PID输出限幅约束，默认实际上限3000。
     float currentLimit = 16000.0f; ///< 拨盘最终电流限幅，M3508原始码；堵转卸力时强制0，不受位置保持控制。
@@ -81,14 +86,14 @@ struct SDialParam {
     float progressFraction = 0.01f; ///< 最小进展占本次单发角度的比例，无单位；与progressMinDeg取较大值。
     float blockCurrent = 15000.0f; ///< 正常发射堵转反馈电流幅值门槛，原始码；大于该值且低速才计时。
     float blockSpeedRpm = 20.0f; ///< 正常发射堵转低速门槛，转子rpm；不用于校准顶紧识别。
-    uint32_t blockConfirmMs = 3000; ///< 正常发射低速大电流确认ms；确认后立即零电流并锁存堵转。
-    uint32_t moveTimeoutMs = 800; ///< 没有达到最小有效进展的最长ms；到期同样堵转卸力，不自动反退。
+    uint32_t blockConfirmMs = 3000; ///< 正常发射低速大电流确认ms；首次确认后反转并仅重试一次，再次失败卸力。
+    uint32_t moveTimeoutMs = 800; ///< 没有达到最小有效进展的最长ms；到期按首次堵转处理；重试阶段再次到期则卸力。
     float arrivedSpeedRpm = 30.0f; ///< 实际转子速度低于此幅值才允许判定到位，rpm。
     uint32_t arrivedStableMs = 20; ///< 实际位置和速度同时满足后的连续到位确认ms；不依赖规划状态。
     float arrivedDeg = 0.42097438f; ///< 单发到位输出轴角容差°
     float holdBlockDeg = 0.84194875f; ///< 保持位置偏差门槛，输出轴°
     float holdBlockCurrent = 1500.0f; ///< 保持位置堵转的反馈电流幅值门槛，原始码；与发射堵转门槛分开。
-    uint32_t holdBlockMs = 500; ///< 保持偏差且大电流连续确认ms，确认后同样立即卸力并等待新发射命令。
+    uint32_t holdBlockMs = 500; ///< 保持偏差且大电流连续确认ms，确认后直接卸力，异常保持jamReleasedMs后等待新沿。
     uint32_t shotFeedbackTimeoutMs = 1000; ///< 接受单发后等待新弹速值的最长ms；超时只记延迟失败，不自动补发。
 };
 /** @brief 发射热量门槛；只使用主板当前剩余热量，不进行本地冷却估算或发射预扣。 */
@@ -113,6 +118,7 @@ struct SShootParam {
         0.0f, ///< statistics_min_m_s：弹速有效范围下限m/s；0及负值始终排除，不建立去重基准。
         20.0f ///< statistics_max_m_s：弹速有效范围上限m/s；NaN/Inf及超范围值不计事件。
     };
+    uint32_t headOnlineConfirmMs = 200; ///< 两摩擦轮持续在线确认装头的时间ms；单轮离线立即撤销装头状态。
     uint32_t motorTimeoutMs = 100; ///< 单台CAN反馈超时ms；未收首帧即离线，时间戳0可以是真实首帧。
 };
 extern volatile SShootParam shootConfig; ///< RAM在线调参对象；

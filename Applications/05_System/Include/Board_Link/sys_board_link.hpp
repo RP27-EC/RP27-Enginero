@@ -30,6 +30,9 @@ public:
         uint32_t gimbalModeEdges = 0, gimbalEnableEdges = 0; ///< 逐包累计模式/使能跳变，重复值不增加。
         uint32_t gimbalEpoch = 0; ///< 每个云台使能/模式变化逐包累计，供低优先级任务识别同批中间跳变。
         uint32_t triggerEdges = 0; ///< 有效发射上升沿累计数，保留同批数据中的中间沿。
+        TickType_t lastReceivedTick=0; ///< 最近有效包真实到达tick。
+        uint32_t safetyEpoch=0; ///< 掉线/传输复位代数，重连不得续跑旧动作。
+        uint32_t launcherEpoch=0; ///< 发射总使能边沿代数，保留同批中间变化。
         communication::ELinkStatus link = communication::ELinkStatus::RESET;
     };
     struct SStatistics {
@@ -88,6 +91,10 @@ public:
      * @return 当前命令副本。
      */
     SCommands GetCommands() const;
+    /** @brief 输出前核对最新主板年龄及安全代数，旧周期计算结果不可跨掉线使用。 */
+    bool IsMasterOnline(uint32_t epoch) const;
+    /** @brief 核对快照的主板全局有效期；调用者仍须核对各类控制包有效期。 */
+    bool IsMasterOnline(const SCommands &,TickType_t now) const;
     /**
      * @brief 取得当前汇总反馈快照。
      * @details 在临界区内复制各业务反馈，避免发送任务读取到结构更新一半的数据。
@@ -136,6 +143,7 @@ private:
     size_t refereeHead_ = 0, refereeCount_ = 0;
     bool triggerArmed_ = false, receivedAny_ = false;
     TickType_t lastRx_ = 0, startedAt_ = 0;
+    CCommunication::SStatistics previousTransport_{}; ///< 用差值归集独立错误事件。
     uint8_t pendingTxMask_ = 0; ///< 只记录待发包类型，不缓存过期反馈值。
 };
 } // namespace my_engineer

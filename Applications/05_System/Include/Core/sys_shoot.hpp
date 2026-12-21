@@ -13,7 +13,8 @@ public:
         uint16_t coolingRate = 0; ///< 主板报告的冷却速率，仅观察，不参与本地热量估算。
         uint8_t allowedShootCount = 0; ///< 主板报告的允许发弹数，必须大于0才能接纳单发。
         bool online[3]{}; ///< 左轮/右轮/拨盘在线，必须已收到首帧且未超时。
-        bool ready = false;
+        bool masterOnline=false,headPresent=false,headConfirming=false,calibrationAttempted=false;
+        bool ready = false; ///< 正常就绪或500ms卸力解除后的新请求许可，不代表拨盘正在输出。
         float wheelRpm[2]{}; ///< 方向归一化的摩擦轮转速rpm。
         ShootSpeedFeedback shot{}; ///< 本地弹速变化事件；sequence只在有效弹速值变化时增加。
         uint32_t newSpeedSamples = 0, duplicateSpeedPackets = 0, invalidSpeedPackets = 0;
@@ -45,7 +46,10 @@ private:
     CDevMtrM3508 *motors_[3]{};
     CInfCAN::CCanTxNode tx_;
     float previousSpeed_ = 0;
-    bool speedSeen_ = false;
+    bool speedSeen_ = false,headTiming_=false,previousEnable_=false,previousMaster_=false;
+    uint32_t headSince_=0,lastSafetyEpoch_=0,lastLauncherEpoch_=0,lastDialSequence_=0,lastDialFrameMs_=0;
+    uint32_t previousFrictionBlocks_[2]{}; ///< 已归集的左右轮持续堵转事件数。
+    uint32_t previousJam_=0,previousRetryOK_=0,previousRetryFailed_=0,previousHoldJam_=0,previousHomeFailed_=0;
     /**
      * @brief 在同一CAN帧中提交三个发射电机的电流。
      * @details left/right/dial单位为M3508电流原始码；按设备ID填槽，未使用槽位置0，记录实际提交结果及累计失败数。

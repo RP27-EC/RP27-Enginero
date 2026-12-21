@@ -225,14 +225,15 @@ void CModGimbal::Update(const SInput &in,const SGimbalConfig &p,uint32_t now) {
             }
         }
     } else {StopAxis(0);StopAxis(1);}
-    info.shootReason=!in.valid?EReason::COMMAND:!in.enable?EReason::DISABLED:quiet?EReason::QUIET:!in.online[0]||!in.online[1]?EReason::OFFLINE:in.fault[0]||in.fault[1]||!in.driveReady[0]||!in.driveReady[1]?EReason::DRIVE:in.gyroMode&&!in.imuValid?EReason::IMU:EReason::NONE;
+    info.shootReason=!in.valid?EReason::COMMAND:!in.enable?EReason::DISABLED:quiet?EReason::QUIET:!in.online[0]||!in.online[1]?EReason::OFFLINE:in.fault[0]||in.fault[1]||!in.driveReady[0]||!in.driveReady[1]?EReason::DRIVE:in.gyroMode&&!in.imuValid?EReason::IMU:shootReady&&!info.shootActive?EReason::KINEMATIC:EReason::NONE;
     if(visualReady&&(info.home==EHome::UNHOMED||info.home==EHome::SEEK||info.home==EHome::BACKOFF))UpdateHome(in,p,now,dt);
     if(!visualReady&&(info.home==EHome::SEEK||info.home==EHome::BACKOFF)) {
         // 失能中断归位可以在下一次有效使能重新开始；故障超时则由FailHome锁存。
         info.home=EHome::UNHOMED;info.homed=false;homeTiming_=arriveTiming_=false;
     }
     const bool visualActive=visualReady&&info.home==EHome::READY;
-    const bool follow=in.gyroMode&&in.imuValid&&in.online[0]&&in.online[1]&&!in.fault[0]&&!in.fault[1]&&visualActive;
+    // 只有发射侧实际取得运行许可时才跟随；有新鲜反馈但未使能、使能超时或姿态奇异时，图传仍独立接收主板目标。
+    const bool follow=in.gyroMode&&in.imuValid&&info.shootActive&&visualActive;
     const auto source=follow?EVisualSource::IMU_FOLLOW:EVisualSource::MECHANICAL_TARGET;
     const bool visualEdge=visualActive!=previousVisual_||source!=info.visualSource||commandEdge||geometryEdge;
     if(source!=info.visualSource)++info.sourceTransitions;

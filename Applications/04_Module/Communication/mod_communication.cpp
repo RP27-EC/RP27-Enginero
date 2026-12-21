@@ -5,8 +5,9 @@
 
 namespace my_engineer {
 using namespace communication;
-EAppStatus CCommunication::Init(CInfUART &uart) {
-    if (uart_ || uart.interfaceStatus != APP_OK) return APP_ERROR;
+EAppStatus CCommunication::Init(CInfUART &uart,uint32_t receiveMaxAgeMs) {
+    if (uart_ || uart.interfaceStatus != APP_OK || !receiveMaxAgeMs || receiveMaxAgeMs>=0x80000000U) return APP_ERROR;
+    receiveMaxAgeMs_=receiveMaxAgeMs;
     rxStream_ = xStreamBufferCreateStatic(sizeof(rxStorage_), 1, rxStorage_, &rxControl_);
     if (!rxStream_) return APP_ERROR;
     uart_ = &uart;
@@ -23,10 +24,15 @@ EAppStatus CCommunication::SetCallbacks(const PacketCallback &packet, const Rese
 void CCommunication::ReceiveFromISR_(DataBuffer<uint8_t> &data, size_t size) {
     // ISR只复制已收字节。StreamBuffer单写者为UART ISR，单读者为接收任务。
     size = std::min(size, data.size());
-    const size_t copied = xStreamBufferSendFromISR(rxStream_, data.data(), size, nullptr);
-    if (copied != size) {
-        statistics_.rxDroppedBytes += uint32_t(size - copied);
-        rxOverflow_ = true;
+    size_t offset=0;
+    while(offset<size) {
+        SChunk chunk{};chunk.receivedMs=HAL_GetTick();chunk.size=uint16_t(std::min(size-offset,RX_CHUNK_BYTES));
+        std::copy_n(data.data()+offset,chunk.size,chunk.bytes);
+        if(xStreamBufferSendFromISR(rxStream_,&chunk,sizeof(chunk),nullptr)!=sizeof(chunk)) {
+            statistics_.rxDroppedBytes+=uint32_t(size-offset);if(!rxOverflow_)++statistics_.rxOverflowEvents;
+            rxOverflow_=true;break;
+        }
+        offset+=chunk.size;
     }
 }
 CCommunication::SStatistics CCommunication::GetStatistics() const {
@@ -47,7 +53,7 @@ void CCommunication::ResetReceive_(bool linkOffline) {
     // 清除半帧及已丢字节的缓存，然后通知系统层撤销旧命令有效性。
     taskENTER_CRITICAL();
     xStreamBufferReset(rxStream_);
-    parser_.Reset();
+    parser_.Reset();chunkSeen_=false;
     rxOverflow_ = false;
     taskEXIT_CRITICAL();
     if (resetCallback_) resetCallback_(linkOffline);
@@ -55,28 +61,32 @@ void CCommunication::ResetReceive_(bool linkOffline) {
 void CCommunication::ReceiveOnce() {
     if (!uart_) return;
     if (uart_->interfaceStatus == APP_ERROR) {
-        ResetReceive_(true);
-        uart_->Heartbeat(); // 复用现有驱动恢复UART，系统层处理失链业务。
-        ++statistics_.uartRestarts;
-    }
+        if(!uartErrorSeen_)++statistics_.uartErrorEvents;
+        uartErrorSeen_=true;
+        ResetReceive_(true);uart_->Heartbeat();++statistics_.uartRestarts;
+    } else uartErrorSeen_=false;
     if (rxOverflow_) ResetReceive_(false);
-    uint8_t data[128];
-    size_t budget = RX_BUFFER_SIZE; // 处理量有上界，避免最高优先级任务持续占用CPU。
-    while (budget) {
-        const size_t n = xStreamBufferReceive(rxStream_, data, std::min(budget, sizeof(data)), 0);
-        if (!n) break;
-        const TickType_t now = xTaskGetTickCount();
-        for (size_t i = 0; i < n; ++i)
-            parser_.Push(data[i], [this, now](uint8_t id, uint8_t, const uint8_t *p, size_t) {
-                DecodePacket_(id, p, now);
-            });
-        budget -= n;
+    // 过期DMA块和跨长间隔半帧不得复活旧使能；处理量固定有界。
+    size_t budget=RX_CHUNK_COUNT;
+    while(budget--) {
+        SChunk chunk{};const size_t n=xStreamBufferReceive(rxStream_,&chunk,sizeof(chunk),0);
+        if(!n)break;
+        if(rxOverflow_||n!=sizeof(chunk)||chunk.size>RX_CHUNK_BYTES){ResetReceive_(true);break;}
+        if(uint32_t(HAL_GetTick()-chunk.receivedMs)>=receiveMaxAgeMs_) {
+            ++statistics_.staleChunks;parser_.Reset();chunkSeen_=false;continue;
+        }
+        if(chunkSeen_&&uint32_t(chunk.receivedMs-lastChunkMs_)>=receiveMaxAgeMs_)parser_.Reset();
+        chunkSeen_=true;lastChunkMs_=frameArrivalMs_=chunk.receivedMs;
+        for(size_t i=0;i<chunk.size;++i)parser_.Push(chunk.bytes[i],[this](uint8_t id,uint8_t,const uint8_t *p,size_t) {
+            const uint32_t age=HAL_GetTick()-frameArrivalMs_;
+            DecodePacket_(id,p,xTaskGetTickCount()-pdMS_TO_TICKS(age));
+        });
     }
     statistics_.rxInvalidHeaders = parser_.invalidHeaders;
 }
 void CCommunication::DecodePacket_(uint8_t id, const uint8_t *p, TickType_t now) {
     SReceivedPacket packet{};
-    packet.packetID = id;
+    packet.packetID = id;packet.receivedMs=frameArrivalMs_;
     // 长度/帧ID已由拆帧器确认，此处只做字段解码，不判断使能、动作或包有效期。
     switch (id) {
     case PKT_CTRL_LAUNCHER:

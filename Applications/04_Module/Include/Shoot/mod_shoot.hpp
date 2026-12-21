@@ -4,7 +4,7 @@
 namespace my_engineer {
 enum class EFrictionState : uint8_t { STOPPED = 0, SPINUP, NORMAL, BOOST, RECOVERY, FAULT };
 enum class EDialState : uint8_t { UNCALIBRATED = 0, CALIBRATION_SEEK, CALIBRATION_BACKOFF,
-    READY, SHOT_FORWARD, PAUSED, JAM_RELEASED, CALIBRATION_FAILED, FAULT };
+    READY, SHOT_FORWARD, PAUSED, JAM_RELEASED, CALIBRATION_FAILED, FAULT, JAM_REVERSE, RETRY_WAIT, RETRY_FORWARD };
 enum class EShootStopReason : uint8_t { NONE = 0, DISABLED, REMOTE_LOST, LINK_LOST, MOTOR_OFFLINE,
     CAN_FAULT, FRICTION_STUCK, DIAL_STUCK, TASK_TIMEOUT, PARAMETER_ERROR, REFEREE_DISABLED };
 struct SShotDelayStatistics {
@@ -29,6 +29,7 @@ public:
     // currentLeft：左摩擦轮PID与差速补偿后的电流指令，3508原始码。
     // currentRight：右摩擦轮PID与差速补偿后的电流指令，3508原始码。
     int16_t currentLeft = 0, currentRight = 0;
+    uint32_t blockCount[2]{}; ///< 左右轮持续堵转确认事件，正常恢复和Stop不清历史。
     uint32_t frictionAttempts = 0; ///< 本次摩擦轮解堵已尝试的次数。
     bool ready = false; ///< 摩擦轮是否经过速度误差和稳定时长确认，可作为拨盘联锁许可。
     /**
@@ -71,6 +72,7 @@ private:
     // leftBlocking_：左摩擦轮堵转持续计时标志。
     // rightBlocking_：右摩擦轮堵转持续计时标志。
     bool stable_ = false, leftBlocking_ = false, rightBlocking_ = false;
+    bool blockConfirmed_[2]{}; ///< 持续堵转事件锁存；真实低速大电流条件解除后才允许记下一次。
     float differenceFiltered_ = 0; ///< 左右轮按方向归一化后的转速差低通值，rpm。
     float intervalPeakDifferenceRpm_ = 0;
     uint16_t differenceShotSequence_ = 0;
@@ -116,10 +118,10 @@ private:
     bool FrictionReady(uint32_t, float, float);
 };
 
-/** 拨盘仅单发：正常堵转锁存后零电流，下一次有效发射上升沿从当前位置恢复。 */
+/** @brief 单发双环PID、一次反转重试及500ms异常卸力；不缓存忙时指令。 */
 class CModDial {
 public:
-    EDialState dialState = EDialState::UNCALIBRATED; ///< 未校准0/寻找1/回退2/就绪3/前进4/暂停5/堵转卸力6/校准失败7/参数故障8。
+    EDialState dialState = EDialState::UNCALIBRATED; ///< 未校准0/寻找1/回退2/就绪3/前进4/暂停5/卸力6/校准失败7/参数错8/反转9/等轮速10/重试11。
     EShootStopReason stopReason = EShootStopReason::DISABLED;
     PID_Controller_t dialPositionPid{}, dialSpeedPid{}; ///< 转子°→rpm位置环，rpm→电流码速度环。
     int16_t currentDial = 0; ///< 最终拨盘电流原始码；JAM_RELEASED始终为0。
@@ -130,15 +132,18 @@ public:
     double dialAngleDeg = 0, targetAngleDeg = 0, errorAngleDeg = 0; ///< 拨盘输出轴角度°。
     bool calibrated = false, calibrationOutput = false, holdOutput = false;
     uint32_t acceptedShots = 0, completedShots = 0, jamCount = 0, rejectedShots = 0;
+    uint32_t retrySuccessCount=0,retryFailureCount=0,holdJamCount=0,calibrationFailureCount=0; ///< 动作事件计数，恢复保留。
+    bool retryUsed=false,awaitingNewTrigger=false; ///< 本发已使用唯一自动重试；异常解除后等待新沿期间仍零电流。
+    uint32_t recoveryElapsedMs=0; ///< 当前反转或异常卸力已持续ms，只读观察。
     uint32_t lastShotDelayMs = 0, shotDelaySamples = 0, shotDelayTimeouts = 0;
     bool shotDelayValid = false, shotDelayWaiting = false;
     SShotDelayStatistics singleDelayStatistics{};
-    volatile uint8_t calibrationRequest = 0; ///< 调试器写1请求机械校准，处理后回0；协议无校准位，不占用保留字节。
+    volatile uint8_t calibrationRequest = 0; ///< 调试器写1请求机械校准，要求launcher_enable=1及新鲜命令/反馈，处理后回0；失能中断后新使能或重新装头才自动重试。
     volatile uint8_t clearDelayStatisticsRequest = 0; ///< 写1仅清延迟统计，不改变运动目标或校准零位。
     /**
      * @brief 执行一个拨盘校准、单发或保护周期。
-     * @details 综合当前使能、命令有效性、CAN在线、摩擦轮就绪和裁判许可，消费新上升沿，执行直接双环位控及校准；堵转恢复从实际位置建立新目标，统一限制最终电流。
-     * @param enabled 主板当前有效总使能；false时普通发射零电流，显式校准使用独立许可。
+     * @details 综合当前使能、在线和裁判许可，执行校准、双环单发、一次原目标重试及500ms异常卸力；忙时消费请求不缓存。
+     * @param enabled 主板当前有效总使能；false时普通发射与显式校准均立即零电流。
      * @param commandValid 0x00控制包是否仍在有效期内；false时停止动作并撤销输出。
      * @param feedbackOnline 拨盘是否已收到首帧且反馈未超时。
      * @param frictionReady 双摩擦轮已稳定就绪；普通运动中失去就绪会暂停并保持位置。
@@ -168,6 +173,10 @@ public:
      * @brief 设置已经消费的发射上升沿计数。
      * @details 启动时将sequence作为基准，防止控制任务运行前已收到的旧触发在启动后补发；不改变机械状态。
      */
+    /** @brief 装头失效或主板会话变化时撤销校准和全部运动；不清历史计数。position为真实累计编码器。 */
+    void InvalidateCalibration(int64_t position);
+    /** @brief 总使能发生中间关闭边沿时取消旧动作；已完成零点保留，未完成校准记失败。 */
+    void CancelMotion(int64_t position);
     void SetTriggerBaseline(uint32_t sequence) { singleSeen_ = sequence; } ///< 启动时消费已有触发
 private:
     static constexpr size_t LatencyCapacity = 8;
@@ -177,6 +186,8 @@ private:
     uint32_t shotSequenceSeen_ = 0;
     bool shotSequenceInitialized_ = false;
     SShootParam param_{};
+    double retryTarget_=0; ///< 堵转前原单发绝对目标计数，反转不能改变它。
+    uint32_t retryStartedMs_=0; ///< 开始前进重试的HAL ms，暂停期间也不重置。
     double savedTarget_ = 0; ///< 摩擦轮暂未就绪时保存本次单发终点，恢复后继续同一目标。
     uint32_t arrivedMs_ = 0, stateMs_ = 0, progressMs_ = 0; ///< 到位连续计时、状态起点和最近有效进展时刻，单位HAL ms。
     uint32_t dialBlockMs_ = 0, holdBlockMs_ = 0, singleSeen_ = 0;
@@ -205,9 +216,13 @@ private:
     bool MoveBlocked(uint32_t, int64_t, float, int);
     /**
      * @brief 进入拨盘堵转锁存并立即卸力。
-     * @details 清控制状态、PID和待测速队列，将电流置0并取消保持许可，累计堵转次数；等待新的有效发射上升沿恢复，不自动反转。
+     * @details 清控制状态、PID和待测速队列，将电流置0并取消保持；异常维持config配置时长后等待新沿，不自动续发。
      */
-    void ReleaseJam();
+    void ReleaseJam(uint32_t now);
+    /** @brief 首次单发堵转转入反向速度闭环；保存原目标，仅允许一次自动重试。 */
+    void BeginRecovery(float rpm,uint32_t now);
+    /** @brief 校准失败集中卸力并只记一次事件，不自动重复校准。 */
+    void FailCalibration(int64_t position);
     /**
      * @brief 停止当前拨盘动作并以实际位置更新目标。
      * @details position为累计转子计数；清控制状态和PID、零电流，撤销校准/保持输出许可，并清堵转连续计时。

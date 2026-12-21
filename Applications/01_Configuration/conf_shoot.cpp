@@ -52,7 +52,7 @@ bool ValidFrictionParam(const SShootParam &p) {
         !Duration(f.readyStableMs) || !Duration(f.startupGraceMs) || f.blockSpeedRpm <= 0 || f.blockCurrent <= 0 ||
         f.boostCurrent <= 0 || f.boostCurrent > DjiCurrentProtocolMax || !Duration(f.blockConfirmMs) ||
         !Duration(f.boostMs) || !Duration(f.recoveryMs) || f.maxAttempts > 100) return false;
-    return Duration(p.motorTimeoutMs) && a.step_up_rpm > 0 && a.step_down_rpm > 0 && a.max_speed_rpm > 0 && a.max_speed_rpm <= 32767 &&
+    return Duration(p.headOnlineConfirmMs) && Duration(p.motorTimeoutMs) && a.step_up_rpm > 0 && a.step_down_rpm > 0 && a.max_speed_rpm > 0 && a.max_speed_rpm <= 32767 &&
         Nonnegative(a.margin_m_s) && Nonnegative(a.deadband_m_s) && Positive(a.fallback_limit_m_s) &&
         a.fallback_limit_m_s > a.margin_m_s && Duration(a.feedback_timeout_ms) && Duration(a.max_sample_age_ms) &&
         a.feedback_timeout_ms <= a.max_sample_age_ms && a.settle_time_ms <= a.max_sample_age_ms &&
@@ -61,7 +61,9 @@ bool ValidFrictionParam(const SShootParam &p) {
 /** @brief 仅验证拨盘单发、校准、限流与反馈超时；摩擦轮的独立调参错误不进入本判定。 */
 bool ValidDialParam(const SShootParam &p) {
     const auto &d=p.dial;
-    if (std::fabs(d.direction) != 1 || !Positive(d.speedLimitRpm) || d.speedLimitRpm > 32767 ||
+    if (!Positive(d.jamReverseMotorRpm) || d.jamReverseMotorRpm>d.speedLimitRpm ||
+        !Duration(d.jamReverseDurationMs) || !Duration(d.jamReleasedMs) ||
+        !Duration(d.retryFrictionWaitMs) || !Duration(d.retryForwardTimeoutMs) || std::fabs(d.direction) != 1 || !Positive(d.speedLimitRpm) || d.speedLimitRpm > 32767 ||
         !Positive(d.currentLimit) || d.currentLimit > DjiCurrentProtocolMax ||
         !ValidPid(d.positionPid) || !ValidPid(d.speedPid) || !Positive(d.singleAdvanceDeg) ||
         !Positive(d.calibrationSpeedRpm) || d.calibrationSpeedRpm > d.speedLimitRpm ||

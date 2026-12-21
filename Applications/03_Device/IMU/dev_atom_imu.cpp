@@ -36,7 +36,7 @@ void CDevAtomImu::SaveFromISR(DataBuffer<uint8_t> &data, size_t n) {
         SChunk chunk{};chunk.receivedMs=HAL_GetTick();chunk.size=uint16_t(std::min(n-offset,ChunkBytes));
         std::copy_n(data.data()+offset,chunk.size,chunk.bytes);
         const size_t copied=xStreamBufferSendFromISR(stream_,&chunk,sizeof(chunk),nullptr);
-        if(copied!=sizeof(chunk)){statistics.droppedBytes+=uint32_t(n-offset);overflow_=true;break;}
+        if(copied!=sizeof(chunk)){statistics.droppedBytes+=uint32_t(n-offset);if(!overflow_)++statistics.overflowEvents;overflow_=true;break;}
         offset+=chunk.size;
     }
 }
@@ -53,8 +53,11 @@ CDevAtomImu::SFeedback CDevAtomImu::GetFeedback() const {
 void CDevAtomImu::Poll() {
     if (!uart_) return;
     if (uart_->interfaceStatus==APP_ERROR) {
+        if(!uartErrorSeen_)++statistics.uartErrorEvents;
+        uartErrorSeen_=true;
         ResetStream(); uart_->Heartbeat(); ++statistics.uartRestarts;
     }
+    if(uart_->interfaceStatus!=APP_ERROR)uartErrorSeen_=false;
     if (overflow_) ResetStream();
     size_t budget=ChunkCapacity;
     while(budget--) {

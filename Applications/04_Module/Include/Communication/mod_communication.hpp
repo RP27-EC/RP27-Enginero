@@ -16,6 +16,7 @@ public:
     /** @brief 一帧解码结果；仅packetID对应的成员有效，无动作执行或超时含义。 */
     struct SReceivedPacket {
         uint8_t packetID = 0;
+        uint32_t receivedMs=0; ///< DMA到达时刻ms，内部元数据，不在线缆上传输。
         communication::SLauncherCtrlPack launcher;
         communication::SGimbalDualCtrlPack gimbal;
         communication::SRefereeInfoPack referee;
@@ -35,13 +36,14 @@ public:
         uint32_t rxDroppedBytes = 0; ///< ISR环形缓存不足而丢失的字节数。
         uint32_t rxInvalidHeaders = 0; ///< 帧头长度或ID不一致次数。
         uint32_t uartRestarts = 0;   ///< UART错误后的恢复尝试次数。
+        uint32_t rxOverflowEvents=0,uartErrorEvents=0,staleChunks=0; ///< 溢出、串口错误事件及过期数据块次数。
         uint32_t txErrors = 0;       ///< 已空闲时实际发送提交失败次数。
     };
     // 两类回调均在接收任务中调用，不在ISR中执行；payload解码结果不得保存其引用。
     using PacketCallback = std::function<void(const SReceivedPacket &, TickType_t)>;
     using ResetCallback = std::function<void(bool)>; ///< true为UART错误，false为接收缓存溢出。
 
-    EAppStatus Init(CInfUART &uart); ///< 绑定已注册接口，登记ISR搬运回调，不启动DMA。
+    EAppStatus Init(CInfUART &uart,uint32_t receiveMaxAgeMs); ///< 绑定已注册接口及最大数据年龄ms，登记ISR回调，不启动DMA；年龄由通信config传入。
     EAppStatus SetCallbacks(const PacketCallback &packet, const ResetCallback &reset);
     EAppStatus StartReceive(); ///< 最高优先级接收任务启动后调用一次。
     void ReceiveOnce();       ///< 有界处理一次缓存；循环和延时由Tasks负责。
@@ -57,8 +59,11 @@ private:
     ResetCallback resetCallback_;
     SStatistics statistics_{};
     communication::CFrameParser parser_;
-    static constexpr size_t RX_BUFFER_SIZE = 512; ///< 接收容量，byte；限定一次轮询的最大处理量。
-    uint8_t rxStorage_[RX_BUFFER_SIZE + 1]{}; ///< 静态StreamBuffer额外1字节用于区分空/满。
+    static constexpr size_t RX_CHUNK_BYTES=32,RX_CHUNK_COUNT=16;
+    struct SChunk {uint32_t receivedMs=0;uint16_t size=0;uint8_t bytes[RX_CHUNK_BYTES]{};};
+    uint8_t rxStorage_[sizeof(SChunk)*RX_CHUNK_COUNT+1]{}; ///< 16份32B及到达时间，额外1B区分空满。
+    uint32_t receiveMaxAgeMs_=0,lastChunkMs_=0,frameArrivalMs_=0;
+    bool chunkSeen_=false,uartErrorSeen_=false;
     StaticStreamBuffer_t rxControl_{};
     StreamBufferHandle_t rxStream_ = nullptr;
     volatile bool rxOverflow_ = false;

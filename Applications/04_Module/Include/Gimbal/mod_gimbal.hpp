@@ -6,7 +6,7 @@ class CModGimbal {
 public:
     enum class EHome : uint8_t { UNHOMED, SEEK, BACKOFF, READY, FAULT };
     enum class EVisualSource : uint8_t { MECHANICAL_TARGET, IMU_FOLLOW };
-    enum class EReason : uint8_t { NONE, DISABLED, COMMAND, OFFLINE, DRIVE, IMU, HOME, PARAMETER, QUIET, CAN };
+    enum class EReason : uint8_t { NONE, DISABLED, COMMAND, OFFLINE, DRIVE, IMU, HOME, PARAMETER, QUIET, CAN, KINEMATIC };
     struct SInput {
         bool valid=false,enable=false,gyroMode=false;
         float targetDeg[2]{}; ///< 主板共享目标的yaw/pitch°，已从rad转换。

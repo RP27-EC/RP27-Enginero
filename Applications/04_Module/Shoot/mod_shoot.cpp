@@ -33,7 +33,7 @@ void CModFriction::Stop() {
     frictionState = EFrictionState::STOPPED;
     currentLeft = currentRight = 0;
     ready = stable_ = leftBlocking_ = rightBlocking_ = false;
-    frictionAttempts = 0;
+    frictionAttempts = 0;blockConfirmed_[0]=blockConfirmed_[1]=false;
     speed.learning = false;
     ResetFrictionPid();
 }
@@ -163,6 +163,10 @@ void CModFriction::CheckFrictionBlock(uint32_t now, float left, float right, int
     const bool rightBlocked = std::fabs(right) < param.blockSpeedRpm && std::abs(rightCurrent) >= param.blockCurrent; // 右摩擦轮低速且大电流的瞬时堵转判据。
     const bool leftConfirmed = Confirmed(leftBlocked, leftBlocking_, blockLeftMs_, now, param.blockConfirmMs); // 左摩擦轮堵转判据是否持续达到确认时长。
     const bool rightConfirmed = Confirmed(rightBlocked, rightBlocking_, blockRightMs_, now, param.blockConfirmMs); // 右摩擦轮堵转判据是否持续达到确认时长。
+    if(!leftBlocked)blockConfirmed_[0]=false;
+    if(!rightBlocked)blockConfirmed_[1]=false;
+    if(leftConfirmed&&!blockConfirmed_[0]){++blockCount[0];blockConfirmed_[0]=true;}
+    if(rightConfirmed&&!blockConfirmed_[1]){++blockCount[1];blockConfirmed_[1]=true;}
     if (!leftConfirmed && !rightConfirmed) return;
 
     leftBlocking_ = rightBlocking_ = stable_ = false;
@@ -464,155 +468,188 @@ void CModDial::ObserveShot(const ShootSpeedFeedback &shot, uint32_t now) {
 void CModDial::StopAt(int64_t position) {
     ResetMoveState(); ResetDialPid();
     currentDial = 0; dialTarget = position;
+    dialAngleDeg = targetAngleDeg = DialCountsToDeg(static_cast<double>(position - dialOrigin));
+    errorAngleDeg = 0; // 停止时仍发布实际位置，避免失能早退留下旧观察角度。
     holdOutput = calibrationOutput = false;
     dialBlocking_ = holdBlocking_ = false;
 }
 /**
  * @brief 进入拨盘堵转锁存并立即卸力。
- * @details 清控制状态、PID和待测速队列，将电流置0并取消保持许可，累计堵转次数；等待新的有效发射上升沿恢复，不自动反转。
+ * @details 清控制状态、PID和待测速队列，将电流置0并取消保持；异常持续配置时长后等待新沿，不自动续发。
  */
-void CModDial::ReleaseJam() {
+void CModDial::ReleaseJam(uint32_t now) {
     // 任何进入堵转的分支都集中在此卸力，禁止后续HoldControl覆盖零电流。
     ResetMoveState(); ResetDialPid(); currentDial = 0;
     holdOutput = calibrationOutput = false;
     dialBlocking_ = holdBlocking_ = false;
     dialState = EDialState::JAM_RELEASED;
     stopReason = EShootStopReason::DIAL_STUCK;
-    ++jamCount;
+    stateMs_=now;awaitingNewTrigger=true;recoveryElapsedMs=0;
     latencyHead_ = latencyTail_ = latencyCount_ = 0;
     shotDelayWaiting = false;
 }
+/** @brief 撤销本次校准和运动；枪头拆卸、主板掉线或会话变化后不能沿用旧弹位。 */
+void CModDial::InvalidateCalibration(int64_t position) {
+    if(dialState==EDialState::CALIBRATION_SEEK||dialState==EDialState::CALIBRATION_BACKOFF)++calibrationFailureCount;
+    StopAt(position);calibrated=false;dialState=EDialState::UNCALIBRATED;
+    retryUsed=false;awaitingNewTrigger=false;calibrationRequest=0;
+    latencyHead_=latencyTail_=latencyCount_=0;shotDelayWaiting=false;
+}
+/** @brief 消费总使能关闭边沿，取消旧发射/重试；下一次使能也不得续跑旧目标。 */
+void CModDial::CancelMotion(int64_t position) {
+    if(dialState==EDialState::CALIBRATION_SEEK||dialState==EDialState::CALIBRATION_BACKOFF)FailCalibration(position);
+    else {StopAt(position);if(dialState!=EDialState::CALIBRATION_FAILED&&dialState!=EDialState::FAULT&&dialState!=EDialState::JAM_RELEASED)dialState=calibrated?EDialState::READY:EDialState::UNCALIBRATED;}
+    awaitingNewTrigger=true;retryUsed=false;latencyHead_=latencyTail_=latencyCount_=0;shotDelayWaiting=false;
+}
+/** @brief 校准失败只计进入事件并立即卸力；重新校准必须由System重新发起。 */
+void CModDial::FailCalibration(int64_t position) {
+    if(dialState!=EDialState::CALIBRATION_FAILED)++calibrationFailureCount;
+    StopAt(position);calibrated=false;dialState=EDialState::CALIBRATION_FAILED;
+}
+/** @brief 首次堵转保存绝对目标并反向500转子rpm，计时从本周期首次下发目标起开始。 */
+void CModDial::BeginRecovery(float rpm,uint32_t now) {
+    ++jamCount;retryUsed=true;retryTarget_=dialTarget;ResetMoveState();ResetDialPid();
+    dialBlocking_=holdBlocking_=false;dialState=EDialState::JAM_REVERSE;stateMs_=now;
+    currentDial=SpeedControl(-param_.dial.direction*param_.dial.jamReverseMotorRpm,rpm);
+    recoveryElapsedMs=0;
+}
 /**
- * @brief 执行一个拨盘校准、单发或保护周期。
- * @details 综合当前使能、命令有效性、CAN在线、摩擦轮就绪和裁判许可，消费新上升沿，执行直接双环位控及校准；堵转恢复从实际位置建立新目标，统一限制最终电流。
- * @param enabled 主板当前有效总使能；false时普通发射零电流，显式校准使用独立许可。
- * @param commandValid 0x00控制包是否仍在有效期内；false时停止动作并撤销输出。
- * @param feedbackOnline 拨盘是否已收到首帧且反馈未超时。
- * @param frictionReady 双摩擦轮已稳定就绪；普通运动中失去就绪会暂停并保持位置。
- * @param fireAllowed 裁判包有效、主板剩余热量严格大于config门槛且允许发数为正；只约束新单发，本地不估算或预扣热量。
- * @param feedMode false停止供弹并保持停止位置，true允许单发。
- * @param sequence 有效发射上升沿的累计计数；变化时产生本周期新请求，重复值不重发。
- * @param position 拨盘电机实际累计转子编码器计数，不是输出轴角度。
- * @param rpm 拨盘电机原始反馈转子速度，rpm。
- * @param current 拨盘电机反馈电流，M3508原始码，用于堵转检测。
- * @param now 本周期HAL毫秒时刻，允许uint32自然回绕。
+ * @brief 每1ms推进拨盘校准、单发、一次反转重试和异常卸力；不发送CAN。
+ * @details enabled/commandValid/feedbackOnline任何一项撤销都立即零电流；总使能不能被校准或解堵绕过。
+ *          新请求只在空闲且calibrated、轮速和裁判许可齐全时接纳，忙时消费不缓存。
+ *          反转后继续原绝对目标；重试失败卸力500ms，随后仍零电流等待新沿。
+ * @param enabled 主板有效总使能，false禁止所有运动。
+ * @param commandValid 主板及0x00有效期许可，false不能续跑旧动作。
+ * @param feedbackOnline 拨盘真实CAN反馈有效许可。
+ * @param frictionReady 双摩擦轮稳定就绪，仅接纳新发和向前供弹需要。
+ * @param fireAllowed 新鲜主板热量/允许发数许可，只约束新发，不重复扣热。
+ * @param feedMode false中止供弹，不能启动或继续解堵。
+ * @param sequence 已累计触发上升沿计数，本周期无条件消费，不排队。
+ * @param position 累计转子编码器计数；rpm为转子rpm，current为反馈电流码，now为HAL ms。
  */
-void CModDial::Process(bool enabled, bool commandValid, bool feedbackOnline, bool frictionReady,
-                       bool fireAllowed, bool feedMode, uint32_t sequence,
-                       int64_t position, float rpm, int current, uint32_t now) {
-    param_ = ReadTuning(shootConfig);
-    const auto &p = param_.dial;
-    measuredSpeedRpm = rpm;
-    const bool request = sequence != singleSeen_;
-    singleSeen_ = sequence; // 本周期不能执行的命令也消费，不等条件恢复后补发。
-    holdOutput = calibrationOutput = false;
-    if (clearDelayStatisticsRequest == 1) { ClearDelayStatistics(); clearDelayStatisticsRequest = 0; }
-    const bool calibrate = calibrationRequest == 1;
-    calibrationRequest = 0;
-    if (!ValidDialParam(param_)) {
-        StopAt(position); dialState = EDialState::FAULT;
-        stopReason = EShootStopReason::PARAMETER_ERROR; return;
+void CModDial::Process(bool enabled,bool commandValid,bool feedbackOnline,bool frictionReady,
+                      bool fireAllowed,bool feedMode,uint32_t sequence,int64_t position,float rpm,int current,uint32_t now) {
+    param_=ReadTuning(shootConfig);const auto &p=param_.dial;measuredSpeedRpm=rpm;
+    const bool request=sequence!=singleSeen_;singleSeen_=sequence;
+    holdOutput=calibrationOutput=false;
+    if(clearDelayStatisticsRequest==1){ClearDelayStatistics();clearDelayStatisticsRequest=0;}
+    const bool calibrate=calibrationRequest==1;calibrationRequest=0;
+    if(!ValidDialParam(param_)){StopAt(position);calibrated=false;dialState=EDialState::FAULT;stopReason=EShootStopReason::PARAMETER_ERROR;return;}
+    SyncPid(dialPositionPid,p.positionPid,p.speedLimitRpm);SyncPid(dialSpeedPid,p.speedPid,p.currentLimit);
+    if(!initialized_){dialOrigin=position;dialTarget=position;initialized_=true;}
+    if(!feedbackOnline||!commandValid) {
+        if(dialState==EDialState::CALIBRATION_SEEK||dialState==EDialState::CALIBRATION_BACKOFF)FailCalibration(position);
+        else {StopAt(position);dialState=EDialState::UNCALIBRATED;calibrated=false;}
+        stopReason=!commandValid?EShootStopReason::LINK_LOST:EShootStopReason::MOTOR_OFFLINE;return;
     }
-    SyncPid(dialPositionPid, p.positionPid, p.speedLimitRpm);
-    SyncPid(dialSpeedPid, p.speedPid, p.currentLimit);
-    if (!feedbackOnline || !commandValid) {
-        // 失联不清除既有堵转锁存；重连也必须有新发射上升沿才能恢复。
-        const auto previous = dialState;
-        StopAt(position);
-        const bool calibrating = previous == EDialState::CALIBRATION_SEEK || previous == EDialState::CALIBRATION_BACKOFF;
-        dialState = calibrating ? EDialState::CALIBRATION_FAILED :
-            previous == EDialState::JAM_RELEASED ? previous : EDialState::UNCALIBRATED;
-        stopReason = !commandValid ? EShootStopReason::LINK_LOST : EShootStopReason::MOTOR_OFFLINE;
-        return;
+    if(!enabled) {
+        if(dialState==EDialState::CALIBRATION_SEEK||dialState==EDialState::CALIBRATION_BACKOFF)FailCalibration(position);
+        else {const auto state=dialState;StopAt(position);if(state!=EDialState::CALIBRATION_FAILED&&state!=EDialState::FAULT&&state!=EDialState::JAM_RELEASED)dialState=calibrated?EDialState::READY:EDialState::UNCALIBRATED;}
+        stopReason=EShootStopReason::DISABLED;return;
     }
-    if (!initialized_) { dialOrigin = position; dialTarget = position; initialized_ = true; }
-    if (calibrate) {
-        StopAt(position); calibrated = false;
-        dialState = EDialState::CALIBRATION_SEEK;
-        stateMs_ = now;
-    }
-    const bool calibrating = dialState == EDialState::CALIBRATION_SEEK || dialState == EDialState::CALIBRATION_BACKOFF;
-    // 调试器显式校准请求不依赖开轮许可；但必须有新鲜主板命令和拨盘反馈。
-    if (calibrating) {
-        calibrationOutput = true;
-        if (dialState == EDialState::CALIBRATION_SEEK) {
-            currentDial = SpeedControl(p.direction * p.calibrationSpeedRpm, rpm);
-            const bool tight = std::abs(current) >= p.calibrationStallCurrent && std::fabs(rpm) <= p.calibrationStallSpeedRpm;
-            if (Confirmed(tight, dialBlocking_, dialBlockMs_, now, p.calibrationStallConfirmMs)) {
-                dialTarget = static_cast<double>(position) - p.direction * DialDegToCounts(p.calibrationBackoffDeg);
-                ResetMoveState(); ResetDialPid(); currentDial = 0;
-                dialBlocking_ = false; dialState = EDialState::CALIBRATION_BACKOFF; stateMs_ = now;
-            } else if (uint32_t(now - stateMs_) >= p.calibrationSeekTimeoutMs) {
-                StopAt(position); dialState = EDialState::CALIBRATION_FAILED;
+    if(calibrate){StopAt(position);calibrated=false;awaitingNewTrigger=false;retryUsed=false;dialState=EDialState::CALIBRATION_SEEK;stateMs_=now;}
+    const bool calibrating=dialState==EDialState::CALIBRATION_SEEK||dialState==EDialState::CALIBRATION_BACKOFF;
+    if(calibrating) {
+        calibrationOutput=true;
+        switch(dialState) {
+        case EDialState::CALIBRATION_SEEK:
+            currentDial=SpeedControl(p.direction*p.calibrationSpeedRpm,rpm);
+            if(Confirmed(std::abs(current)>=p.calibrationStallCurrent&&std::fabs(rpm)<=p.calibrationStallSpeedRpm,
+                         dialBlocking_,dialBlockMs_,now,p.calibrationStallConfirmMs)) {
+                dialTarget=double(position)-p.direction*DialDegToCounts(p.calibrationBackoffDeg);
+                ResetMoveState();ResetDialPid();currentDial=0;dialBlocking_=false;
+                dialState=EDialState::CALIBRATION_BACKOFF;stateMs_=now;
+            } else if(uint32_t(now-stateMs_)>=p.calibrationSeekTimeoutMs)FailCalibration(position);
+            break;
+        case EDialState::CALIBRATION_BACKOFF:
+            currentDial=PositionControl(dialTarget,position,rpm);
+            if(MoveArrived(position,rpm,now,DialDegToCounts(p.calibrationArrivedDeg))) {
+                dialOrigin=position;StopAt(position);calibrated=true;dialState=EDialState::READY;
+            } else if(uint32_t(now-stateMs_)>=p.calibrationBackoffTimeoutMs)FailCalibration(position);
+            break;
+        default:break;
+        }
+    } else if(dialState==EDialState::CALIBRATION_FAILED||dialState==EDialState::FAULT||!calibrated) {
+        currentDial=0;
+    } else if(dialState==EDialState::JAM_RELEASED) {
+        currentDial=0;recoveryElapsedMs=now-stateMs_;
+        if(recoveryElapsedMs>=p.jamReleasedMs) {
+            // 本周期只解除异常，消费掉此周期请求；后续必须新沿，且不跳回失败前目标。
+            StopAt(position);dialState=EDialState::READY;awaitingNewTrigger=true;retryUsed=false;
+        }
+    } else if(!feedMode) {
+        const bool recovering=dialState==EDialState::JAM_REVERSE||dialState==EDialState::RETRY_WAIT||dialState==EDialState::RETRY_FORWARD;
+        if(recovering){ReleaseJam(now);}
+        else {
+            if(dialState!=EDialState::READY)StopAt(position);
+            dialState=EDialState::READY;
+            if(!awaitingNewTrigger) {
+                currentDial=HoldControl(dialTarget,position,rpm);holdOutput=true;
+                if(Confirmed(std::fabs(DialCountsToDeg(dialTarget-position))>p.holdBlockDeg&&std::abs(current)>p.holdBlockCurrent,
+                             holdBlocking_,holdBlockMs_,now,p.holdBlockMs)){++holdJamCount;ReleaseJam(now);}
             }
-        } else {
-            currentDial = PositionControl(dialTarget, position, rpm);
-            if (MoveArrived(position, rpm, now, DialDegToCounts(p.calibrationArrivedDeg))) {
-                dialOrigin = position; StopAt(position); calibrated = true; dialState = EDialState::READY;
-            } else if (uint32_t(now - stateMs_) >= p.calibrationBackoffTimeoutMs) {
-                StopAt(position); dialState = EDialState::CALIBRATION_FAILED;
-            }
         }
-    } else if (dialState == EDialState::JAM_RELEASED || dialState == EDialState::CALIBRATION_FAILED || dialState == EDialState::FAULT) {
-        // 恢复入口在普通ready判断之前。只有正常堵转能由新发射恢复，校准失败须重新校准。
-        currentDial = 0;
-        if (dialState == EDialState::JAM_RELEASED && request && enabled && feedMode && frictionReady && fireAllowed) {
-            StopAt(position); dialState = EDialState::READY;
+    } else {
+        if(request) {
+            if(dialState==EDialState::READY&&frictionReady&&fireAllowed) {
+                dialTarget=double(position)+p.direction*DialDegToCounts(p.singleAdvanceDeg);
+                ResetMoveState();ResetDialPid();dialBlocking_=false;retryUsed=false;awaitingNewTrigger=false;
+                dialState=EDialState::SHOT_FORWARD;stateMs_=progressMs_=now;progressPosition_=position;
+                ++acceptedShots;QueueLatency(now);
+            } else ++rejectedShots;
         }
-    } else if (!enabled) {
-        StopAt(position); dialState = EDialState::READY;
-        stopReason = EShootStopReason::DISABLED;
-    } else if (!feedMode) {
-        if (dialState != EDialState::READY) StopAt(position);
-        dialState = EDialState::READY;
-        currentDial = HoldControl(dialTarget, position, rpm); holdOutput = true;
-        if (Confirmed(std::fabs(DialCountsToDeg(dialTarget - position)) > p.holdBlockDeg &&
-                      std::abs(current) > p.holdBlockCurrent,
-                      holdBlocking_, holdBlockMs_, now, p.holdBlockMs)) ReleaseJam();
-    }
-    // 校准/故障分支不进入普通位置保持，避免覆盖卸力指令。
-    const bool normal = dialState == EDialState::READY || dialState == EDialState::UNCALIBRATED ||
-                        dialState == EDialState::SHOT_FORWARD || dialState == EDialState::PAUSED;
-    if (!calibrating && normal && enabled && feedMode) {
-        if (dialState == EDialState::UNCALIBRATED) { StopAt(position); dialState = EDialState::READY; }
-        if (request && dialState == EDialState::READY && frictionReady && fireAllowed) {
-            dialTarget = static_cast<double>(position) + p.direction * DialDegToCounts(p.singleAdvanceDeg);
-            ResetMoveState(); ResetDialPid(); dialState = EDialState::SHOT_FORWARD;
-            stateMs_ = progressMs_ = now; progressPosition_ = position; dialBlocking_ = false;
-            ++acceptedShots; QueueLatency(now);
-        } else if (request) ++rejectedShots;
-        if (dialState == EDialState::SHOT_FORWARD && !frictionReady) {
-            savedTarget_ = dialTarget; StopAt(position); dialState = EDialState::PAUSED;
-        }
-        if (dialState == EDialState::PAUSED && frictionReady) {
-            dialTarget = savedTarget_; ResetMoveState(); ResetDialPid();
-            progressPosition_ = position; progressMs_ = now; dialState = EDialState::SHOT_FORWARD;
-        }
-        switch (dialState) {
+        switch(dialState) {
+        case EDialState::JAM_REVERSE:
+            recoveryElapsedMs=now-stateMs_;
+            if(recoveryElapsedMs<p.jamReverseDurationMs)currentDial=SpeedControl(-p.direction*p.jamReverseMotorRpm,rpm);
+            else {StopAt(position);dialState=EDialState::RETRY_WAIT;stateMs_=now;}
+            break;
+        case EDialState::RETRY_WAIT:
+            currentDial=0;
+            if(frictionReady) {
+                dialTarget=retryTarget_;ResetMoveState();ResetDialPid();dialBlocking_=false;
+                progressPosition_=position;progressMs_=retryStartedMs_=now;dialState=EDialState::RETRY_FORWARD;
+            } else if(uint32_t(now-stateMs_)>=p.retryFrictionWaitMs){++retryFailureCount;ReleaseJam(now);}
+            break;
+        case EDialState::RETRY_FORWARD:
+            if(uint32_t(now-retryStartedMs_)>=p.retryForwardTimeoutMs){++retryFailureCount;ReleaseJam(now);break;}
+            if(!frictionReady){currentDial=0;ResetDialPid();progressPosition_=position;progressMs_=now;arrivedTiming_=false;break;}
+            currentDial=PositionControl(dialTarget,position,rpm);
+            if(MoveArrived(position,rpm,now,DialDegToCounts(p.arrivedDeg))) {
+                ++completedShots;++retrySuccessCount;dialState=EDialState::READY;ResetDialPid();currentDial=0;
+            } else if(MoveBlocked(now,position,rpm,current)){++retryFailureCount;ReleaseJam(now);}
+            break;
         case EDialState::SHOT_FORWARD:
-            currentDial = PositionControl(dialTarget, position, rpm);
-            if (dialState == EDialState::FAULT) break;
-            if (MoveArrived(position, rpm, now, DialDegToCounts(p.arrivedDeg))) {
-                ++completedShots; dialState = EDialState::READY; ResetDialPid(); currentDial = 0;
-            } else if (MoveBlocked(now, position, rpm, current)) ReleaseJam();
+            if(!frictionReady){savedTarget_=dialTarget;StopAt(position);dialState=EDialState::PAUSED;break;}
+            currentDial=PositionControl(dialTarget,position,rpm);
+            if(MoveArrived(position,rpm,now,DialDegToCounts(p.arrivedDeg))) {
+                ++completedShots;dialState=EDialState::READY;ResetDialPid();currentDial=0;
+            } else if(MoveBlocked(now,position,rpm,current))BeginRecovery(rpm,now);
+            break;
+        case EDialState::PAUSED:
+            if(frictionReady) {
+                dialTarget=savedTarget_;ResetMoveState();ResetDialPid();progressPosition_=position;progressMs_=now;
+                dialBlocking_=false;dialState=EDialState::SHOT_FORWARD;
+            } else {
+                currentDial=HoldControl(dialTarget,position,rpm);holdOutput=true;
+                if(Confirmed(std::fabs(DialCountsToDeg(dialTarget-position))>p.holdBlockDeg&&std::abs(current)>p.holdBlockCurrent,
+                             holdBlocking_,holdBlockMs_,now,p.holdBlockMs)){++holdJamCount;ReleaseJam(now);}
+            }
             break;
         case EDialState::READY:
-        case EDialState::PAUSED:
-            currentDial = HoldControl(dialTarget, position, rpm); holdOutput = true;
-            if (Confirmed(std::fabs(DialCountsToDeg(dialTarget - position)) > p.holdBlockDeg &&
-                          std::abs(current) > p.holdBlockCurrent,
-                          holdBlocking_, holdBlockMs_, now, p.holdBlockMs)) ReleaseJam();
+            if(awaitingNewTrigger){currentDial=0;break;}
+            currentDial=HoldControl(dialTarget,position,rpm);holdOutput=true;
+            if(Confirmed(std::fabs(DialCountsToDeg(dialTarget-position))>p.holdBlockDeg&&std::abs(current)>p.holdBlockCurrent,
+                         holdBlocking_,holdBlockMs_,now,p.holdBlockMs)){++holdJamCount;ReleaseJam(now);}
             break;
-        default: break;
+        default:currentDial=0;break;
         }
     }
-    currentDial = static_cast<int16_t>(Limit(currentDial, p.currentLimit));
-    if (dialState == EDialState::JAM_RELEASED || dialState == EDialState::CALIBRATION_FAILED || dialState == EDialState::FAULT) {
-        currentDial = 0; holdOutput = calibrationOutput = false;
-        stopReason = dialState == EDialState::FAULT ? EShootStopReason::PARAMETER_ERROR : EShootStopReason::DIAL_STUCK;
-    } else if (enabled) stopReason = fireAllowed ? EShootStopReason::NONE : EShootStopReason::REFEREE_DISABLED;
-    dialAngleDeg = DialCountsToDeg(static_cast<double>(position - dialOrigin));
-    targetAngleDeg = DialCountsToDeg(dialTarget - dialOrigin);
-    errorAngleDeg = DialCountsToDeg(dialTarget - position);
+    currentDial=int16_t(Limit(currentDial,p.currentLimit));
+    if(dialState==EDialState::JAM_RELEASED||dialState==EDialState::CALIBRATION_FAILED||dialState==EDialState::FAULT) {
+        currentDial=0;holdOutput=calibrationOutput=false;
+        stopReason=dialState==EDialState::FAULT?EShootStopReason::PARAMETER_ERROR:EShootStopReason::DIAL_STUCK;
+    } else stopReason=fireAllowed?EShootStopReason::NONE:EShootStopReason::REFEREE_DISABLED;
+    dialAngleDeg=DialCountsToDeg(double(position-dialOrigin));targetAngleDeg=DialCountsToDeg(dialTarget-dialOrigin);errorAngleDeg=DialCountsToDeg(dialTarget-position);
 }
 } // namespace my_engineer

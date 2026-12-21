@@ -38,10 +38,11 @@ bool ValidGimbalConfig(const SGimbalConfig &p) {
     if(signProduct*parity!=1)return false;
     if(p.axis[0].outputLimit>10||p.axis[1].outputLimit>28||p.axis[2].outputLimit>1||p.axis[3].outputLimit>10000)return false;
     for(size_t i=0;i<3;++i)if(!std::isfinite(p.imuMountDeg[i])||!std::isfinite(p.imuZeroDeg[i])||!std::isfinite(p.visualBaseDeg[i]))return false;
+    // 归位顶紧点由homeBackoffDeg定义；正常软限位可收在硬限位内，只要求归位终点0°位于运行范围。
     return p.startupQuietMs<0x80000000U&&Time(p.motorTimeoutMs)&&Time(p.imuTimeoutMs)&&Time(p.imuRecoveryMs)&&Time(p.enableRetryMs)&&Time(p.enableWaitMs)&&
         Time(p.disableRetryMs)&&Positive(p.homeSeekSpeedDegS)&&p.homeSeekSpeedDegS<=p.axis[3].maxSpeedDegS&&Positive(p.homeCurrentLimit)&&p.homeCurrentLimit<=p.axis[3].outputLimit&&
         Positive(p.homeStallCurrent)&&p.homeStallCurrent<=p.homeCurrentLimit&&Positive(p.homeStallSpeedDegS)&&Time(p.homeConfirmMs)&&Time(p.homeSeekTimeoutMs)&&
-        Positive(p.homeMaxTravelDeg)&&Positive(p.homeBackoffDeg)&&p.homeBackoffDeg<=p.axis[3].maxDeg&&p.axis[3].minDeg<=0&&
+        Positive(p.homeMaxTravelDeg)&&Positive(p.homeBackoffDeg)&&p.axis[3].minDeg<=0&&p.axis[3].maxDeg>=0&&
         Positive(p.homeArrivedDeg)&&p.homeArrivedDeg<p.homeBackoffDeg&&Positive(p.homeArrivedSpeedDegS)&&Time(p.homeArrivedStableMs)&&Time(p.homeBackoffTimeoutMs)&&Positive(p.syncErrorDeg)&&Time(p.syncConfirmMs)&&Positive(p.minKinematicDeterminant)&&p.minKinematicDeterminant<=1;
 }
 /** @brief 核对四轴CAN2绑定和UART7真实2M波特率，初始化ATOM设备并启动CAN2，DMA由任务启动。 */

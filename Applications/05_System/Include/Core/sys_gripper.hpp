@@ -14,6 +14,7 @@ public:
 private:
     CModGripper *module_ = nullptr;
     CSystemBoardLink *boardLink_ = nullptr;
+    uint32_t previousTxErrors_=0; ///< 已归集的CAN错误数。
     TickType_t commandTimeout_ = 0; ///< 从conf_gripper唯一参数转换的tick有效期。
 };
 } // namespace my_engineer

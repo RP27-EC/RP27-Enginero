@@ -8,12 +8,13 @@
 #include "Chassis/conf_gripper.hpp"
 namespace my_engineer {
 extern CCommunication boardCommunication;
+constexpr uint32_t MASTER_LINK_TIMEOUT_MS=50; ///< 主板全链路有效期ms；最终输出和RX数据年龄共用。
 /** @brief 板间通信默认策略；毫秒转换为RTOS tick，钩爪有效期读取钩爪配置。 */
 inline constexpr CSystemBoardLink::SSettings BOARD_LINK_DEFAULT_SETTINGS = [] {
     CSystemBoardLink::SSettings p{};
     p.controlTimeout = pdMS_TO_TICKS(50); ///< 发射/云台控制有效期，ms转tick；到期撤销相应使能。
     p.refereeTimeout = pdMS_TO_TICKS(200); ///< 裁判信息有效期，ms转tick；过期清除可发数量等旧值。
-    p.linkTimeout = pdMS_TO_TICKS(100); ///< 全链路离线阈值，ms转tick；无有效输入达到此时长即离线。
+    p.linkTimeout = pdMS_TO_TICKS(MASTER_LINK_TIMEOUT_MS); ///< 全链路离线阈值，ms转tick；无有效输入达到此时长即离线。
     p.gripperTimeout = pdMS_TO_TICKS(GRIPPER_DEFAULT_CONFIG.commandTimeoutMs); ///< 钩爪有效期，读取唯一钩爪配置。
     p.txDivider[0] = 1; ///< 0xFC分频，1ms基准每次发送请求，逻辑1000Hz。
     p.txDivider[1] = 2; ///< 0xFD分频，每2次调度发送请求，逻辑500Hz。

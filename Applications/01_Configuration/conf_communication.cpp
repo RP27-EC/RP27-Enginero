@@ -11,6 +11,6 @@ EAppStatus InitCommunication() {
     if (found == InterfaceIDMap.end() || found->second->interfaceType != CInfBase::EInfType::INF_UART)
         return APP_ERROR;
     // 保持CubeMX的115200/8N1；这里只绑定传输模块，不启动DMA、不创建任务。
-    return boardCommunication.Init(*static_cast<CInfUART *>(found->second));
+    return boardCommunication.Init(*static_cast<CInfUART *>(found->second),MASTER_LINK_TIMEOUT_MS);
 }
 } // namespace my_engineer

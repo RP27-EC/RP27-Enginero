@@ -17,7 +17,7 @@ public:
     };
     struct SStatistics {
         uint32_t frames = 0, crcErrors = 0, invalidValues = 0, duplicates = 0;
-        uint32_t droppedBytes = 0, uartRestarts = 0;
+        uint32_t droppedBytes = 0, uartRestarts = 0, uartErrorEvents=0, overflowEvents=0;
     } statistics;
     /** @brief 保存设备标识；实际UART绑定由Bind完成；参数为空或ID非法返回APP_ERROR，不启动接收。 */
     EAppStatus InitDevice(const SDevInitParam_Base *p) override;
@@ -38,6 +38,7 @@ private:
     StreamBufferHandle_t stream_ = nullptr;
     size_t used_ = 0;
     volatile bool overflow_ = false;
+    bool uartErrorSeen_=false;
     bool sourceSeen_ = false; ///< 独立记录已收源时钟，不以可回绕的sequence==0作为首帧标志。
     CInfUART *uart_ = nullptr;
     SFeedback feedback_{};

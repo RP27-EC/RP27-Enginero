@@ -29,6 +29,7 @@ private:
     CDevMtrM2006 *pitch_=nullptr;
     CInfCAN::CCanTxNode pitchTx_;
     bool imuTiming_=false,lastEnable_=false,lastMode_=false,startupDone_=false;
+    CDevAtomImu::SStatistics previousImuStatistics_{}; ///< 设备累计事件差值归集，不按1ms重复记错。
     uint32_t imuSince_=0,imuGeneration_=0,lastImuSequence_=0,lastImuMs_=0;
     /** @brief 依据使能与新反馈确认管理单台DM；等待时零MIT，撤销时立即零MIT+FD并周期重发。 */
     bool ManageDrive(size_t i,bool request,bool online,const CDevMtrDM_MIT::SFeedback &,const SGimbalConfig &,uint32_t now);

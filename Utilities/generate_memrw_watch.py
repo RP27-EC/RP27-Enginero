@@ -70,7 +70,7 @@ fields('弹速统计', 'shootFriction.speed', [
     ('adjusted_count', '弹速自适应调速累计次数'), ('feedback_valid', '新测速对自适应仍新鲜0/1'),
     ('config_valid', '自适应参数有效0/1')])
 fields('拨盘状态', 'shootDial', [
-    ('dialState', '拨盘：未校准0/找基准1/回退2/就绪3/单发4/暂停5/堵转卸力6/校准失败7/参数故障8'),
+    ('dialState', '拨盘：未校准0/找基准1/回退2/就绪3/单发4/暂停5/卸力6/校准失败7/参数错8/反转9/等轮速10/重试11'),
     ('stopReason', '停因：无0/失能1/失联3/离线4/拨盘堵7/参数9/裁判10'),
     ('calibrated', '机械基准校准完成0/1'), ('calibrationOutput', '当前校准独立输出许可0/1'),
     ('holdOutput', '当前采用位置保持0/1；堵转卸力时必须为0'),
@@ -95,6 +95,20 @@ fields('单发延迟统计', 'shootDial', [
 fields('主板热量许可', 'systemShoot.info', [('remainingHeat','主板报告剩余热量原值'), ('coolingRate','主板冷却速率原值，仅观察，不本地补算'), ('allowedShootCount','主板允许发弹数'), ('heatAllowed','新鲜主板剩余热量严格大于config门槛0/1')])
 add('主板热量许可','shootConfig.heat.minimumRemainingHeat','接纳单发剩余热量门槛，严格大于；默认100，不本地预扣或估算')
 
+# 新状态与错误历史均为本板RAM观察量，不写入协议保留位。
+fields('装头与自动校准','systemShoot.info',[
+    ('masterOnline','主板全链路在线0/1'),('headPresent','双轮持续在线确认装头0/1'),
+    ('headConfirming','装头在线确认计时中0/1'),('calibrationAttempted','本装头/使能周期已尝试校准0/1')])
+add('装头与自动校准','shootConfig.headOnlineConfirmMs','双摩擦轮持续在线确认装头ms')
+fields('拨盘解堵与恢复','shootDial',[
+    ('retryUsed','本发已使用唯一自动重试0/1'),('awaitingNewTrigger','卸力异常解除后等待新沿，仍零电流0/1'),
+    ('recoveryElapsedMs','当前反转/异常卸力经过ms'),('retrySuccessCount','自动重试成功历史次数'),
+    ('retryFailureCount','自动重试失败历史次数'),('holdJamCount','保持堵转历史次数'),('calibrationFailureCount','校准失败/中断历史次数')])
+diag=(ROOT/'Applications/05_System/Include/Core/sys_diagnostics.hpp').read_text(encoding='utf-8')
+error_body=diag.split('enum class ESystemError : uint8_t {',1)[1].split('COUNT',1)[0]
+for index,(_,label) in enumerate(re.findall(r'^\s*(\w+),\s*///<\s*(.+)$',error_body,re.M)):
+    add('本板错误历史','systemDiagnostics.count['+str(index)+']',label)
+add('本板错误历史','systemDiagnostics.clearRequest','写1清全部历史次数；不清当前故障和动作，自动回0')
 # 配置字段直接读取源码的丰富注释，保持JSON与唯一配置入口含义一致。
 header = (ROOT / 'Applications/01_Configuration/Include/Shoot/conf_shoot.hpp').read_text(encoding='utf-8')
 for typ, member, group in [('SFrictionParam', 'friction', '摩擦轮调参'), ('SDialParam', 'dial', '拨盘输出轴角度及控制调参')]:
@@ -142,12 +156,12 @@ fields('USART10接收命令', 'systemBoardLink.commands_', [
     ('link', '板间链路：初始0/离线1/在线2')])
 for i in range(4):
     add('USART10接收命令', f'systemBoardLink.commands_.valid[{i}]', f'0x0{i}包有效0/1')
-    add('USART10接收命令', f'systemBoardLink.commands_.timestamp[{i}]', f'0x0{i}包最近解析时刻tick，当前1tick=1ms')
+    add('USART10接收命令', f'systemBoardLink.commands_.timestamp[{i}]', f'0x0{i}包真实DMA到达时刻tick，当前1tick=1ms')
 for field, label in [('rxFrames', '系统接受帧数'), ('rxIgnored', '系统拒绝帧数'), ('txErrors', '反馈DMA提交错误数'),
                      ('refereeEventsDropped', '裁判事件队列满时丢弃最旧事件数')]:
     add('通信统计', 'systemBoardLink.statistics_.' + field, label)
 for field, label in [('rxDroppedBytes', '串口缓存溢出丢字节累计'), ('rxInvalidHeaders', '结构错误帧头累计'),
-                     ('uartRestarts', '串口错误恢复尝试累计'), ('txErrors', '空闲时DMA提交失败累计')]:
+                     ('uartRestarts', '串口错误恢复尝试累计'), ('staleChunks','过期DMA块丢弃次数'), ('txErrors', '空闲时DMA提交失败累计')]:
     add('通信统计', 'boardCommunication.statistics_.' + field, label)
 for i, packet in enumerate(['FC云台', 'FD发射', 'FB钩爪', 'FE通用']):
     for field, label in [('txDue', '逻辑应发送请求数'), ('txSubmitted', '成功提交数'), ('txBusyDropped', '遇忙跳过的旧采样数')]:
@@ -188,8 +202,8 @@ fields('双云台状态','gimbalModule.info',[
     ('visualSource','图传目标来源：主板机械目标0/IMU实际方向跟随1'),
     ('shootActive','发射云台实际运行许可0/1'),('visualActive','图传云台实际运行许可0/1'),
     ('shootGyroMode','发射实际生效模式：机械0/陀螺仪1'),('imuReady','机构收到IMU有效许可0/1'),
-    ('shootReason','发射停因：无0/失能1/命令2/离线3/驱动4/IMU5/归位6/参数7/静止等待8/CAN9'),
-    ('visualReason','图传停因：无0/失能1/命令2/离线3/驱动4/IMU5/归位6/参数7/静止等待8/CAN9'),
+    ('shootReason','发射停因：无0/失能1/命令2/离线3/驱动4/IMU5/归位6/参数7/静止等待8/CAN9/姿态不可解10'),
+    ('visualReason','图传停因：无0/失能1/命令2/离线3/驱动4/IMU5/归位6/参数7/静止等待8/CAN9/姿态不可解10'),
     ('syncFault','IMU跟随误差持续超过阈值0/1；观察标志不联锁另一组'),
     ('pitchZeroCounts','2006输出轴0°对应的转子累计计数，顶限位减73728'),
     ('transitions','使能/模式/几何变化发生重新接管的周期数'),('sourceTransitions','图传目标来源切换累计'),

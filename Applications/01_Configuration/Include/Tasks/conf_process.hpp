@@ -11,7 +11,7 @@ constexpr UBaseType_t GRIPPER_TASK_PRIORITY = configMAX_PRIORITIES - 3; ///< 钩
 constexpr UBaseType_t SHOOT_TASK_PRIORITY = configMAX_PRIORITIES - 4; ///< 发射优先级28，低于接收31、发送30、钩爪29。
 constexpr UBaseType_t GIMBAL_TASK_PRIORITY = configMAX_PRIORITIES - 3; ///< 云台29，与钩爪同级，低于串口接收31和发送30。
 constexpr uint16_t GIMBAL_TASK_STACK_WORDS = 1536; ///< 云台任务栈1536字=6144byte，包含姿态矩阵与参数快照。
-constexpr uint16_t SHOOT_TASK_STACK_WORDS = 1024; ///< 发射任务栈，StackType_t字数；H723为4096byte，包含S曲线和参数快照。
+constexpr uint16_t SHOOT_TASK_STACK_WORDS = 1024; ///< 发射任务栈，StackType_t字数；H723为4096byte，包含双环PID、统计和参数快照。
 constexpr uint16_t COMM_RX_STACK_WORDS = 768; ///< 接收任务栈，StackType_t字数；H723为3072byte。
 constexpr uint16_t COMM_TX_STACK_WORDS = 768; ///< 发送任务栈，StackType_t字数；H723为3072byte。
 constexpr uint16_t GRIPPER_TASK_STACK_WORDS = 768; ///< 钩爪任务栈，StackType_t字数；H723为3072byte。

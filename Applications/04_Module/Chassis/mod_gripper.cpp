@@ -1,8 +1,8 @@
 /**
  * @file mod_gripper.cpp
  * @brief 双钩爪状态机：归位等待、寻找、挂住判断、拉升及失能处理。
- * @details 控制方式和动作阈值来自参考工程，修正挂住标志残留、速度kd误用及
- *          NONE/失能混淆。串口解析与反馈组帧继续由已有通信模块完成。
+ * @details 管理双侧归位、寻找、挂住及拉升；NONE保留当前动作，失能立即卸力。
+ *          串口解析与反馈组帧由通信模块完成。
  */
 #include "Chassis/mod_gripper.hpp"
 #include "algo_other.hpp"
@@ -54,6 +54,8 @@ void CModGripper::UpdateFeedback_(uint32_t nowMs) {
         motor_[i]->Update();
         feedback_[i] = motor_[i]->GetFeedback();
         const auto &f = feedback_[i];
+        // CAN ISR可能在本次调用开始后更新节点，快照取得后再取时钟，避免把刚收到的帧误判为过期。
+        nowMs = HAL_GetTick();
         info_.online[i] = f.valid && uint32_t(nowMs - f.timestampMs) < config_.feedbackTimeoutMs;
         info_.angleDeg[i] = f.angleRad * DEG_PER_RAD;
         info_.speedRadS[i] = f.speedRadS;
@@ -161,7 +163,7 @@ bool CModGripper::Position_(const float targetDeg[2]) {
 bool CModGripper::Speed_() {
     bool success = true;
     for (size_t i = 0; i < 2; ++i) {
-        // 保留参考工程的寻找控制：双侧分别按配置速度搜索，双侧锁存后才转位置模式。
+        // 双侧分别按配置速度搜索，双侧挂住标志都锁存后才转位置模式。
         motor_[i]->Control_MIT(0, config_.speedKd[i], 0, config_.findSpeedRadS[i], 0);
         success &= motor_[i]->GetLastTransmitStatus() == APP_OK;
     }
@@ -181,6 +183,7 @@ void CModGripper::PublishInfo_() {
 
 void CModGripper::Update(const SCommand &command, uint32_t nowMs) {
     UpdateFeedback_(nowMs);
+    nowMs = HAL_GetTick(); // 状态机计时采用本周期快照完成后的时刻。
     const bool valid = command.valid;
     if (!valid || !command.enable) {
         // 超时自动停机；显式enable=0才解除FAULT锁存，掉线不能自动解除已有故障。
@@ -226,12 +229,13 @@ void CModGripper::Update(const SCommand &command, uint32_t nowMs) {
     for (size_t i = 0; i < 2; ++i) {
         const bool confirmed = info_.state != EState::WAIT_FEEDBACK ||
                                feedback_[i].sequence != enableBaselineSequence_[i];
-        if (confirmed && info_.online[i] && feedback_[i].HasFault()) {
+        if (confirmed && info_.online[i] && (feedback_[i].HasFault() || (info_.state != EState::WAIT_FEEDBACK && feedback_[i].status != 1))) {
             Fault_(EFault::MOTOR_FAULT, nowMs); PublishInfo_(); return;
         }
     }
     if (info_.state == EState::WAIT_FEEDBACK) {
-        const bool bothNew = info_.online[0] && info_.online[1] &&
+        // 在线不等于已使能；必须两台均回报status=1且序号晚于本次使能请求，才可开始归位。
+        const bool bothNew = info_.online[0] && info_.online[1] && feedback_[0].status == 1 && feedback_[1].status == 1 &&
             feedback_[0].sequence != enableBaselineSequence_[0] &&
             feedback_[1].sequence != enableBaselineSequence_[1];
         if (bothNew) BeginHoming_();
