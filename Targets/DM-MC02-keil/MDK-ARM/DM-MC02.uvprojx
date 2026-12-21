@@ -5975,7 +5975,19 @@
             </File>
           </Files>
         </Group>
-      <Group><GroupName>Application/Shoot</GroupName><Files><File><FileName>algo_shoot_pid.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_shoot_pid.hpp</FilePath></File><File><FileName>algo_shoot_pid.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\00_Algorithm\Shoot\algo_shoot_pid.cpp</FilePath><FileOption>
+        <Group>
+          <GroupName>Application/Shoot</GroupName>
+          <Files>
+            <File>
+              <FileName>algo_shoot_pid.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_shoot_pid.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>algo_shoot_pid.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\00_Algorithm\Shoot\algo_shoot_pid.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -5988,8 +6000,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6018,14 +6030,34 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>algo_scurve.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_scurve.hpp</FilePath></File><File><FileName>conf_shoot.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\01_Configuration\Include\Shoot\conf_shoot.hpp</FilePath></File><File><FileName>mod_shoot.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\04_Module\Include\Shoot\mod_shoot.hpp</FilePath></File><File><FileName>mod_shoot.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\04_Module\Shoot\mod_shoot.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>algo_scurve.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_scurve.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>conf_shoot.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\01_Configuration\Include\Shoot\conf_shoot.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>mod_shoot.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\04_Module\Include\Shoot\mod_shoot.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>mod_shoot.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\04_Module\Shoot\mod_shoot.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6038,8 +6070,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6068,14 +6100,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>conf_shoot.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\01_Configuration\conf_shoot.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>conf_shoot.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\01_Configuration\conf_shoot.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6088,8 +6125,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6118,14 +6155,24 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>sys_shoot.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\05_System\Include\Core\sys_shoot.hpp</FilePath></File><File><FileName>sys_shoot.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\05_System\Core\sys_shoot.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>sys_shoot.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\05_System\Include\Core\sys_shoot.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>sys_shoot.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\05_System\Core\sys_shoot.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6138,8 +6185,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6168,14 +6215,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>task_shoot.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\05_System\Tasks\task_shoot.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>task_shoot.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\05_System\Tasks\task_shoot.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6188,8 +6240,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6218,14 +6270,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>algo_shoot_speed.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\00_Algorithm\Shoot\algo_shoot_speed.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>algo_shoot_speed.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\00_Algorithm\Shoot\algo_shoot_speed.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6238,8 +6295,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6268,15 +6325,39 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>algo_shoot_speed.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_shoot_speed.hpp</FilePath></File></Files></Group>
-      <Group><GroupName>Application/Gimbal</GroupName><Files><File><FileName>conf_gimbal.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\01_Configuration\Include\Gimbal\conf_gimbal.hpp</FilePath></File><File><FileName>dev_atom_imu.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\03_Device\Include\imu\dev_atom_imu.hpp</FilePath></File><File><FileName>dev_atom_imu.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\03_Device\IMU\dev_atom_imu.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>algo_shoot_speed.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\00_Algorithm\Include\Shoot\algo_shoot_speed.hpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Application/Gimbal</GroupName>
+          <Files>
+            <File>
+              <FileName>conf_gimbal.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\01_Configuration\Include\Gimbal\conf_gimbal.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_atom_imu.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\03_Device\Include\imu\dev_atom_imu.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_atom_imu.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\03_Device\IMU\dev_atom_imu.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6289,8 +6370,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6319,14 +6400,24 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>mod_gimbal.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\04_Module\Include\Gimbal\mod_gimbal.hpp</FilePath></File><File><FileName>mod_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\04_Module\Gimbal\mod_gimbal.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>mod_gimbal.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\04_Module\Include\Gimbal\mod_gimbal.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>mod_gimbal.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\04_Module\Gimbal\mod_gimbal.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6339,8 +6430,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6369,14 +6460,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>conf_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\01_Configuration\conf_gimbal.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>conf_gimbal.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\01_Configuration\conf_gimbal.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6389,8 +6485,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6419,14 +6515,24 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>sys_gimbal.hpp</FileName><FileType>5</FileType><FilePath>..\..\..\Applications\05_System\Include\Core\sys_gimbal.hpp</FilePath></File><File><FileName>sys_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\05_System\Core\sys_gimbal.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>sys_gimbal.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\Applications\05_System\Include\Core\sys_gimbal.hpp</FilePath>
+            </File>
+            <File>
+              <FileName>sys_gimbal.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\05_System\Core\sys_gimbal.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6439,8 +6545,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6469,14 +6575,19 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File><File><FileName>task_gimbal.cpp</FileName><FileType>8</FileType><FilePath>..\..\..\Applications\05_System\Tasks\task_gimbal.cpp</FilePath><FileOption>
+            </File>
+            <File>
+              <FileName>task_gimbal.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\05_System\Tasks\task_gimbal.cpp</FilePath>
+              <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
                   <RVCTCodeConst>0</RVCTCodeConst>
@@ -6489,8 +6600,8 @@
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
                   <PublicsOnly>0</PublicsOnly>
                   <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument />
-                  <IncludeLibraryModules />
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
@@ -6519,14 +6630,16 @@
                     <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls>-std=c++1z -fno-rtti -fno-short-enums -fno-short-wchar -gdwarf-4 -ffunction-sections -fdata-sections</MiscControls>
-                      <Define />
-                      <Undefine />
-                      <IncludePath />
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
                     </VariousControls>
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File></Files></Group>
+            </File>
+          </Files>
+        </Group>
       </Groups>
     </Target>
   </Targets>

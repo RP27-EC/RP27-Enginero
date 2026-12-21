@@ -85,7 +85,7 @@ struct SGimbalConfig {
     };
     // IMU原始轴编号：1=X、2=Y、3=Z，负号表示反向；三个绝对值须各不相同，且组成右手坐标系。
     // 依次填写安装基准的X/Y/Z各取哪个原始轴，例如{2,-1,3}表示X取原始Y、Y取原始-X、Z取原始Z。
-    int32_t imuAxisMap[3] = {1,2,3}; ///< IMU轴映射；默认不换轴，姿态四元数与角速度同步转换，在线修改按几何变化边沿接管。
+    int32_t imuAxisMap[3] = {-1,2,-3}; ///< IMU轴映射；姿态四元数与角速度同步转换，在线修改按几何变化边沿接管。
     float imuMountDeg[3] = {0,0,0}; ///< 轴映射之后的安装修正Yaw/Pitch/Roll°；0表示映射后的安装基准与云台坐标一致。
     float imuZeroDeg[3] = {0,0,0}; ///< 用户设定的姿态零位Yaw/Pitch/Roll°；不随使能、模式或重连自动重置。
     float visualBaseDeg[3] = {0,0,0}; ///< 图传基座相对公共基座的安装Yaw/Pitch/Roll°，用于IMU跟随时坐标换算。
