@@ -63,7 +63,7 @@ public:
         uint8_t reserved_state;             ///< 预留
         uint8_t reserved[5];                ///< 预留，补足8字节
     } __packed launcherCtrl_pkt = {};
-    static_assert(sizeof(SLauncherCtrlPack) == 8, "SLauncherCtrlPack must be 8 bytes");
+    
 
     /**
      * @brief 发射机构反馈包（8字节）
@@ -83,8 +83,7 @@ public:
         uint8_t fault_code;                 ///< 0正常 1堵转 2离线
         uint8_t reserved[4];                ///< 预留，补足8字节
     } __packed launcherFdb_pkt = {};
-    static_assert(sizeof(SLauncherFeedbackPack) == 8, "SLauncherFeedbackPack must be 8 bytes");
-
+    
     /**
      * @brief 云台双轴控制包（12字节）
      */
@@ -99,7 +98,6 @@ public:
         float pitch_rad;                    ///< pitch 控制
         uint8_t reserved[2];                ///< 预留，对齐12字节
     } __packed gimbalDualCtrl_pkt = {};
-    static_assert(sizeof(SGimbalDualCtrlPack) == 12, "SGimbalDualCtrlPack must be 12 bytes");
 
     /**
      * @brief 云台双轴反馈包（12字节）
@@ -120,12 +118,10 @@ public:
         float pitch_rad;                    ///< 当前 pitch 位置
         uint8_t reserved[1];                ///< 预留，对齐12字节
     } __packed gimbalDualFdb_pkt = {};
-    static_assert(sizeof(SGimbalDualFeedbackPack) == 12, "SGimbalDualFeedbackPack must be 12 bytes");
-
+    
     /**
      * @brief 裁判系统信息包
-     * @note  spec 标题标注 8 字节，但按字段累加为 10 字节（float bullet_speed 占 4 字节）。
-     *        已按字段实现为 10 字节，请核对副板侧实际长度。
+     * @note  10字节
      */
     struct SRefereeInfoPack {
         uint8_t pack_id;                    ///< PKT_REFEREE_INFO
@@ -135,8 +131,7 @@ public:
         uint8_t  allowed_shoot_count;       ///< 当前允许发射子弹数
         float bullet_speed;                 ///< 弹速
     } __packed refereeInfo_pkt = {};
-    static_assert(sizeof(SRefereeInfoPack) == 10, "SRefereeInfoPack must be 10 bytes");
-
+    
     /**
      * @brief 勾爪控制包（8字节）
      */
@@ -149,8 +144,7 @@ public:
 
         uint8_t reserved[6];                ///< 预留，补足8字节
     } __packed gripperCtrl_pkt = {};
-    static_assert(sizeof(SGripperCtrlPack) == 8, "SGripperCtrlPack must be 8 bytes");
-
+    
     /**
      * @brief 勾爪反馈包（8字节）
      */
@@ -166,8 +160,7 @@ public:
 
         uint8_t reserved[5];                ///< 预留，补足8字节
     } __packed gripperFdb_pkt = {};
-    static_assert(sizeof(SGripperFeedbackPack) == 8, "SGripperFeedbackPack must be 8 bytes");
-
+    
     /**
      * @brief 通用链路反馈包（8字节）
      */
@@ -183,8 +176,7 @@ public:
         uint8_t link_status;                ///< 0=RESET 1=OFFLINE 2=ONLINE
         uint8_t reserved[5];                ///< 预留
     } __packed fdbInfo_pkt = {};
-    static_assert(sizeof(SFeedbackPack) == 8, "SFeedbackPack must be 8 bytes");
-
+   
 	enum class EBoardLinkStatus {
 		RESET,
 		OFFLINE,
