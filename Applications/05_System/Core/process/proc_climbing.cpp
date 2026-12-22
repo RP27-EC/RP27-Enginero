@@ -56,8 +56,6 @@ void CSystemCore::StartClimbingTask(void *arg) {
 	// 上台阶任务比较特殊，由操作手来决定何时退出任务
     while (keyboard.key_Ctrl)				///< 按住ctrl
     {
-		if(!core.pchassis_->should_be_saved){	// 非自救情况下
-
 			core.pchassis_->chassisCmd.speed_Y = CLIMBING_SPEED;	// 保持底盘速度
 			if(keyboard.mouse_R == false){		///< 未按下右键
 				// core.pchassis_->chassisCmd.speed_X = 50.f;
@@ -92,11 +90,6 @@ void CSystemCore::StartClimbingTask(void *arg) {
 				core.pchassis_->chassisCmd.L_length -= 5.f / 1000.f;
 				// 此时开始慢慢收腿
 			}
-		}
-		else{		// 需要自救
-			core.pchassis_->chassisCmd.speed_Y = SAVING_SPEED;	// 退到台阶下
-			core.pchassis_->chassisCmd.L_length = SAVING_HIP_ANGLE;	// 立刻抬腿
-		}
 		
         proc_waitMs(1);
     }
@@ -109,7 +102,6 @@ proc_exit:
 	core.pchassis_->is_climbing = false;
 	core.pchassis_->is_climbed = false;
 	core.pchassis_->grapplectrlmode = CModChassis::SGrappleCtrlMode::GRAPPLE_WAIT;	
-	core.pchassis_->should_be_saved = false;	// 清自救标志位
 	core.pgimbal_->gimbalCmd.isAutoCtrl = false;;
 	core.autoCtrlTaskHandle_ = nullptr;
 	core.currentAutoCtrlProcess_ = EAutoCtrlProcess::NONE;

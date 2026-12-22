@@ -32,6 +32,7 @@
 #define CHASSIS_HIP_ECD_MIN_R   0.0f//-1717.f//        ///< 这几个是极限腿长时候两个电机对应的编码值 即软件限位 待改
 #define ECD_LENGTH_RATIO        1.0f        ///< 这是腿长range和编码器range的线性对应关系，即传动比 这个保持为1就行
 #define ROLL_DEG_ECD_RATIO     50.f        ///< 这是roll动一度的时候编码器的变化值，待改
+#define AUTO_ADJUST_HIP_KP     0.5f        ///< 自动平衡腿长时 pitch(deg) 到髋关节目标角度(deg) 的比例系数，可调
 
 #define L_GRAPPLE_DIR 1         ///<勾爪电机数据方向（车右侧顺时针为正）
 #define R_GRAPPLE_DIR -1
@@ -208,11 +209,11 @@ public:
     // 履带没爬一段时间后收腿
     EVarStatus time_to_reset_hip = false;
 
+    // 自动调整腿长标志位
+    EVarStatus auto_adjust_hip = false;
+
     // 下台阶时后腿腾空标志位
     EVarStatus Leg_is_soar = false;
-
-    // 上台阶用于自救标志位
-    EVarStatus should_be_saved = false;
 
     // 下台阶时头朝下超过一段时间
     uint8_t is_bow_Timeout = 0;

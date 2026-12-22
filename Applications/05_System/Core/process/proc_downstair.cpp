@@ -50,8 +50,6 @@ void CSystemCore::StartDownStairTask(void *arg) {
 	core.pchassis_->MovMode = CModChassis::EmovMode::DOWNSTAIR;     // 更新模块层标志位
 	// 松开ctrl退出下台阶模式
 	while (keyboard.key_Ctrl) {
-
-		if(!core.pchassis_->should_be_saved){	// 非自救情况下
 			// 阻尼衰减
 			core.pchassis_->chassisCmd.speed_X *= 0.97f;
 			core.pchassis_->chassisCmd.speed_Y *= 0.98f;
@@ -70,15 +68,9 @@ void CSystemCore::StartDownStairTask(void *arg) {
 				core.pchassis_->chassisCmd.speed_X = std::clamp(core.pchassis_->chassisCmd.speed_X, -20.0f, 20.0f);
 				core.pchassis_->chassisCmd.speed_Y = std::clamp(core.pchassis_->chassisCmd.speed_Y, -30.0f, 30.0f);
 			}
-		}
-		else{	// 自救情况下
-			core.pchassis_->chassisCmd.speed_Y = SAVING_SPEED;	// 退到台阶下
-			core.pchassis_->chassisCmd.L_length = SAVING_HIP_ANGLE;	// 立刻抬腿
-		}
-		
 
 		proc_waitMs(5);
-	}
+}
 
 // 退出
 proc_exit:

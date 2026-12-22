@@ -356,6 +356,7 @@ void CSystemCore::UpdateHandler_() {
         // 底盘回到正常的控制
         if (pchassis_) {
             pchassis_->MovMode = CModChassis::EmovMode::NORMAL;
+            pchassis_->auto_adjust_hip = true;
         }
         movemode_ = EMoveMode::NONE;
     }
@@ -478,6 +479,10 @@ EAppStatus CSystemCore::StartAutoCtrlTask_(EAutoCtrlProcess process) {
     // 设置机械臂yaw轴限位（添加空指针检查）
     if (parm_) {
         parm_->should_limit_yaw = 0;
+    }
+
+    if(pchassis_){
+        pchassis_->auto_adjust_hip = false;
     }
 
 	//暂时注释对臂的判定

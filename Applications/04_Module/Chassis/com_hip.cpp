@@ -98,7 +98,7 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 	HipInfo.is_arrived = (fabs(HipCmd.L_Set_Angle - HipInfo.pos_L_L) < 1.0f && fabs(HipCmd.R_Set_Angle - HipInfo.pos_L_R) < 1.0f);
 
 	// 在这里更新模块腿长，归一化到0~100之间
-	parent->chassisInfo.L_Length = ((fabs(HipInfo.pos_L_L) + fabs(HipInfo.pos_L_R)) / 2.f) / 75.0f * 100.f;
+	parent->chassisInfo.L_Length = ((fabs(HipInfo.pos_L_L) + fabs(HipInfo.pos_L_R)) / 2.f) / 18.7f * 100.f;
 
 
 	float_t accel_y;		///< 整车加速度
@@ -222,14 +222,8 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 					float_t l_grav = _UpdateGravity(HipInfo.pos_L_L);
 					float_t r_grav = _UpdateGravity(HipInfo.pos_L_R);
 
-					if(!parent->should_be_saved){
-						pMtr[LL]->Control_MIT(0.f, mitCtrl[LL].kd, 0.f, 0.f, 3.f + current_tau[LL]);
-						pMtr[LR]->Control_MIT(0.f, mitCtrl[LR].kd, 0.f, 0.f, -3.f + current_tau[LR]);
-					}
-					else{
-						pMtr[LL]->Control_MIT(mitCtrl[LL].kp, mitCtrl[LL].kd, deg2rad(HipCmd.L_Set_Angle), 0.f, mitCtrl[LL].tau);
-						pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(HipCmd.R_Set_Angle), 0.f, mitCtrl[LR].tau);
-					}
+					pMtr[LL]->Control_MIT(0.f, mitCtrl[LL].kd, 0.f, 0.f, 3.f + current_tau[LL]);
+					pMtr[LR]->Control_MIT(0.f, mitCtrl[LR].kd, 0.f, 0.f, -3.f + current_tau[LR]);
 
 					// pMtr[LL]->Control_MIT(0.f, 0.f, 0.f, 0.f, 0.f);
 					// pMtr[LR]->Control_MIT(0.f, 0.f, 0.f, 0.f, 0.f);
@@ -238,8 +232,19 @@ EAppStatus CModChassis::CComHip::UpdateComponent() {
 					// 离开模式的时候可能需要清零current_tau
 				}
 				else{	// 非下台阶模式
-					pMtr[LL]->Control_MIT(mitCtrl[LL].kp, mitCtrl[LL].kd, deg2rad(HipCmd.L_Set_Angle), 0.f, mitCtrl[LL].tau);
-					pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(HipCmd.R_Set_Angle), 0.f, mitCtrl[LR].tau);
+					float_t target_angle_L = HipCmd.L_Set_Angle;
+					float_t target_angle_R = HipCmd.R_Set_Angle;
+
+					// 自动平衡腿长：根据imu的pitch自动调整当前关节的平衡长度
+					if(parent->auto_adjust_hip){
+						float_t pitch = parent->chassisInfo.pitch_Measure;	///< 整车pitch角度(deg)
+						float_t length_offset = pitch * AUTO_ADJUST_HIP_KP;	///< 平衡长度补偿量
+						target_angle_L += length_offset * L_LIFT_MOTOR_DIR;
+						target_angle_R += length_offset * R_LIFT_MOTOR_DIR;
+					}
+
+					pMtr[LL]->Control_MIT(mitCtrl[LL].kp, mitCtrl[LL].kd, deg2rad(target_angle_L), 0.f, mitCtrl[LL].tau);
+					pMtr[LR]->Control_MIT(mitCtrl[LR].kp, mitCtrl[LR].kd, deg2rad(target_angle_R), 0.f, mitCtrl[LR].tau);
 				}
 				// }
 			// }

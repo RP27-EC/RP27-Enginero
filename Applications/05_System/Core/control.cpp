@@ -249,7 +249,7 @@ void CSystemCore::ControlFromKeyboard_() {
                 std::clamp(pchassis_->chassisCmd.speed_Y, -30.0f, 30.0f);
             }
             if(keyboard.key_B){
-                pchassis_->chassisCmd.L_length += static_cast<float_t>(keyboard.mouse_L - keyboard.mouse_R) * 0.006f;
+                pchassis_->chassisCmd.L_length += static_cast<float_t>(keyboard.mouse_L - keyboard.mouse_R) * 0.6f;
                 if(keyboard.mouse_L != keyboard.mouse_R){
                     pgimbal_->gimbalCmd.set_pitch = GIMBAL_PITCH_INIT_ANGLE + pchassis_->chassisInfo.L_Length * 0.52f;// 同步抬升
                 }

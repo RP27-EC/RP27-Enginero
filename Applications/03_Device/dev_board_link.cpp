@@ -1,13 +1,13 @@
 /******************************************************************************
  * @brief        板间通信设备
- * 
+ *
  * @file         dev_board_link.cpp
  * @author       sllllr (2997708711@qq.com)
- * @version      V1.0
+ * @version      V2.0
  * @date         2025-12-06
- * 
+ *
  * @copyright    Copyright (c) 2025
- * 
+ *
  ******************************************************************************/
 
 #include "dev_board_link.hpp"
@@ -15,34 +15,55 @@
 namespace my_engineer{
 
 /**
+ * @brief 根据包ID获取包长度
+ *
+ * @param pack_id 包ID
+ * @return size_t 包长度，非法返回0
+ */
+size_t CDevBoardLink::GetPacketLen(uint8_t pack_id){
+	switch (pack_id) {
+		case PKT_CTRL_LAUNCHER:      return sizeof(SLauncherCtrlPack);
+		case PKT_GIMBAL_CTRL:        return sizeof(SGimbalDualCtrlPack);
+		case PKT_REFEREE_INFO:       return sizeof(SRefereeInfoPack);
+		case PKT_GRIPPER_CTRL:       return sizeof(SGripperCtrlPack);
+		case PKT_FEEDBACK_GRIPPER:   return sizeof(SGripperFeedbackPack);
+		case PKT_FEEDBACK_GIMBAL:    return sizeof(SGimbalDualFeedbackPack);
+		case PKT_FEEDBACK_LAUNCHER:  return sizeof(SLauncherFeedbackPack);
+		case PKT_FEEDBACK:           return sizeof(SFeedbackPack);
+		default:                     return 0;
+	}
+}
+
+/**
  * @brief 初始化板间通信设备
- * 
+ *
  * @retval EAppStatus
  */
 EAppStatus CDevBoardLink::InitDevice(const SDevInitParam_Base *pStructInitParam){
 
-    // 检查param是否正确
+	// 检查param是否正确
 	if (pStructInitParam == nullptr) return APP_ERROR;
 	if (pStructInitParam->deviceID == EDeviceID::DEV_NULL) return APP_ERROR;
 
 	// 类型转换
 	auto &boardLinkParam = *static_cast<const SDevInitParam_BoardLink *>(pStructInitParam);
 	deviceID = boardLinkParam.deviceID;
-	canInterface_ = reinterpret_cast<CInfCAN *>(InterfaceIDMap.at(boardLinkParam.interfaceID));
+	uartInterface_ = reinterpret_cast<CInfUART *>(InterfaceIDMap.at(boardLinkParam.interfaceID));
 
-	// 初始化CAN接收节点
-    auto canRxID = 0x302;
-    canRxNode_.InitRxNode(boardLinkParam.interfaceID, canRxID, 
-                                CInfCAN::ECanFrameType::DATA, 
-                                CInfCAN::ECanFrameDlc::DLC_8);
+	// 注册串口接收回调，ISR 中写入当前写缓冲区，主循环读另一个缓冲区
+	auto callback = [this](auto &buffer, auto len) {
+		if (len > rxBuffers_[0].size()) return;
+		auto &writeBuf = rxBuffers_[rxWriteIdx_];
+		std::copy(buffer.data(), buffer.data() + len, writeBuf.data());
+		if (len < writeBuf.size()) {
+			std::fill(writeBuf.begin() + len, writeBuf.end(), 0);
+		}
+		rxNewData_ = true;
+		rxTimestamp_ = HAL_GetTick();
+	};
 
-	// 初始化CAN发送节点
-	auto canTxID = 0x300;
-	canTxNode_.InitTxNode(boardLinkParam.interfaceID, canTxID, 
-                                CInfCAN::ECanFrameType::DATA, 
-                                CInfCAN::ECanFrameDlc::DLC_8);
-
-	RegisterDevice_(); ///< 注册设备
+	RegisterDevice_();
+	uartInterface_->RegisterRxSaveDataCallback(callback);
 
 	deviceStatus = APP_OK;
 	boardLinkStatus = EBoardLinkStatus::OFFLINE;
@@ -51,75 +72,63 @@ EAppStatus CDevBoardLink::InitDevice(const SDevInitParam_Base *pStructInitParam)
 }
 
 /**
- * @brief 发送信息
- * 
- * @details 将从系统层获取，已经存到设备层结构体中的数据填入can发送缓冲区
- * 
- * @retval EAppStatus
+ * @brief 发送数据包
+ *
+ * @param pack_id 包ID
+ * @return EAppStatus
  */
 EAppStatus CDevBoardLink::SendPackage(EPacketID pack_id){
 
 	// 检查设备状态
 	if (deviceStatus == APP_RESET) return APP_ERROR;
 
-	std::array<uint8_t, 8> data_buf{};
-
-	switch (pack_id) ///< 这些获取的逻辑还得具体实现
+	switch (pack_id)
 	{
-	case PKT_CTRL_FLAGS:{
-
-		// 获取数据
-		ctrlFlags_pkt.pack_id = PKT_CTRL_FLAGS;
-		memcpy(data_buf.data(), &ctrlFlags_pkt, sizeof(ctrlFlags_pkt));
-
-		// 填充数据帧
-		Modify_CanTxData(data_buf.data());
-		break;
+		case PKT_CTRL_LAUNCHER:{
+			launcherCtrl_pkt.pack_id = PKT_CTRL_LAUNCHER;
+			return uartInterface_->Transmit(reinterpret_cast<uint8_t *>(&launcherCtrl_pkt), sizeof(launcherCtrl_pkt));
+		}
+		case PKT_GIMBAL_CTRL:{
+			gimbalDualCtrl_pkt.pack_id = PKT_GIMBAL_CTRL;
+			return uartInterface_->Transmit(reinterpret_cast<uint8_t *>(&gimbalDualCtrl_pkt), sizeof(gimbalDualCtrl_pkt));
+		}
+		case PKT_REFEREE_INFO:{
+			refereeInfo_pkt.pack_id = PKT_REFEREE_INFO;
+			return uartInterface_->Transmit(reinterpret_cast<uint8_t *>(&refereeInfo_pkt), sizeof(refereeInfo_pkt));
+		}
+		case PKT_GRIPPER_CTRL:{
+			gripperCtrl_pkt.pack_id = PKT_GRIPPER_CTRL;
+			return uartInterface_->Transmit(reinterpret_cast<uint8_t *>(&gripperCtrl_pkt), sizeof(gripperCtrl_pkt));
+		}
+		default:
+			return APP_ERROR;
 	}
-	case PKT_CTRLER_L_B:{
-		// 获取数据
-		controllerbackcmd_l_b_pkt.pack_id = PKT_CTRLER_L_B;
-		memcpy(data_buf.data(), &controllerbackcmd_l_b_pkt, sizeof(controllerbackcmd_l_b_pkt));
-
-		// 填充数据帧
-		Modify_CanTxData(data_buf.data());
-		break;
-	}
-	case PKT_CTRLER_L_F:{
-		// 获取数据
-		controllerfrontcmd_l_f_pkt.pack_id = PKT_CTRLER_L_F;
-		memcpy(data_buf.data(), &controllerfrontcmd_l_f_pkt, sizeof(controllerfrontcmd_l_f_pkt));
-
-		// 填充数据帧
-		Modify_CanTxData(data_buf.data());
-		break;
-	}
-	default:
-		return APP_ERROR;
-	}
-
-	canTxNode_.Transmit(); ///< 发送数据
-
-	return APP_OK;
 }
 
 /**
  * @brief 更新设备
- * 
+ *
  * @retval EAppStatus
  */
 void CDevBoardLink::UpdateHandler_(){
 
 	if (deviceStatus == APP_RESET) return;
 
-	// if (rxTimestamp_ > lastHeartbeatTime_) {
-		ResolveRxPackage_();
-	// }
+	if (rxNewData_ && rxTimestamp_ > lastHeartbeatTime_) {
+		// 临界区：仅交换索引 + 清标志位，耗时极短
+		__disable_irq();
+		uint8_t readIdx = rxWriteIdx_;      // 拿到刚写完的缓冲区
+		rxWriteIdx_ = 1 - rxWriteIdx_;      // ISR 下次写入另一个缓冲区
+		rxNewData_ = false;
+		__enable_irq();
+
+		ResolveRxPackage_(rxBuffers_[readIdx]);
+	}
 }
 
 /**
  * @brief 设备心跳
- * 
+ *
  * @retval EAppStatus
  */
 void CDevBoardLink::HeartbeatHandler_(){
@@ -138,46 +147,46 @@ void CDevBoardLink::HeartbeatHandler_(){
 
 /**
  * @brief 解析接收数据包
- * 
+ *
+ * @param buffer 待解析的缓冲区（由 UpdateHandler_ 传入已交换的读缓冲区）
  * @retval EAppStatus
  */
-EAppStatus CDevBoardLink::ResolveRxPackage_(){
+EAppStatus CDevBoardLink::ResolveRxPackage_(std::array<uint8_t, 64> &buffer){
 
 	// 检查设备状态
 	if (deviceStatus == APP_RESET) return APP_ERROR;
 
-	uint8_t pack_id = canRxNode_.dataBuffer[0];
-
-	if (canRxNode_.timestamp >= lastHeartbeatTime_) {
-		switch (pack_id)
-		{
-		case PKT_FEEDBACK:{
-
-			// 将databuffer转化成结构体指针并解引用
-			SFeedbackPack feedbackInfo = *reinterpret_cast<SFeedbackPack*>(canRxNode_.dataBuffer.data());
-			// 后续如果发现不能正确读取或位运算有错的话，可以试试换成用feedbackInfo来接收
-			fdbInfo_pkt.pack_id = canRxNode_.dataBuffer[0];
-			fdbInfo_pkt.pack0_status = canRxNode_.dataBuffer[1] & 0x01;
-			fdbInfo_pkt.pack1_status = (canRxNode_.dataBuffer[1] >> 1) & 0x01;
-			fdbInfo_pkt.pack2_status = (canRxNode_.dataBuffer[1] >> 2) & 0x01;
-			fdbInfo_pkt.pack3_status = (canRxNode_.dataBuffer[1] >> 3) & 0x01;
-
-			// fdbInfo_pkt.pack0_status = feedbackInfo.pack0_status;
-			// fdbInfo_pkt.pack1_status = feedbackInfo.pack1_status;
-			// fdbInfo_pkt.pack2_status = feedbackInfo.pack2_status;
-			// fdbInfo_pkt.pack3_status = feedbackInfo.pack3_status;
-			break;
+	// TODO: spec 未定义 SOF/CRC，这里按“每段 DMA-idle 对应一个完整包”解析。
+	//       若副板连续发包无间隔，需要补充帧头/校验分帧。
+	uint8_t pack_id = buffer[0];
+	size_t len = GetPacketLen(pack_id);
+	if (len != 0 && len <= buffer.size()) {
+		switch (pack_id) {
+			case PKT_FEEDBACK_GRIPPER:{
+				gripperFdb_pkt = *reinterpret_cast<SGripperFeedbackPack *>(buffer.data());
+				break;
+			}
+			case PKT_FEEDBACK_GIMBAL:{
+				gimbalDualFdb_pkt = *reinterpret_cast<SGimbalDualFeedbackPack *>(buffer.data());
+				break;
+			}
+			case PKT_FEEDBACK_LAUNCHER:{
+				launcherFdb_pkt = *reinterpret_cast<SLauncherFeedbackPack *>(buffer.data());
+				break;
+			}
+			case PKT_FEEDBACK:{
+				fdbInfo_pkt = *reinterpret_cast<SFeedbackPack *>(buffer.data());
+				break;
+			}
+			default:
+				break;
 		}
-		default:
-			break;
-		}
-		rxTimestamp_ = canRxNode_.timestamp; ///< 更新时间戳
 	}
 
-    // 在所有case的外部，只要是这个设备的消息，就更新时间戳
-    lastHeartbeatTime_ = canRxNode_.timestamp;
+	buffer.fill(0);
+	lastHeartbeatTime_ = HAL_GetTick();
 
 	return APP_OK;
 }
 
-}
+} // namespace my_engineer

@@ -31,7 +31,7 @@ enum class EInterfaceID{
     INF_TEST = 0,   ///< 测试接口
     INF_DBUS,       ///< DBUS接口(遥控器，使用USART5)
     INF_UART1,      ///< 串口1(用于裁判系统)
-    INF_UART7,      ///< 串口7(用于视觉)
+    INF_UART7,      ///< 串口7(用于板间通信)
     INF_UART10,     ///< 串口10(用于图传)
     INF_USB_CDC,    ///< USB CDC(用于视觉)
     INF_CAN1,       ///< CAN1(用于底盘电机)

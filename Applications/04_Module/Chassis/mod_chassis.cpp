@@ -77,6 +77,9 @@ EAppStatus CModChassis::InitModule(SModInitParam_Base &param){
     CreateModuleTask_();
     RegisterModule_();
 
+    //开启自动调整腿长
+    auto_adjust_hip = true;
+
     // test
     pChassis_test = this;
 
@@ -294,14 +297,6 @@ void CModChassis::UpdateHandler_(){
             reset_hip = 0;
         }
 
-       if(filter->Imu_Ekf_Info.pitch < -20.f){
-           should_be_saved = true;     // 仰角超过18°就自救
-       }
-
-        // if(should_be_saved){    // 如果需要自救，就立刻抬腿
-        //     roll_target_climbing = comHip_.pidRollCtrl.UpdatePidController(roll_Target, chassisInfo.roll_Measure);
-        //     chassisCmd.L_length += roll_target_climbing[0] * ROLL_DEG_ECD_RATIO * ROLL_LIFT_DIR * 1.f / 1000.f / 10.f; ///< 在当前腿长目标基础上进行累加
-        // }
     } 
     else if(MovMode == EmovMode::NORMAL){   ///< 普通行进模式下复位腿标志位用一次清一次
         if(reset_hip){
@@ -309,14 +304,9 @@ void CModChassis::UpdateHandler_(){
             comHip_.pidRollCtrl.ResetPidController(); ///< 同时重置PID控制器
             reset_hip = 0;      ///< 清空标志位
         }
-        should_be_saved = false;
     }
     else if(MovMode == EmovMode::DOWNSTAIR){    // 下台阶模式
 		
-        if(filter->Imu_Ekf_Info.pitch < -13.f){
-            should_be_saved = true;     // 仰角超过18°就自救
-        }
-
         float_t pitch_err = pitch_Target - chassisInfo.pitch_Measure;  ///< 当前仰角与目标差值
         float_t pitch_rate = filter->Imu_Ekf_Info.gyro_y;    // 当前pitch轴角速度
         chassisCmd.L_Tau = pitch_err * 0.5f - pitch_rate * 0.05;          ///< pd控制(加入加速度影响)
@@ -377,7 +367,7 @@ void CModChassis::UpdateHandler_(){
             // }
             // reset_hip = true;            // 用于测试
             // is_climbing = false;
-        }
+        } 
     // }
         // if(fabs(crawler_torque_l) < 0.2f || fabs(crawler_torque_r) < 0.2f){     // 履带已经上了台阶
         //     reset_hip_time++;
@@ -558,7 +548,7 @@ EAppStatus CModChassis::RestrictChassisCommand_() {
     //     return APP_OK;
     // }
     // else{
-        chassisCmd.L_length = std::clamp(chassisCmd.L_length, 0.f, 75.0f);
+        chassisCmd.L_length = std::clamp(chassisCmd.L_length, 0.f, 18.7f);
         chassisCmd.L_Tau = std::clamp(chassisCmd.L_Tau, -50.f, 50.f);
     // } 
 

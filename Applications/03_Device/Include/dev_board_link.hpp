@@ -1,132 +1,189 @@
 /******************************************************************************
  * @brief        板间通信设备类
- * 
+ *
  * @file         dev_board_link.hpp
  * @author       sllllr (2997708711@qq.com)
- * @version      V1.0
+ * @version      V2.0
  * @date         2025-12-06
- * 
+ *
  * @copyright    Copyright (c) 2025
- * 
+ *
  ******************************************************************************/
 
 #ifndef DEV_BOARD_LINK_HPP
 #define DEV_BOARD_LINK_HPP
 
 #include "dev_common.hpp"
-#include "inf_can.hpp"
+#include "inf_uart.hpp"
 
 namespace my_engineer{
 
 /**
  * @brief 板间通信设备类
- * 
+ *
+ * @note  物理层：UART7；主板侧。包结构与副板约定见各结构体注释。
+ *
  */
 class CDevBoardLink final: public CDevBase{
 public:
 
 	// 定义板间通信设备初始化参数结构体
 	struct SDevInitParam_BoardLink: public SDevInitParam_Base{
-		EInterfaceID interfaceID = EInterfaceID::INF_NULL; ///< CAN总线
+		EInterfaceID interfaceID = EInterfaceID::INF_NULL; ///< 串口ID
 	};
-
-	//板间通信包信息
 
 	/**
      * @brief 数据包ID枚举
      * @note  pack_id位于每个数据包的第一个字节
      */
     enum EPacketID : uint8_t {
-        PKT_CTRL_FLAGS = 0,  ///< 控制标志
-        PKT_CTRLER_L_B = 1,     ///< 控制器左臂后三轴
-        PKT_CTRLER_L_F = 2,     ///< 控制器左臂前三轴
-        PKT_COUNT,           ///< 发送包类型数量
-        PKT_FEEDBACK   = 0xFE,  ///< 反馈包（副板发送给主板）
+        PKT_CTRL_LAUNCHER   = 0,    ///< 发射机构控制（主板→副板）
+        PKT_GIMBAL_CTRL     = 1,    ///< 云台双轴控制（主板→副板）
+        PKT_REFEREE_INFO    = 2,    ///< 裁判系统信息（主板→副板）
+        PKT_GRIPPER_CTRL    = 3,    ///< 勾爪设备控制（主板→副板）
+        PKT_COUNT,                  ///< 控制包数量
+
+        PKT_FEEDBACK_GRIPPER  = 0xFB, ///< 勾爪反馈（副板→主板）
+        PKT_FEEDBACK_GIMBAL   = 0xFC, ///< 云台双轴反馈（副板→主板）
+        PKT_FEEDBACK_LAUNCHER = 0xFD, ///< 发射机构反馈（副板→主板）
+        PKT_FEEDBACK          = 0xFE, ///< 通用链路反馈（副板→主板）
     };
 
     /**
-     * @brief 包0 - 控制标志
-     * @note  8字节，包含遥控器状态、工作模式、命令标志等
+     * @brief 发射机构控制包（8字节）
      */
-    struct SControlFlags {
-        uint8_t  pack_id;           ///< 包ID = 0
+    struct SLauncherCtrlPack {
+        uint8_t pack_id;                    ///< PKT_CTRL_LAUNCHER
 
-        // 控制模式 (1字节)
-        uint8_t  chassis_ctrl : 1;          ///< 底盘控制使能
-        uint8_t  gimbal_ctrl : 1;           ///< 云台控制使能
-        uint8_t  arm_front_ctrl : 1;        ///< 机械臂前三轴控制
-        uint8_t  arm_rear_ctrl : 1;         ///< 机械臂后三轴控制
-        uint8_t  reserved_mode : 4;         ///< 预留
+        uint8_t launcher_enable : 1;        ///< 发射机构总使能：0锁定 1开启
+        uint8_t trigger_cmd     : 1;        ///< 发射请求
+        uint8_t feed_mode       : 1;        ///< 0停止 1单发
+        uint8_t reserved_ctrl   : 5;        ///< 预留
 
-        // 使能标志 (1字节)
-        uint8_t  arm_enable : 1;            ///< 机械臂使能
-        uint8_t  gimbal_enable : 1;         ///< 云台使能
-        uint8_t  chassis_enable : 1;        ///< 底盘使能
-        uint8_t  reserved_en : 5;           ///< 预留
-
-        // 状态标志
-        uint8_t  rc_status : 1;             ///< 遥控器在线，是1非0
-        uint8_t  ctrl_mode : 3;             ///< 控制模式
-        uint8_t  move_mode : 3;             ///< 运动模式
-        uint8_t  emergency_stop : 1;        ///< 急停信号
-        
-        // 自动控制标志
-        uint8_t  chassis_auto_ctrl : 1;     ///< 底盘自动控制标志位
-        uint8_t  gimbal_auto_ctrl : 1;      ///< 云台自动控制标志位
-        uint8_t  arm_auto_ctrl : 1;         ///< 臂自动控制标志位
-        uint8_t  auto_ctrl_mode : 5;        ///< 自动控制任务类型
-
-        uint8_t  reserved[3];               ///< 预留给未来扩展
-    } __packed ctrlFlags_pkt = {};
+        uint8_t reserved_state;             ///< 预留
+        uint8_t reserved[5];                ///< 预留，补足8字节
+    } __packed launcherCtrl_pkt = {};
+    static_assert(sizeof(SLauncherCtrlPack) == 8, "SLauncherCtrlPack must be 8 bytes");
 
     /**
-     * @brief 自定义控制器左臂后三轴命令包
-     * @note  自定义控制模式下的臂目标位置等
-     * 
+     * @brief 发射机构反馈包（8字节）
      */
-    struct SControllerBackCmd_L{
-        uint8_t pack_id;        ///< 包ID = 1
+    struct SLauncherFeedbackPack {
+        uint8_t pack_id;                    ///< PKT_FEEDBACK_LAUNCHER
 
-        // 角度指令
-        int16_t yaw;            ///< Yaw角度 (×100)
-	    int16_t pitch1;         ///< Pitch1角度 (×100)
-	    int16_t pitch2;         ///< Pitch2角度 (×100)
-        uint8_t  reserved;          ///< 预留
-        
-    } __packed controllerbackcmd_l_b_pkt = {};
+        uint8_t launcher_state : 2;         ///< 00锁定 01开启 10异常 11保留
+        uint8_t ready_to_fire  : 1;         ///< 准备好发射
+        uint8_t reserved_st    : 5;         ///< 预留
+
+        uint8_t fric1_heartbeat : 2;        ///< 摩擦轮1：00离线 01在线
+        uint8_t fric2_heartbeat : 2;        ///< 摩擦轮2：00离线 01在线
+        uint8_t feed_heartbeat  : 2;        ///< 拨盘电机：00离线 01在线
+        uint8_t reserved_hb     : 2;        ///< 预留
+
+        uint8_t fault_code;                 ///< 0正常 1堵转 2离线
+        uint8_t reserved[4];                ///< 预留，补足8字节
+    } __packed launcherFdb_pkt = {};
+    static_assert(sizeof(SLauncherFeedbackPack) == 8, "SLauncherFeedbackPack must be 8 bytes");
 
     /**
-     * @brief 自定义控制器左臂前三轴命令包
-     * @note  自定义控制模式下的臂目标位置等
-     * 
+     * @brief 云台双轴控制包（12字节）
      */
-    struct SControllerFrontCmd_L{
-        uint8_t pack_id;        ///< 包ID = 2
+    struct SGimbalDualCtrlPack {
+        uint8_t pack_id;                    ///< PKT_GIMBAL_CTRL
 
-        // 角度指令
-        int16_t roll;       ///< Roll角度 (×100)
-	    int16_t pitch_end;  ///< PitchEnd角度 (×100)
-        int8_t roll_end;    ///< 左臂roll_end增量 (-100~100)，控制第6轴
-        uint8_t grip_close; ///< 夹爪闭合
+        uint8_t gimbal_enable : 1;          ///< 图传/云台总使能
+        uint8_t ctrl_mode     : 1;          ///< 0机械 1陀螺仪
+        uint8_t reserved_flg  : 6;          ///< 预留
 
-        uint8_t chassis_speed;  ///< 底盘速度
-        
-    } __packed controllerfrontcmd_l_f_pkt = {};
-    
+        float yaw_rad;                      ///< yaw 控制
+        float pitch_rad;                    ///< pitch 控制
+        uint8_t reserved[2];                ///< 预留，对齐12字节
+    } __packed gimbalDualCtrl_pkt = {};
+    static_assert(sizeof(SGimbalDualCtrlPack) == 12, "SGimbalDualCtrlPack must be 12 bytes");
+
     /**
-     * @brief 反馈包 - 副板发送给主板
-     * @note  8字节，包含接收状态和通信状态
+     * @brief 云台双轴反馈包（12字节）
+     */
+    struct SGimbalDualFeedbackPack {
+        uint8_t pack_id;                    ///< PKT_FEEDBACK_GIMBAL
+
+        uint8_t yaw_online          : 2;    ///< yaw 在线
+        uint8_t pitch_online        : 2;    ///< pitch 在线
+        uint8_t gimbal_motor_online : 2;    ///< 图传电机在线
+        uint8_t reserved_flg        : 2;    ///< 预留
+
+        uint8_t gimbal_enable_status : 1;   ///< 当前使能状态
+        uint8_t ctrl_mode_status     : 1;   ///< 当前模式：0机械 1陀螺仪
+        uint8_t reserved_flg2        : 6;   ///< 预留
+
+        float yaw_rad;                      ///< 当前 yaw 位置
+        float pitch_rad;                    ///< 当前 pitch 位置
+        uint8_t reserved[1];                ///< 预留，对齐12字节
+    } __packed gimbalDualFdb_pkt = {};
+    static_assert(sizeof(SGimbalDualFeedbackPack) == 12, "SGimbalDualFeedbackPack must be 12 bytes");
+
+    /**
+     * @brief 裁判系统信息包
+     * @note  spec 标题标注 8 字节，但按字段累加为 10 字节（float bullet_speed 占 4 字节）。
+     *        已按字段实现为 10 字节，请核对副板侧实际长度。
+     */
+    struct SRefereeInfoPack {
+        uint8_t pack_id;                    ///< PKT_REFEREE_INFO
+
+        uint16_t remaining_heat;            ///< 当前剩余热量
+        uint16_t cooling_rate;              ///< 冷却速度，单位与裁判系统一致
+        uint8_t  allowed_shoot_count;       ///< 当前允许发射子弹数
+        float bullet_speed;                 ///< 弹速
+    } __packed refereeInfo_pkt = {};
+    static_assert(sizeof(SRefereeInfoPack) == 10, "SRefereeInfoPack must be 10 bytes");
+
+    /**
+     * @brief 勾爪控制包（8字节）
+     */
+    struct SGripperCtrlPack {
+        uint8_t pack_id;                    ///< PKT_GRIPPER_CTRL
+
+        uint8_t gripper_enable : 1;         ///< 勾爪总使能：0关闭 1使能
+        uint8_t grapple_ctrl_mode : 2;      ///< 勾爪模式控制
+        uint8_t reserved_ctrl  : 5;         ///< 预留
+
+        uint8_t reserved[6];                ///< 预留，补足8字节
+    } __packed gripperCtrl_pkt = {};
+    static_assert(sizeof(SGripperCtrlPack) == 8, "SGripperCtrlPack must be 8 bytes");
+
+    /**
+     * @brief 勾爪反馈包（8字节）
+     */
+    struct SGripperFeedbackPack {
+        uint8_t pack_id;                    ///< PKT_FEEDBACK_GRIPPER
+
+        uint8_t gripper_online : 2;         ///< 00离线 01在线
+        uint8_t gripper_state  : 2;         ///< 0 wait 1 find_step 2 climbing 3保留/非法
+        uint8_t reserved_flg   : 4;         ///< 预留
+
+        uint8_t gripper_state_feedback : 2; ///< 反馈当前状态位
+        uint8_t reserved_flg2          : 6; ///< 预留
+
+        uint8_t reserved[5];                ///< 预留，补足8字节
+    } __packed gripperFdb_pkt = {};
+    static_assert(sizeof(SGripperFeedbackPack) == 8, "SGripperFeedbackPack must be 8 bytes");
+
+    /**
+     * @brief 通用链路反馈包（8字节）
      */
     struct SFeedbackPack {
-        uint8_t  pack_id;           ///< 包ID = 0xFE（反馈包标识）
-        uint8_t  pack0_status : 1;
-        uint8_t  pack1_status : 1;         
-        uint8_t  pack2_status : 1;
-        uint8_t  pack3_status : 1;  ///< 各包接收状态（bit0~3对应包0~3，1=已接收）
-        uint8_t  pack_status : 4;   /// 包通信状态 保留
-        uint8_t  link_status;       ///< 通信状态（0=RESET 1=OFFLINE 2=ONLINE）
-        uint8_t  reserved[5];       ///< 预留
+        uint8_t pack_id;                    ///< PKT_FEEDBACK
+
+        uint8_t pack0_status : 1;
+        uint8_t pack1_status : 1;
+        uint8_t pack2_status : 1;
+        uint8_t pack3_status : 1;
+        uint8_t pack_status  : 4;
+
+        uint8_t link_status;                ///< 0=RESET 1=OFFLINE 2=ONLINE
+        uint8_t reserved[5];                ///< 预留
     } __packed fdbInfo_pkt = {};
+    static_assert(sizeof(SFeedbackPack) == 8, "SFeedbackPack must be 8 bytes");
 
 	enum class EBoardLinkStatus {
 		RESET,
@@ -140,25 +197,17 @@ public:
 
 	EAppStatus SendPackage(EPacketID pack_id);
 
-    /**
-	 * @brief 修改CAN发送数据
-	 */
-	EAppStatus Modify_CanTxData(uint8_t* data) 
-	{
-		if (data == nullptr) return APP_ERROR;
-		std::copy(data, data + canTxNode_.dataBuffer.size(), canTxNode_.dataBuffer.begin());
-		return APP_OK;
-	}
-
 private:
 
-	CInfCAN *canInterface_ = nullptr; ///< CAN接口指针
+	CInfUART *uartInterface_ = nullptr; ///< 串口接口指针
 
-    CInfCAN::CCanRxNode canRxNode_; ///< 定义接收节点
-
-    CInfCAN::CCanTxNode canTxNode_; ///< 定义发送节点
-
-	std::array<uint8_t, 8> rxBuffer_ = {0}; ///< 接收缓冲区
+	/**
+	 * @brief 双缓冲区：消除 UART ISR 与主循环之间的数据竞态
+	 * rxBuffers_[rxWriteIdx_] —— ISR 写入端；rxBuffers_[1-rxWriteIdx_] —— 主循环读取端
+	 */
+	std::array<uint8_t, 64> rxBuffers_[2] = {};
+	volatile uint8_t rxWriteIdx_ = 0;   ///< ISR 当前写入的缓冲区索引
+	volatile bool rxNewData_ = false;   ///< ISR 置位，主循环清除
 
 	uint32_t rxTimestamp_ = 0; ///< 接收时间戳
 
@@ -166,7 +215,10 @@ private:
 
 	void HeartbeatHandler_() override;
 
-	EAppStatus ResolveRxPackage_();
+	EAppStatus ResolveRxPackage_(std::array<uint8_t, 64> &buffer);
+
+	/// 根据 pack_id 返回该包长度；非法返回 0
+	static size_t GetPacketLen(uint8_t pack_id);
 };
 
 } // namespace my_engineer

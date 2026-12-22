@@ -10,7 +10,7 @@
       <TargetName>DM-MC02</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pCCUsed>6240000::V6.24::ARMCLANG</pCCUsed>
+      <pCCUsed>6220000::V6.22::ARMCLANG</pCCUsed>
       <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -544,6 +544,16 @@
               <FileType>8</FileType>
               <FilePath>..\..\..\Applications\05_System\Core\process\proc_traj_grab.cpp</FilePath>
             </File>
+            <File>
+              <FileName>sys_super_cap.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\05_System\Super_Cap\sys_super_cap.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>proc_cycle.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\05_System\Core\process\proc_cycle.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -620,14 +630,14 @@
               <FilePath>..\..\..\Applications\04_Module\Chassis\proc_chassis.cpp</FilePath>
             </File>
             <File>
-              <FileName>com_crawler.cpp</FileName>
-              <FileType>8</FileType>
-              <FilePath>..\..\..\Applications\04_Module\Chassis\com_crawler.cpp</FilePath>
-            </File>
-            <File>
               <FileName>com_hip.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\..\..\Applications\04_Module\Chassis\com_hip.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>com_grapple.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\04_Module\Chassis\com_grapple.cpp</FilePath>
             </File>
           </Files>
         </Group>
@@ -732,6 +742,11 @@
               <FileType>8</FileType>
               <FilePath>..\..\..\Applications\00_Algorithm\algo_quintic.cpp</FilePath>
             </File>
+            <File>
+              <FileName>utils.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\00_Algorithm\utils.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -821,6 +836,11 @@
               <FileName>dev_esp32.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\..\..\Applications\03_Device\dev_esp32.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_super_cap.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\..\Applications\03_Device\dev_super_cap.cpp</FilePath>
             </File>
           </Files>
         </Group>
