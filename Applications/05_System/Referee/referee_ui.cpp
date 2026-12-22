@@ -546,78 +546,54 @@ void CSystemReferee::UI_InitDrawing() {
   armYawFigureMsg.message.figureConfig[3].operate = 0;
   armYawFigureMsg.message.figureConfig[4].operate = 0;
 
-  // /* Figure - Vision Config */ 
-  // visionFigureMsg.header = CDevReferee::SPkgHeader();
-  // visionFigureMsg.header.len = sizeof(visionFigureMsg) - 9;
-  // visionFigureMsg.header.cmdId = CDevReferee::ECommandID::ID_ROBOT_MSG;
-  // visionFigureMsg.header.CRC8 = CCrcValidator::Crc8Calculate(reinterpret_cast<uint8_t *>(&visionFigureMsg.header), 4);
-  // visionFigureMsg.transmitterID = (refereeInfo.robot.robotCamp == 2) ? 100 : 0;
-  // visionFigureMsg.transmitterID += (refereeInfo.robot.robotID);
-  // visionFigureMsg.receiverID = (refereeInfo.robot.robotCamp == 2) ? 0x164 : 0x100;
-  // visionFigureMsg.receiverID += (refereeInfo.robot.robotID);
-  // visionFigureMsg.messageID = CDevReferee::EMessageID::ID_UI_DRAW_PENTA;
+  // 视觉兑矿UI
+  visionFigureMsg.header = CDevReferee::SPkgHeader();
+  visionFigureMsg.header.len = sizeof(visionFigureMsg) - 9;
+  visionFigureMsg.header.cmdId = CDevReferee::ECommandID::ID_ROBOT_MSG;
+  visionFigureMsg.header.CRC8 = CCrcValidator::Crc8Calculate(reinterpret_cast<uint8_t *>(&visionFigureMsg.header), 4);
+  visionFigureMsg.transmitterID = stateFigureMsg.transmitterID;
+  visionFigureMsg.receiverID = stateFigureMsg.receiverID;
+  visionFigureMsg.messageID = CDevReferee::EMessageID::ID_UI_DRAW_HEPTA;
 
-  // visionFigureMsg.message.figureConfig[0].figureName[0] = 0;    // Frame ID
-  // visionFigureMsg.message.figureConfig[0].figureName[1] = 2;    // Layer ID
-  // visionFigureMsg.message.figureConfig[0].figureName[2] = 10;    // Figure ID
-  // visionFigureMsg.message.figureConfig[0].operate = 1;
-  // visionFigureMsg.message.figureConfig[0].figureType = 1;
-  // visionFigureMsg.message.figureConfig[0].layerID = 2;
-  // visionFigureMsg.message.figureConfig[0].posit_X = 960 - 400;
-  // visionFigureMsg.message.figureConfig[0].posit_Y = 540 + 300;
-  // visionFigureMsg.message.figureConfig[0].color = 7;
-  // visionFigureMsg.message.figureConfig[0].width = 2;
-  // visionFigureMsg.message.figureConfig[0].details_4 = 960 + 400;        // End Posit X
-  // visionFigureMsg.message.figureConfig[0].details_5 = 540 - 300;        // End Posit Y
+  constexpr uint16_t visionX = 1400;
+  constexpr uint16_t visionY = 570;
+  constexpr uint16_t stepSpacing = 50;
 
-  // visionFigureMsg.message.figureConfig[1].figureName[0] = 0;    // Frame ID
-  // visionFigureMsg.message.figureConfig[1].figureName[1] = 2;    // Layer ID
-  // visionFigureMsg.message.figureConfig[1].figureName[2] = 11;    // Figure ID
-  // visionFigureMsg.message.figureConfig[1].operate = 1;
-  // visionFigureMsg.message.figureConfig[1].figureType = 2;
-  // visionFigureMsg.message.figureConfig[1].layerID = 2;
-  // visionFigureMsg.message.figureConfig[1].posit_X = 960 + 100;
-  // visionFigureMsg.message.figureConfig[1].posit_Y = 540 + 100,
-  // visionFigureMsg.message.figureConfig[1].color = 4;
-  // visionFigureMsg.message.figureConfig[1].details_3 = 6;       // Radius
-  // visionFigureMsg.message.figureConfig[1].width = 8;           // Line Width
+  auto &figure = visionFigureMsg.message.figureConfig;
+  for (uint8_t i = 0; i < 7; i++) {
+    figure[i].figureName[0] = 0;
+    figure[i].figureName[1] = 7;
+    figure[i].figureName[2] = i;
+    figure[i].layerID = 7;
+  }
 
-  // visionFigureMsg.message.figureConfig[2].figureName[0] = 0;    // Frame ID
-  // visionFigureMsg.message.figureConfig[2].figureName[1] = 2;    // Layer ID
-  // visionFigureMsg.message.figureConfig[2].figureName[2] = 12;    // Figure ID
-  // visionFigureMsg.message.figureConfig[2].operate = 1;
-  // visionFigureMsg.message.figureConfig[2].figureType = 2;
-  // visionFigureMsg.message.figureConfig[2].layerID = 2;
-  // visionFigureMsg.message.figureConfig[2].posit_X = 960 + 100;
-  // visionFigureMsg.message.figureConfig[2].posit_Y = 540 - 100,
-  // visionFigureMsg.message.figureConfig[2].color = 1;
-  // visionFigureMsg.message.figureConfig[2].details_3 = 6;       // Radius
-  // visionFigureMsg.message.figureConfig[2].width = 8;           // Line Width
+  // 上位机显示器及底座
+  auto &screen = figure[0];
+  screen.figureType = 1;
+  screen.posit_X = visionX;
+  screen.posit_Y = visionY;
+  screen.details_4 = visionX + 42;
+  screen.details_5 = visionY + 28;
 
-  // visionFigureMsg.message.figureConfig[3].figureName[0] = 0;    // Frame ID
-  // visionFigureMsg.message.figureConfig[3].figureName[1] = 2;    // Layer ID
-  // visionFigureMsg.message.figureConfig[3].figureName[2] = 13;    // Figure ID
-  // visionFigureMsg.message.figureConfig[3].operate = 1;
-  // visionFigureMsg.message.figureConfig[3].figureType = 2;
-  // visionFigureMsg.message.figureConfig[3].layerID = 2;
-  // visionFigureMsg.message.figureConfig[3].posit_X = 960 - 100;
-  // visionFigureMsg.message.figureConfig[3].posit_Y = 540 - 100,
-  // visionFigureMsg.message.figureConfig[3].color = 2;
-  // visionFigureMsg.message.figureConfig[3].details_3 = 6;       // Radius
-  // visionFigureMsg.message.figureConfig[3].width = 8;           // Line Width
+  auto &base = figure[1];
+  base.figureType = 0;
+  base.posit_X = visionX + 9;
+  base.posit_Y = visionY - 7;
+  base.details_4 = visionX + 33;
+  base.details_5 = visionY - 7;
 
-  // visionFigureMsg.message.figureConfig[4].figureName[0] = 0;    // Frame ID
-  // visionFigureMsg.message.figureConfig[4].figureName[1] = 2;    // Layer ID
-  // visionFigureMsg.message.figureConfig[4].figureName[2] = 14;    // Figure ID
-  // visionFigureMsg.message.figureConfig[4].operate = 1;
-  // visionFigureMsg.message.figureConfig[4].figureType = 2;
-  // visionFigureMsg.message.figureConfig[4].layerID = 4;
-  // visionFigureMsg.message.figureConfig[4].posit_X = 960 + 100;
-  // visionFigureMsg.message.figureConfig[4].posit_Y = 540 - 100,
-  // visionFigureMsg.message.figureConfig[4].color = 1;
-  // visionFigureMsg.message.figureConfig[4].details_3 = 6;       // Radius
-  // visionFigureMsg.message.figureConfig[4].width = 8;           // Line Width
-
+  // 接近、插入、平移、绕P轴旋转、绕Q轴旋转
+  for (uint8_t i = 0; i < 5; i++) {
+    auto &step = figure[i + 2];
+    step.figureType = 6;
+    step.details_1 = 26;
+    step.details_3 = i + 1;
+    step.details_4 = 0;
+    step.details_5 = 0;
+    step.posit_X = visionX + 75 + i * stepSpacing;
+    step.posit_Y = visionY + 27;
+    step.width = 4;
+  }
 }
 
 void CSystemReferee::UI_StartStaticTextDrawing_() {
@@ -705,13 +681,7 @@ void CSystemReferee::UI_StartStateFigureDrawing_() {
 }
 
 void CSystemReferee::UI_StartVisionFigureDrawing_() {
-	visionFigureMsg.message.figureConfig[0].operate = 1;
-	visionFigureMsg.message.figureConfig[1].operate = 1;
-	visionFigureMsg.message.figureConfig[2].operate = 1;
-	visionFigureMsg.message.figureConfig[3].operate = 1;
-	visionFigureMsg.message.figureConfig[4].operate = 1;
-	visionFigureMsg.CRC16 = CCrcValidator::Crc16Calculate(reinterpret_cast<uint8_t *>(&visionFigureMsg), sizeof(visionFigureMsg) - 2);
-	pInterface_->Transmit(reinterpret_cast<uint8_t *>(&visionFigureMsg), sizeof(visionFigureMsg));
+  UI_UpdateVisionFigureDrawing_(1);
 }
 
 void CSystemReferee::UI_StartHipTextDrawing_() {
@@ -906,42 +876,45 @@ void CSystemReferee::UI_UpdateStateFigureDrawing_() {
   pInterface_->Transmit(reinterpret_cast<uint8_t *>(&gripCloseMsg), sizeof(gripCloseMsg));
 }
 
-void CSystemReferee::UI_UpdateVisionFigureDrawing_() {
+void CSystemReferee::UI_UpdateVisionFigureDrawing_(uint8_t operate) {
+  auto &figure = visionFigureMsg.message.figureConfig;
 
-	visionFigureMsg.message.figureConfig[0].operate = 2;
-	visionFigureMsg.message.figureConfig[1].operate = 2;
-	visionFigureMsg.message.figureConfig[2].operate = 2;
-	visionFigureMsg.message.figureConfig[3].operate = 2;
-	visionFigureMsg.message.figureConfig[4].operate = 2;
+  taskENTER_CRITICAL();
+  const auto vision = SystemCore.visionExchange;
+  taskEXIT_CRITICAL();
 
-	if (SysVision.systemStatus != APP_OK) {
-		visionFigureMsg.message.figureConfig[0].color = 7;
-	} else {
-		visionFigureMsg.message.figureConfig[0].color = (SysVision.visionInfo.oreTank.isFoundOreTank) ? 2 : 1;
-	}
+  for (auto &item : figure)item.operate = operate;
 
-	if (SysVision.systemStatus == APP_OK && SysVision.visionInfo.uiPoint.isFoundOreTank) {
-		visionFigureMsg.message.figureConfig[1].posit_X = 960 + SysVision.visionInfo.uiPoint.pointPosit_X[0] * 1.1;
-		visionFigureMsg.message.figureConfig[1].posit_Y = 510 + SysVision.visionInfo.uiPoint.pointPosit_Y[0] * 1.1;
-		visionFigureMsg.message.figureConfig[2].posit_X = 960 + SysVision.visionInfo.uiPoint.pointPosit_X[1] * 1.1;
-		visionFigureMsg.message.figureConfig[2].posit_Y = 510 + SysVision.visionInfo.uiPoint.pointPosit_Y[1] * 1.1;
-		visionFigureMsg.message.figureConfig[3].posit_X = 960 + SysVision.visionInfo.uiPoint.pointPosit_X[2] * 1.1;
-		visionFigureMsg.message.figureConfig[3].posit_Y = 510 + SysVision.visionInfo.uiPoint.pointPosit_Y[2] * 1.1;
-		visionFigureMsg.message.figureConfig[4].posit_X = 960 + SysVision.visionInfo.uiPoint.pointPosit_X[3] * 1.1;
-		visionFigureMsg.message.figureConfig[4].posit_Y = 510 + SysVision.visionInfo.uiPoint.pointPosit_Y[3] * 1.1;
-	} else {
-		visionFigureMsg.message.figureConfig[1].posit_X = 960 + 400;
-		visionFigureMsg.message.figureConfig[1].posit_Y = 540 + 300;
-		visionFigureMsg.message.figureConfig[2].posit_X = 960 + 400;
-		visionFigureMsg.message.figureConfig[2].posit_Y = 540 - 300;
-		visionFigureMsg.message.figureConfig[3].posit_X = 960 - 400;
-		visionFigureMsg.message.figureConfig[3].posit_Y = 540 - 300;
-		visionFigureMsg.message.figureConfig[4].posit_X = 960 - 400;
-		visionFigureMsg.message.figureConfig[4].posit_Y = 540 + 300;
-	}
+  // 颜色0随阵营变化，蓝方用橙色表示异常
+  const uint8_t errorColor = refereeInfo.robot.robotCamp == 1 ? 0 : 3;
+  const uint8_t onlineColor = SysVision.IsOnline() ? 2 : errorColor;
 
-	visionFigureMsg.CRC16 = CCrcValidator::Crc16Calculate(reinterpret_cast<uint8_t *>(&visionFigureMsg), sizeof(visionFigureMsg) - 2);
-	pInterface_->Transmit(reinterpret_cast<uint8_t *>(&visionFigureMsg), sizeof(visionFigureMsg));
+  // 图标颜色表示上位机在线状态，进入视觉兑矿后加粗
+  for (uint8_t i = 0; i < 2; i++) {
+    figure[i].color = onlineColor;
+    figure[i].width = vision.enabled ? 6 : 2;
+  }
+
+  for (uint8_t i = 0; i < 5; i++) {
+    auto &step = figure[i + 2];
+    switch (vision.state[i]) {
+      case CSystemCore::EVisionStep::WAITING:
+        step.color = 8;
+        break;
+      case CSystemCore::EVisionStep::RUNNING:
+        step.color = 1;
+        break;
+      case CSystemCore::EVisionStep::DONE:
+        step.color = 2;
+        break;
+      case CSystemCore::EVisionStep::FAILED:
+        step.color = errorColor;
+        break;
+    }
+  }
+
+  visionFigureMsg.CRC16 = CCrcValidator::Crc16Calculate(reinterpret_cast<uint8_t *>(&visionFigureMsg), sizeof(visionFigureMsg) - 2);
+  pInterface_->Transmit(reinterpret_cast<uint8_t *>(&visionFigureMsg), sizeof(visionFigureMsg));
 }
 
 void CSystemReferee::UI_UpdateHipTextDrawing_() {
@@ -1287,8 +1260,8 @@ void CSystemReferee::StartSysRefereeUiTask(void *arg) {
 	proc_waitMs(30);
 	SysReferee.UI_StartStateFigureDrawing_();
 	proc_waitMs(30);
-	// SysReferee.UI_StartVisionFigureDrawing_();
-	// proc_waitMs(100);
+  SysReferee.UI_StartVisionFigureDrawing_();
+  proc_waitMs(30);
 
   SysReferee.UI_StartRadarTextDrawing_();
   proc_waitMs(30);
@@ -1312,8 +1285,8 @@ void CSystemReferee::StartSysRefereeUiTask(void *arg) {
 		SysReferee.UI_UpdateCurModeTextDrawing_();
 		proc_waitMs(35);
 
-		// SysReferee.UI_UpdateVisionFigureDrawing_();
-		// proc_waitMs(100);
+    SysReferee.UI_UpdateVisionFigureDrawing_();
+    proc_waitMs(35);
 
 		SysReferee.UI_UpdateStateFigureDrawing_();
 		proc_waitMs(35);
@@ -1332,10 +1305,6 @@ void CSystemReferee::StartSysRefereeUiTask(void *arg) {
 
     SysReferee.UI_UpdateArmYawFigureDrawing_();
     proc_waitMs(35);
-
-		// SysReferee.UI_UpdateVisionFigureDrawing_();
-
-		// proc_waitMs(100);
 
 	}
 

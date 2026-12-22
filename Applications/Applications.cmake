@@ -5,6 +5,7 @@ target_include_directories(FIRMWARE.elf PRIVATE Applications/02_Interface/Includ
 target_include_directories(FIRMWARE.elf PRIVATE Applications/03_Device/Include)
 target_include_directories(FIRMWARE.elf PRIVATE Applications/04_Module/Include)
 target_include_directories(FIRMWARE.elf PRIVATE Applications/05_System/Include)
+target_include_directories(FIRMWARE.elf PRIVATE Applications/05_System/Core/process)
 
 # Add Source Files
 file(GLOB_RECURSE CONF_SRC Applications/01_Configuration/*)

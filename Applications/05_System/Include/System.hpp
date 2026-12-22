@@ -18,7 +18,6 @@
 #include "sys_vision.hpp"
 #include "sys_referee.hpp"
 #include "sys_controller_link.hpp"
-#include "sys_esp32.hpp"
 #include "sys_board_link.hpp"
 #include "sys_super_cap.hpp"
 

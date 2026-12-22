@@ -78,13 +78,6 @@ EAppStatus InitAllDevice(){
     controllerLink_initparam.interfaceID = EInterfaceID::INF_UART10;
     controllerLink.InitDevice(&controllerLink_initparam);
 
-    // ESP32
-    static CDevESP32 esp32;
-    CDevESP32::SDevInitParam_ESP32 esp32_initparam;
-    esp32_initparam.deviceID = EDeviceID::DEV_ESP32;
-    esp32_initparam.interfaceID = EInterfaceID::INF_UART7;
-    esp32.InitDevice(&esp32_initparam);
-
     // 板间通信
     static CDevBoardLink boardLink;
     CDevBoardLink::SDevInitParam_BoardLink boardLink_Initparam;

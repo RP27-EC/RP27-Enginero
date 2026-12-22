@@ -31,7 +31,7 @@ enum class EInterfaceID{
     INF_TEST = 0,   ///< 测试接口
     INF_DBUS,       ///< DBUS接口(遥控器，使用USART5)
     INF_UART1,      ///< 串口1(用于裁判系统)
-    INF_UART7,      ///< 串口7(用于视觉)
+    INF_UART7,      ///< 串口7(用于上位机通信)
     INF_UART10,     ///< 串口10(用于图传)
     INF_USB_CDC,    ///< USB CDC(用于视觉)
     INF_CAN1,       ///< CAN1(用于底盘电机)
@@ -57,7 +57,6 @@ enum class EDeviceID{
     DEV_BOARD_LINK,         ///< 板间通信设备
     DEV_SUPER_CAP,          ///< 超级电容设备
     DEV_RPLINK,           ///< RPLink设备
-    DEV_ESP32,              ///< ESP32设备
     DEV_LASER_L,            ///< 激光雷达左
     DEV_LASER_R,             ///< 激光雷达右
     DEV_MEMS_BMI088,        ///< 6轴MEMS（BMI-088）
@@ -122,7 +121,6 @@ enum class ESystemID{
     SYS_VISION,             ///< RoboPilots视觉系统
     SYS_BOARD_LINK,         ///< 板间通信系统
     SYS_SUPERCAP,           ///< 超级电容系统
-    SYS_ESP32,              ///< ESP32系统
     SYS_CONTROLLER_LINK, ///< 控制器通信系统
 };
 

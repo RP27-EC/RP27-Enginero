@@ -115,13 +115,6 @@ EAppStatus CSystemRemote::UpdateKeyboard_() {
 
     if (!pRemoteDev_) return APP_ERROR;
 
-    /* 软件复位 */
-    if (pRemoteDev_->remoteData[CRcDR16::CH_KEY_CTRL] == 1
-        && pRemoteDev_->remoteData[CRcDR16::CH_KEY_SHIFT].chValue == 1
-        && pRemoteDev_->remoteData[CRcDR16::CH_KEY_R].chValue == 1) {
-        ResetFlag = true;
-    }
-
     remoteInfo.keyboard.mouse_X     =  pRemoteDev_->remoteData[CRcDR16::CH_MOUSE_VX].chValue;
     remoteInfo.keyboard.mouse_Y     =  pRemoteDev_->remoteData[CRcDR16::CH_MOUSE_VY].chValue;
     remoteInfo.keyboard.mouse_Thumb =  pRemoteDev_->remoteData[CRcDR16::CH_MOUSE_VZ].chValue;

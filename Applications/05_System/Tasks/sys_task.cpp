@@ -21,7 +21,7 @@ namespace my_engineer {
  * @brief 系统层更新任务
  * @note 与其它层独立开来是因为频率不需要那么高(并非，目前为了能对应上设备层1KHz的更新频率，这里也由原来的500Hz改成了1KHz)
  */
-void StartSystemUpdateTask(void *argument) {        ///<这里更新的是键鼠、裁判系统、视觉系统、esp32数据、板间通信
+void StartSystemUpdateTask(void *argument) {        ///<这里更新的是键鼠、裁判系统、视觉系统、上位机数据、板间通信
 
     while (true) {
 

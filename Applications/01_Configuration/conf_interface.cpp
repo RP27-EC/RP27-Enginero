@@ -70,18 +70,18 @@ EAppStatus InitAllInterface(){
     inf_vision_initparam.txDmaBuffSize = 512;
     inf_vision.InitInterface(&inf_vision_initparam);
 
-    /* ESP32 */
-    static CInfUART inf_esp32;
-    CInfUART::SInfInitParam_Uart inf_esp32_initparam;
-    inf_esp32_initparam.interfaceID = EInterfaceID::INF_UART7;
-    inf_esp32_initparam.halUartHandle = &huart7;
-    inf_esp32_initparam.useRxDma = true;
-    inf_esp32_initparam.rxDmaQueueNum = 2;
-    inf_esp32_initparam.rxDmaBuffSize = 512;
-    inf_esp32_initparam.useTxDma = true;
-    inf_esp32_initparam.txDmaQueueNum = 20;
-    inf_esp32_initparam.txDmaBuffSize = 512;
-    inf_esp32.InitInterface(&inf_esp32_initparam);
+    /* 上位机通信 (UART7) */
+    static CInfUART inf_host;
+    CInfUART::SInfInitParam_Uart inf_host_initparam;
+    inf_host_initparam.interfaceID = EInterfaceID::INF_UART7;
+    inf_host_initparam.halUartHandle = &huart7;
+    inf_host_initparam.useRxDma = true;
+    inf_host_initparam.rxDmaQueueNum = 2;
+    inf_host_initparam.rxDmaBuffSize = 512;
+    inf_host_initparam.useTxDma = true;
+    inf_host_initparam.txDmaQueueNum = 20;
+    inf_host_initparam.txDmaBuffSize = 512;
+    inf_host.InitInterface(&inf_host_initparam);
 
     /* USB CDC (USB) */
     static CInfUSB_CDC inf_usb_cdc;

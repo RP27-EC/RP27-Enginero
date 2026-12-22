@@ -207,6 +207,14 @@ public:
         UP,
     } storeEndRollPose_ = EStoreEndRollPose::DOWN;
 
+    enum class EVisionStep : uint8_t { WAITING, RUNNING, DONE, FAILED };
+    struct SVisionExchange {
+        bool enabled = false;
+        uint16_t current = 0;
+        uint16_t next = 1;  ///< 0表示五步已结束
+        EVisionStep state[5] = {};
+    } visionExchange;
+
     EVarStatus use_Controller_ = false; ///< 是否使用控制器
 
     EVarStatus gimbal_auto_ctrl = false;   ///< 云台是否自动控制
@@ -256,10 +264,31 @@ private:
     void HeartbeatHandler_();
 
     // 系统操作方式
+    // 视觉兑矿
+    enum class EVisionArmState { IDLE, PLANNING, MOVING, SYNC };
+    EVisionArmState visionArmState_ = EVisionArmState::IDLE;
+    std::atomic<bool> visionCancel_{false};
+    CAlgoLinearInterp visionInterp_[6];
+    float_t visionOutput_[6] = {};
+    uint32_t visionGeneration_ = 0;
+    uint32_t visionTime_ = 0;
+    uint32_t syncTime_ = 0;
+    uint16_t visionIdx_ = 0xFFFF;
+    bool visionInterpolating_ = false;
+    bool syncControllerArm_ = false;
+    bool maskS_ = false, maskD_ = false, maskR_ = false;
+    bool visionZ_ = false;
+    bool IsVisionArmActive_() const { return visionArmState_ != EVisionArmState::IDLE; }
+    void UpdateVisionKeys_();
+    void StartVisionArm_();
+    void StopVisionArm_(bool done, bool interrupted = false);
+    void SyncControllerArm_();
+    void ControlFromVision_();
+    bool CheckVisionTarget_(const float_t* target) const;
+
     void ControlFromRemote_();
     void ControlFromKeyboard_();
     void ControlFromController_();
-    void ControlFromEsp32_();
 
     // 更新板间通信包
     void BoardLink_Info_Update_();

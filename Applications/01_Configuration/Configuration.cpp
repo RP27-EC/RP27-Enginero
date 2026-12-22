@@ -35,20 +35,6 @@ void ApplicationEntryPoint(){
 
 void Print(const char *format, ...) {
     (void)format;
-
-#if 0
-    va_list args;
-    va_start(args, format);
-    char buffer[512];
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-    
-    auto esp32dev = static_cast<CDevESP32 *>(DeviceIDMap[EDeviceID::DEV_ESP32]);
-    if (esp32dev) {
-        esp32dev->ESP32_Print("print:%s", buffer);
-    }
-#endif
-
 }
 
 } // namespace my_engineer

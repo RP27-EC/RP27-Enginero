@@ -78,7 +78,7 @@ private:
 
 	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawTextMsg> hipTextMsg, crawlerTextMsg, gripCloseTextMsg, modeTextMsg, curModeTextMsg, hipInfoTextMsg;
 
-	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawPentaMsg> visionFigureMsg;
+	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawHeptaMsg> visionFigureMsg;
 
 	CDevReferee::SRobotMsgPkg<CDevReferee::SUiDrawTextMsg> RadarTextMsg;
 
@@ -130,7 +130,7 @@ private:
 
 	void UI_UpdateStateFigureDrawing_();
 
-	void UI_UpdateVisionFigureDrawing_();
+	void UI_UpdateVisionFigureDrawing_(uint8_t operate = 2);
 
 	void UI_UpdateHipTextDrawing_();
 

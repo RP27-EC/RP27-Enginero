@@ -89,7 +89,7 @@ void CSystemCore::ControlFromRemote_() {
     //用于调试，免去遥控器上电
     // StartRobot(true, true);
 
-    if (parm_) {
+    if (parm_ && !IsVisionArmActive_()) {
         parm_->should_limit_yaw = 0;
     }
 
@@ -206,7 +206,10 @@ void CSystemCore::ControlFromRemote_() {
 void CSystemCore::ControlFromKeyboard_() {
     const auto freq = 1000.f; // 系统核心频率
 
-    auto &keyboard = SysRemote.remoteInfo.keyboard;
+    auto keyboard = SysRemote.remoteInfo.keyboard;
+    if (maskS_)keyboard.key_S = false;
+    if (maskD_)keyboard.key_D = false;
+    if (maskR_)keyboard.key_R = false;
     auto &keyboard_edge = SysRemote.remoteInfo.keyboard_edge;
     auto &controller = SysControllerLink.controllerInfo;
 
@@ -335,7 +338,7 @@ void CSystemCore::ControlFromKeyboard_() {
         if (keyboard.key_Ctrl && !keyboard.key_Shift && pchassis_->chassisInfo.isModuleAvailable)
         {
             // Ctrl + Z: 停止所有自动任务
-            if(keyboard.key_Z)
+            if(keyboard.key_Z && !IsVisionArmActive_())
             {
                 StopAutoCtrlTask_();
             }
@@ -413,7 +416,7 @@ void CSystemCore::ControlFromKeyboard_() {
             if (cycle_rising) {
                 if (isCycleActive_) {
                     isCycleActive_ = false;             ///< 退出
-                } else if (currentAutoCtrlProcess_ == EAutoCtrlProcess::NONE) {
+                } else if (!visionExchange.enabled && !IsVisionArmActive_() && currentAutoCtrlProcess_ == EAutoCtrlProcess::NONE) {
                     isCycleActive_ = true;              ///< 启动
                     StartAutoCtrlTask_(EAutoCtrlProcess::CYCLE);
                 }
@@ -432,13 +435,16 @@ void CSystemCore::ControlFromController_() {
 
     auto &controller = SysControllerLink.controllerInfo;
 
-    auto &keyboard = SysRemote.remoteInfo.keyboard;
+    auto keyboard = SysRemote.remoteInfo.keyboard;
+    if (maskS_)keyboard.key_S = false;
+    if (maskD_)keyboard.key_D = false;
+    if (maskR_)keyboard.key_R = false;
 
     auto &robotdata = SysControllerLink.robotInfo;
 
     auto &keyboard_edge = SysRemote.remoteInfo.keyboard_edge;
 
-    SysControllerLink.robotInfo.controlled_by_controller = true;
+    SysControllerLink.robotInfo.controlled_by_controller = !IsVisionArmActive_();
 
     // 夹爪控制：Core层仅传递标志位，速度渐变由组件层处理
         // 检测是否正在进行模式切换（Z+X同时按住），切换期间冻结夹爪防止意外松开
@@ -452,7 +458,17 @@ void CSystemCore::ControlFromController_() {
     static CSystemControllerLink::SArmAngles last_arm;
     static bool last_isCustomCtrl = false;
     const bool cur_isCustomCtrl = parm_ ? parm_->armCmd.isCustomCtrl : false;
-    if (parm_ && cur_isCustomCtrl && !last_isCustomCtrl) {
+    if (parm_ && syncControllerArm_) {
+        const auto &cmd = parm_->armCmd;
+        interp_yaw.setTarget(cmd.set_angle_Yaw, cmd.set_angle_Yaw);
+        interp_p1.setTarget(cmd.set_angle_Pitch1, cmd.set_angle_Pitch1);
+        interp_p2.setTarget(cmd.set_angle_Pitch2, cmd.set_angle_Pitch2);
+        interp_roll.setTarget(cmd.set_angle_Roll, cmd.set_angle_Roll);
+        interp_end_pitch.setTarget(cmd.set_angle_end_pitch, cmd.set_angle_end_pitch);
+        last_arm = controller.arm;
+        syncControllerArm_ = false;
+    }
+    else if (parm_ && cur_isCustomCtrl && !last_isCustomCtrl && !IsVisionArmActive_()) {
         interp_yaw.setTarget(parm_->armCmd.set_angle_Yaw, Round(controller.arm.yaw));
         interp_p1.setTarget(parm_->armCmd.set_angle_Pitch1, Round(controller.arm.pitch1));
         interp_p2.setTarget(parm_->armCmd.set_angle_Pitch2, Round(controller.arm.pitch2));
@@ -468,7 +484,7 @@ void CSystemCore::ControlFromController_() {
         StartRobot(false);
     }
 
-    if (parm_) {
+    if (parm_ && !IsVisionArmActive_()) {
         parm_->should_limit_yaw = 0;
     }
 
@@ -483,7 +499,7 @@ void CSystemCore::ControlFromController_() {
         pchassis_->chassisCmd.speed_W = std::clamp(pchassis_->chassisCmd.speed_W, -20.0f, 20.0f);
         
         // 鼠标移动过快则认为是误操作，切换回键盘控制
-        if(abs(keyboard.mouse_X) > 350) {
+        if(!IsVisionArmActive_() && abs(keyboard.mouse_X) > 350) {
             use_Controller_ = false;
             SysControllerLink.robotInfo.controlled_by_controller = false;
             return;
@@ -674,25 +690,5 @@ void CSystemCore::ControlFromController_() {
 
     
 }
-
-void CSystemCore::ControlFromEsp32_() {
-    const auto freq = 1000.f; // 系统核心频率
-
-    auto &esp32 = SysESP32.BLEInfo;
-
-    if (parm_) {
-        parm_->should_limit_yaw = 0;
-
-        if (SysESP32.BLE_Mode_Open) {
-            parm_->armCmd.set_angle_Yaw = LowPassFilter(parm_->armCmd.set_angle_Yaw, esp32.Yaw, 0.5f);
-            parm_->armCmd.set_angle_Pitch1 = LowPassFilter(parm_->armCmd.set_angle_Pitch1, esp32.Pitch1, 0.5f);
-            parm_->armCmd.set_angle_Pitch2 = LowPassFilter(parm_->armCmd.set_angle_Pitch2, esp32.Pitch2, 0.5f);
-            parm_->armCmd.set_angle_Roll = LowPassFilter(parm_->armCmd.set_angle_Roll, esp32.Roll, 0.5f);
-            parm_->armCmd.set_angle_end_pitch = LowPassFilter(parm_->armCmd.set_angle_end_pitch, esp32.End_Pitch, 0.5f);
-            parm_->armCmd.set_angle_end_roll = LowPassFilter(parm_->armCmd.set_angle_end_roll, esp32.End_Roll, 0.5f);
-        }
-    }
-}
-
 
 }   // namespace my_engineer

@@ -51,11 +51,6 @@ EAppStatus CSystemCore::InitSystemCore() {
     controllerLinkInitParam.controllerLinkDevID = EDeviceID::DEV_CONTROLLER_LINK;
     SysControllerLink.InitSystem(&controllerLinkInitParam);
 
-    CSystemESP32::SSystemInitParam_ESP32 esp32InitParam;
-    esp32InitParam.systemID = ESystemID::SYS_ESP32;
-    esp32InitParam.esp32DevID = EDeviceID::DEV_ESP32;
-    SysESP32.InitSystem(&esp32InitParam);
-
     CSystemBoardLink::SSystemInitParam_BoardLink boardLinkInitParam;
     boardLinkInitParam.systemID = ESystemID::SYS_BOARD_LINK;
     boardLinkInitParam.boardLinkDevID = EDeviceID::DEV_BOARD_LINK;
@@ -99,22 +94,39 @@ void CSystemCore::UpdateHandler_() {
     if (coreStatus == APP_RESET) return;
 
     // 检查遥控器系统状态
-    if (SysRemote.systemStatus == APP_RESET){
-        RTT_LOG_ERROR("Remote is offline!!!");
+    if (visionCancel_.exchange(false) || SysRemote.systemStatus != APP_OK) {
+        if (IsVisionArmActive_()) {
+            use_Controller_ = false;
+            parm_->armCmd.isCustomCtrl = false;
+            StopVisionArm_(false);
+        }
+        visionExchange.enabled = false;
+        visionZ_ = false;
         return;
     } 
 
+    // Ctrl+Shift+R 全车软复位，优先于视觉按键
+    const auto &key = SysRemote.remoteInfo.keyboard;
+    if (key.key_Ctrl && key.key_Shift && key.key_R)SysRemote.ResetFlag = true;
+
     if (SysRemote.ResetFlag)
     {
+        if (IsVisionArmActive_()) {
+            use_Controller_ = false;
+            StopVisionArm_(false);
+        }
         RESET_SYSTEM();
+        return;
     }
+
+    UpdateVisionKeys_();
 
     static uint8_t lastlevel = 0;
     uint8_t curlevel = 0;
     if(SysControllerLink.controllerInfo.level_1)curlevel = 1;
     else if(SysControllerLink.controllerInfo.level_2)curlevel = 2;
     else if(SysControllerLink.controllerInfo.level_3)curlevel = 3;
-    if(curlevel != 0 && curlevel != lastlevel && parm_ ){
+    if(curlevel != 0 && curlevel != lastlevel && parm_ && !visionExchange.enabled && !IsVisionArmActive_()){
         presetActive_ = true;        // preset 进行中标志
         presetLevel_ = curlevel;
         presetStartTime_ = HAL_GetTick();
@@ -168,7 +180,8 @@ void CSystemCore::UpdateHandler_() {
     static bool zx_flag = false;
 
     bool zx = SysRemote.remoteInfo.keyboard.key_Z && SysRemote.remoteInfo.keyboard.key_X; ///< 如果同时按下z和x
-    if (SysRemote.remoteInfo.keyboard.key_Z && SysRemote.remoteInfo.keyboard.key_X) {
+    if (IsVisionArmActive_() && (SysRemote.remoteInfo.keyboard.key_Z || SysRemote.remoteInfo.keyboard.key_X))zx_flag = true;
+    if (zx && !zx_flag) {
         zx_count++;
     }
     // 全部松开之后才清零计数器，否则会因为按下状态的抖动导致自定义控制器模式连续进出
@@ -204,7 +217,8 @@ void CSystemCore::UpdateHandler_() {
         SysControllerLink.controllerInfo.cycle          = false;
         exchange_side_ = EExchangeSide::NONE;
         if (use_Controller_ == true) {
-            SysControllerLink.robotInfo.controlled_by_controller = true;
+            if (visionExchange.enabled)SyncControllerArm_();
+            SysControllerLink.robotInfo.controlled_by_controller = !IsVisionArmActive_();
             if (parm_) {
                 auto &armCmd = parm_->armCmd;
                 const auto &armInfo = parm_->armInfo;
@@ -332,8 +346,6 @@ void CSystemCore::UpdateHandler_() {
         return;
     }
 
-    //ControlFromEsp32_(); // ESP32控制
-
     // 由于自动任务会出现莫名的残留现象直接杀死任务会出现残留标志位没有同步，所以在此处做后续的处理
     static EAutoCtrlProcess lastAutoCtrlProcess = EAutoCtrlProcess::NONE;
     if (lastAutoCtrlProcess != EAutoCtrlProcess::NONE
@@ -373,8 +385,8 @@ void CSystemCore::UpdateHandler_() {
         if (!SysControllerLink.IsControllerOnline()) {
             use_Controller_ = false;
             SysControllerLink.robotInfo.controlled_by_controller = false;//控制器被反向控制
-            if (parm_) { // 同理自动保存最后一帧的数据
-                parm_->armCmd.isCustomCtrl = false;
+            if (parm_)parm_->armCmd.isCustomCtrl = false;
+            if (parm_ && !IsVisionArmActive_()) { // 同理自动保存最后一帧的数据
                 parm_->armCmd.set_angle_Yaw = parm_->armInfo.angle_Yaw;
                 parm_->armCmd.set_angle_Pitch1 = parm_->armInfo.angle_Pitch1;
                 parm_->armCmd.set_angle_Pitch2 = parm_->armInfo.angle_Pitch2;
@@ -407,6 +419,7 @@ void CSystemCore::UpdateHandler_() {
         }
     }
 
+    ControlFromVision_();
     BoardLink_Info_Update_(); ///< 更新板间通信数据包
     
     last_use_Controller = use_Controller_;
@@ -433,6 +446,8 @@ void CSystemCore::HeartbeatHandler_() {
     if (lastRemoteState == APP_OK && currentRemoteState != APP_OK) {
 
         use_Controller_ = false;
+        visionCancel_.store(true);
+        if (SysVision.IsBusy())SysVision.SendAbort();
         // 停止所有自动操作
         StopAutoCtrlTask_();
         
@@ -469,6 +484,7 @@ void CSystemCore::RESET_SYSTEM() {
  * @retval EAppStatus
  */
 EAppStatus CSystemCore::StartAutoCtrlTask_(EAutoCtrlProcess process) {
+    if (visionExchange.enabled || IsVisionArmActive_())return APP_BUSY;
 
     if (currentAutoCtrlProcess_ != EAutoCtrlProcess::NONE)
         return APP_BUSY;

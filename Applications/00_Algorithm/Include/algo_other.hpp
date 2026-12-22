@@ -38,6 +38,8 @@ float_t Round(float_t x);
  */
 class CAlgoLinearInterp {
 public:
+	bool isFinished() const { return step_ >= period_; }
+	void setPeriod(uint32_t period) { period_ = period ? period : 1; }
 	explicit CAlgoLinearInterp(uint32_t period = 40) : period_(period) {}
 
 	/// 收到新目标值，开始新一轮插值
