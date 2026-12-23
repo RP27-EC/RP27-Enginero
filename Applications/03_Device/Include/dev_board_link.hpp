@@ -64,6 +64,7 @@ public:
         uint8_t reserved[5];                ///< 预留，补足8字节
     } __packed launcherCtrl_pkt = {};
     
+    
 
     /**
      * @brief 发射机构反馈包（8字节）
@@ -177,6 +178,7 @@ public:
         uint8_t reserved[5];                ///< 预留
     } __packed fdbInfo_pkt = {};
    
+    
 	enum class EBoardLinkStatus {
 		RESET,
 		OFFLINE,
